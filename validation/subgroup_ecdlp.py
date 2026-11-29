@@ -53,18 +53,18 @@ Khong dung cho muc dich tan cong he thong that ngoai pham vi bai tap.
 import argparse
 import random
 import sys
-import time                      # <-- THÊM
+import time                      
 from dataclasses import dataclass, field
 from math import isqrt, prod
 from pathlib import Path
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Set, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from curves.ecc import ECC, Point, FindOrder, CRT, factorint
-from curves.toy_curve_gen import (   # <-- THÊM
+from curves.toy_curve_gen import (   
     generate_curve,
     curve_from_row,
     base_point_from_row,
@@ -287,6 +287,65 @@ def find_point_of_exact_order(curve: ECC, r: int, rng: random.Random, max_tries:
             if not cand.is_infinity:
                 return cand
     raise RuntimeError(f"Khong tim duoc diem bac {r} tren curve da cho sau {max_tries} lan thu")
+
+
+def scan_small_order_points(
+    p: int,
+    rng: random.Random,
+    *,
+    target_product: int = 1,
+    max_curves: int = 80,
+    max_prime: int = 20_000,
+    exclude_curve: Optional[ECC] = None,
+) -> List[Tuple[Point, int, str]]:
+    """Do (quet) nhieu duong cong E'_i tren CUNG truong F_p (khac
+    `exclude_curve` neu co, vi du de khong vo tinh trung curve that cua nan
+    nhan) de tim diem invalid-curve.
+
+    Voi moi duong cong E'_i thu duoc: dem #E'_i, phan tich thua so, chon uoc
+    nguyen to nho nhat CHUA DUNG (de cac r_i doi mot nguyen to cung nhau, san
+    sang ghep CRT ma khong trung modulus), roi dung
+    `find_point_of_exact_order()` o tren de lay dung mot diem P_i co bac
+    chinh xac bang r_i.
+
+    Day la buoc "sinh diem invalid" -- hoan toan tach biet voi buoc "goi oracle
+    nan nhan": ham nay KHONG biet gi ve nan nhan hay khoa bi mat d, chi tra ve
+    cac diem + bac cua chung. Nguoi goi (selftest() o duoi, hoac mot model nan
+    nhan rieng nhu SimpleECDHVictim o T8) chiu trach nhiem gui tung diem cho
+    oracle/nan nhan va dong goi phan hoi thanh SubgroupSample.
+    """
+    from curves.toy_curve_gen import count_points  # import cuc bo: tranh vong lap import
+
+    samples: List[Tuple[Point, int, str]] = []
+    used_primes: Set[int] = set()
+    product = 1
+    for i in range(max_curves):
+        if target_product > 1 and product >= target_product:
+            break
+        a, b = rng.randrange(p), rng.randrange(p)
+        E_inv = ECC(a, b, p)
+        if not E_inv.is_nonsingular():
+            continue
+        if exclude_curve is not None and E_inv == exclude_curve:
+            continue
+        try:
+            N_inv = count_points(E_inv, rng)
+        except RuntimeError:
+            continue
+        fN = factorint(N_inv)
+        candidates = sorted(q for q in fN if q not in used_primes and 1 < q <= max_prime)
+        if not candidates:
+            continue
+        r_i = candidates[0]
+        try:
+            P_i = find_point_of_exact_order(E_inv, r_i, rng)
+        except RuntimeError:
+            continue
+        used_primes.add(r_i)
+        product *= r_i
+        samples.append((P_i, r_i, f"invalid_E{i}(r={r_i})"))
+    return samples
+
 
 
 # ---------------------------------------------------------------------------
