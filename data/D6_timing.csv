@@ -26,3 +26,31 @@ m-562d4285d2,C,rfc6979_overhead,baseline,wall_time_ns,17781.75274999967,ns,none,
 m-22e70737a2,C,rfc6979_overhead,patched,wall_time_ns,19026.35949999876,ns,none,,P-256-signer,,,rfc6979,dev-sandbox,b62152e,2026-11-25T01:34:00Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
 m-3b09b1179c,C,rfc6979_overhead,patched,overhead_ratio,1.07,ratio,none,,P-256-signer,,,rfc6979_vs_random_full_sign,dev-sandbox,b62152e,2026-11-25T01:34:00Z,đo trên toàn bộ quy trình ký (gồm cả scalar mult R=kG)
 m-db5e953669,C,rfc6979_overhead,patched,overhead_ratio,19.988,ratio,none,,P-256-signer,,,rfc6979_vs_random_generate_only,dev-sandbox,b62152e,2026-11-25T01:34:00Z,"đo riêng bước generate() k, không tính scalar mult"
+m-1f37f2a69a,C,rfc6979_overhead,baseline,wall_time_ns,14752.687500000548,ns,none,,P-256-signer,,,random_ok,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
+m-84d85aca03,C,rfc6979_overhead,patched,wall_time_ns,16380.611749999616,ns,none,,P-256-signer,,,rfc6979,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
+m-d8bf641dce,C,rfc6979_overhead,patched,overhead_ratio,1.1103,ratio,none,,P-256-signer,,,rfc6979_vs_random_full_sign,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,đo trên toàn bộ quy trình ký (gồm cả scalar mult R=kG)
+m-4ea990e83d,C,rfc6979_overhead,patched,overhead_ratio,23.4952,ratio,none,,P-256-signer,,,rfc6979_vs_random_generate_only,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,"đo riêng bước generate() k, không tính scalar mult"
+m-8288f1b4aa,C,nonce_recovery,vulnerable,recovery_time_ms,151.48,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1005
+m-398ff4297f,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1005
+m-8f1742ddfb,C,nonce_recovery,vulnerable,recovery_time_ms,822.73,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1020
+m-11afccb999,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1020
+m-507e9b3124,C,nonce_recovery,vulnerable,recovery_time_ms,855.5,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1050
+m-b5c7652fcd,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1050
+m-2c988f25af,C,nonce_recovery,vulnerable,recovery_time_ms,1780.13,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=2,seed=2002"
+m-7a9eb130b5,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=2,seed=2002"
+m-b4c4940ff4,C,nonce_recovery,vulnerable,recovery_time_ms,606.6,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=4,seed=2004"
+m-05079f2219,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=4,seed=2004"
+m-919f38c6cd,C,nonce_recovery,vulnerable,recovery_time_ms,562.99,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=8,seed=2008"
+m-fd4122d558,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=8,seed=2008"
+m-ed92516bbe,C,nonce_recovery,vulnerable,recovery_time_ms,165.32,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.1,seed=3010"
+m-451841cbaa,C,nonce_recovery,vulnerable,sigs_to_first_repeat,5.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.1,seed=3010"
+m-9269f363a3,C,nonce_recovery,vulnerable,recovery_time_ms,610.57,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.3,seed=3030"
+m-9f2cd673e3,C,nonce_recovery,vulnerable,sigs_to_first_repeat,3.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.3,seed=3030"
+m-5e5249cced,C,nonce_recovery,vulnerable,recovery_time_ms,1347.36,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.6,seed=3060"
+m-e1f49ba1c9,C,nonce_recovery,vulnerable,sigs_to_first_repeat,3.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.6,seed=3060"
+m-a1b0376d2d,C,nonce_recovery,vulnerable,recovery_time_ms,251.81,ms,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=8,seed=4008"
+m-018771d771,C,nonce_recovery,vulnerable,sigs_to_first_repeat,12.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=8,seed=4008"
+m-f8c88b63ba,C,nonce_recovery,vulnerable,recovery_time_ms,95.18,ms,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=10,seed=4010"
+m-2838f142b8,C,nonce_recovery,vulnerable,sigs_to_first_repeat,32.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=10,seed=4010"
+m-ec07873038,C,nonce_recovery,vulnerable,recovery_time_ms,0.09,ms,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=14,seed=4014"
+m-109a6c6938,C,nonce_recovery,vulnerable,recovery_time_ms,0.06,ms,none,,random_ok,,,random_ok,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,
