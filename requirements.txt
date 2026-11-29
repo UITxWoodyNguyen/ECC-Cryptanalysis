@@ -8,3 +8,4 @@ numpy
 pandas
 psutil
 requests
+rich
