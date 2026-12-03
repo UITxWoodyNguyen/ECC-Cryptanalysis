@@ -30,7 +30,6 @@ from signatures.key_storage import save_private_key, load_private_key  # noqa: E
 
 
 def _load_base_app():
-    """Load chính xác `system-demos/jwt-es256/app.py` để tái sử dụng helper, tránh đụng tên module."""
     spec = importlib.util.spec_from_file_location("jwt_es256_vuln_app", DEMO_DIR / "app.py")
     if spec is None or spec.loader is None:
         raise ImportError(f"Không tìm thấy {DEMO_DIR / 'app.py'}")
@@ -49,11 +48,7 @@ _sha256_int = _base_app._sha256_int
 
 
 def rfc6979_generate_k(private_key_d: int, message_hash: bytes, order_n: int) -> int:
-    """
-    Sinh nonce k tất định theo chuẩn RFC 6979 (Section 3.2) với HMAC-SHA256:
-    - Mỗi cặp (private_key_d, message_hash) cho ra duy nhất một giá trị k ∈ [1, n-1].
-    - Loại bỏ hoàn toàn nguy cơ lặp nonce k giữa hai thông điệp khác nhau hoặc lỗi PRNG.
-    """
+
     qlen = order_n.bit_length()
     holen = hashlib.sha256().digest_size
     rolen = (qlen + 7) // 8
@@ -93,7 +88,6 @@ def rfc6979_generate_k(private_key_d: int, message_hash: bytes, order_n: int) ->
 
 @dataclass
 class KeyRecord:
-    """Bản ghi một phiên bản khóa ký ES256 trong vòng đời Key Rotation."""
 
     kid: str
     secret_d: int
