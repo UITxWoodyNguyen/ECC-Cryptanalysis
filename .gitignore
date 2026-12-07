@@ -4,3 +4,5 @@ __pycache__/
 
 .venv/
 .ipynb_checkpoints/
+
+AGENTS.md

@@ -1,0 +1,296 @@
+{
+  "server_base_url": "http://127.0.0.1:8003",
+  "seed": 2026,
+  "max_subgroup_prime": 100000,
+  "git_commit": "53aa6af7d2f9",
+  "created_at": "2026-12-07T13:37:39Z",
+  "oracle_mode": "O1_RAW_AND_MAC",
+  "params": {
+    "curve": {
+      "p": "18446744073709551557",
+      "a": "2",
+      "b": "3",
+      "order_n": "18446744071562067969",
+      "gx": "4",
+      "gy": "13636283295461485735"
+    },
+    "server_public_key": {
+      "qx": "2460062202544546467",
+      "qy": "2688987831442068630"
+    },
+    "point_validation": "DISABLED_VULNERABLE",
+    "exchanges_processed": 0
+  },
+  "summary": {
+    "queries": 10,
+    "product_r": "18156735827524411745901",
+    "product_r_bits": 74,
+    "order_n_bits": 64,
+    "bits_leaked": 73.9429,
+    "candidate_space_bits_before": 64.0,
+    "candidate_space_bits_after": 0.0,
+    "crt_ready": true
+  },
+  "exchanges": [
+    {
+      "index": 1,
+      "b_prime": 5298646659005758198,
+      "curve_order_E_prime": 18446744073747630096,
+      "subgroup_order_r": 3,
+      "point_x": 15419861121886524663,
+      "point_y": 1890402507637291604,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 3.523,
+      "bits_leaked_step": 1.585,
+      "cumulative_bits_leaked": 1.585,
+      "candidate_space_bits_after": 62.415,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "d3cea308286cffa6",
+        "handshake_mac": "ec8f6cc19c62a29026070edb18b0327371f149e5c9f95c4b1e0efa45e0ff9897",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "15419861121886524663",
+          "sy": "16556341566072259953"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "b_prime": 5893448777124979738,
+      "curve_order_E_prime": 18446744079953968037,
+      "subgroup_order_r": 7,
+      "point_x": 8788628601724078775,
+      "point_y": 5773250762888708824,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.962,
+      "bits_leaked_step": 2.8074,
+      "cumulative_bits_leaked": 4.3923,
+      "candidate_space_bits_after": 59.6077,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "19671f69b687df11",
+        "handshake_mac": "1726af37e835ebcc7df0c6e6a429830f83c8f768bbbb1d48ea265491a528cd21",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "7120252398355669478",
+          "sy": "8891825975244307101"
+        }
+      }
+    },
+    {
+      "index": 3,
+      "b_prime": 12986056638402218428,
+      "curve_order_E_prime": 18446744073507094956,
+      "subgroup_order_r": 13,
+      "point_x": 2888970223036395766,
+      "point_y": 8685545756637617976,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 27.713,
+      "bits_leaked_step": 3.7004,
+      "cumulative_bits_leaked": 8.0928,
+      "candidate_space_bits_after": 55.9072,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "e9f76ed703a6d94a",
+        "handshake_mac": "abb034ce642a7bbe3d0255b0367b69edb25e36bb8b0a6807514e49b799a0a524",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "2163713300525320936",
+          "sy": "4854002133969787754"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "b_prime": 5893448777124979738,
+      "curve_order_E_prime": 18446744079953968037,
+      "subgroup_order_r": 29,
+      "point_x": 6722572278496371714,
+      "point_y": 6128154907918699426,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.912,
+      "bits_leaked_step": 4.858,
+      "cumulative_bits_leaked": 12.9507,
+      "candidate_space_bits_after": 51.0493,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "fce54d854433679c",
+        "handshake_mac": "7704c958ee568a4fc95f40c9a26e06b67fc6da92c46f90fe795f1e9d656db969",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "7223907674390454251",
+          "sy": "3693403128527299789"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "b_prime": 5298646659005758198,
+      "curve_order_E_prime": 18446744073747630096,
+      "subgroup_order_r": 43,
+      "point_x": 15758580245941579083,
+      "point_y": 5092360182806655642,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.682,
+      "bits_leaked_step": 5.4263,
+      "cumulative_bits_leaked": 18.377,
+      "candidate_space_bits_after": 45.623,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "ab5be0ee33c9a573",
+        "handshake_mac": "07aa3cf9d03a96666079bc9aa4658fa302e472b24388830410b907e6d255c13e",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "11446890772480250722",
+          "sy": "11737799181527625697"
+        }
+      }
+    },
+    {
+      "index": 6,
+      "b_prime": 5893448777124979738,
+      "curve_order_E_prime": 18446744079953968037,
+      "subgroup_order_r": 73,
+      "point_x": 8979379791570259266,
+      "point_y": 5725839948722533823,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.545,
+      "bits_leaked_step": 6.1898,
+      "cumulative_bits_leaked": 24.5668,
+      "candidate_space_bits_after": 39.4332,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "05396392aa30acc7",
+        "handshake_mac": "1c0ef3b2dbf741379192aaf8d40c1b43ab390d359d7abb15b5f78d48d0ecf334",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "10588647341829691839",
+          "sy": "9321313583925179189"
+        }
+      }
+    },
+    {
+      "index": 7,
+      "b_prime": 18440400627673078987,
+      "curve_order_E_prime": 18446744067127552881,
+      "subgroup_order_r": 431,
+      "point_x": 7811865878469481902,
+      "point_y": 3686207314857228335,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 22.521,
+      "bits_leaked_step": 8.7515,
+      "cumulative_bits_leaked": 33.3184,
+      "candidate_space_bits_after": 30.6816,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "da4b1228df9acf30",
+        "handshake_mac": "0c6aac40624fd2e6f65bc7e73e57eacc4a7fe7c0315c28977fb8383526c79cd3",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "3312600539564173811",
+          "sy": "17903603290748768902"
+        }
+      }
+    },
+    {
+      "index": 8,
+      "b_prime": 12986056638402218428,
+      "curve_order_E_prime": 18446744073507094956,
+      "subgroup_order_r": 599,
+      "point_x": 12298441578499670549,
+      "point_y": 10368922605617102774,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.834,
+      "bits_leaked_step": 9.2264,
+      "cumulative_bits_leaked": 42.5448,
+      "candidate_space_bits_after": 21.4552,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "42cfd70c563af0f4",
+        "handshake_mac": "57be63df12500d2333dbb24724b6f739f6083f9220177a607ad2163d65e73522",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "13989183407744684841",
+          "sy": "8782877172964689923"
+        }
+      }
+    },
+    {
+      "index": 9,
+      "b_prime": 16148896981918707185,
+      "curve_order_E_prime": 18446744081335101918,
+      "subgroup_order_r": 32531,
+      "point_x": 2093980434912877476,
+      "point_y": 10622435859758816984,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.658,
+      "bits_leaked_step": 14.9895,
+      "cumulative_bits_leaked": 57.5343,
+      "candidate_space_bits_after": 6.4657,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "bacc3b63a37f725e",
+        "handshake_mac": "160e39cb9f800464d8a849c49345e8958ff9f528e9407643a0f22efd1b997928",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "10389142154778760209",
+          "sy": "13286742691404010822"
+        }
+      }
+    },
+    {
+      "index": 10,
+      "b_prime": 5893448777124979738,
+      "curve_order_E_prime": 18446744079953968037,
+      "subgroup_order_r": 86993,
+      "point_x": 3458367178281848010,
+      "point_y": 17963943286601280767,
+      "on_original_curve": false,
+      "order_verified": true,
+      "http_status": 200,
+      "latency_ms": 2.623,
+      "bits_leaked_step": 16.4086,
+      "cumulative_bits_leaked": 73.9429,
+      "candidate_space_bits_after": 0.0,
+      "response": {
+        "status": "ok",
+        "session_key_sha256_prefix": "f4fc99e5ffbc3450",
+        "handshake_mac": "ccf625446bded984bdf662e51c32de7093e74c9ff2a3ace4cd23ad5b8488bf24",
+        "client_point_on_curve": false,
+        "shared_point": {
+          "is_infinity": false,
+          "sx": "12386071392211445494",
+          "sy": "1116418491733737144"
+        }
+      }
+    }
+  ]
+}
