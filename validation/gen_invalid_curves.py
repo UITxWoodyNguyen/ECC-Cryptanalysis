@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import random
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +13,14 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from curves.ecc import ECC, Point, FindOrder, factorint
-from curves.toy_curve_gen import count_points, git_commit
+from curves.ecc import ECC, FindOrder, factorint
+from curves.toy_curve_gen import count_points, git_commit, load_csv
+from signatures.base_signer import curve_from_d1_record, now_iso
+from validation.strict_validator import (
+    VALIDATOR_CLASSES,
+    evaluate_d4_point,
+    load_expected_result_matrix,
+)
 
 DEMO64_P = 18446744073709551557
 DEMO64_A = 2
@@ -23,27 +29,25 @@ DEMO64_N = 18446744071562067969
 
 D4_COLUMNS = [
     "point_id",
-    "target_curve_id",
-    "p",
-    "a",
-    "b",
-    "subgroup_n",
-    "point_x",
-    "point_y",
-    "is_infinity",
+    "curve_id",
+    "source_curve_id",
     "point_class",
-    "source_b_prime",
-    "subgroup_order_r",
-    "expected_valid",
-    "expected_rejection_reason",
-    "notes",
+    "x",
+    "y",
+    "on_curve",
+    "point_order",
+    "subgroup_class",
+    "validator_version",
+    "validator_result",
+    "expected_result",
+    "match",
+    "protocol_result",
+    "oracle_type",
+    "run_id",
+    "seed",
+    "timestamp",
     "git_commit",
-    "created_at",
 ]
-
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def find_invalid_curve_points(
@@ -56,6 +60,7 @@ def find_invalid_curve_points(
     seed: int = 2026,
     max_curve_trials: int = 500,
 ) -> list[dict[str, Any]]:
+    """Tìm các đường cong giả E'(a, b') có điểm bậc nhỏ r_i cho tới khi lcm(r_i) > n."""
     rng = random.Random(seed)
     orig_curve = ECC(a, orig_b, p)
     collected_primes: dict[int, dict[str, Any]] = {}
@@ -111,141 +116,208 @@ def find_invalid_curve_points(
     return [collected_primes[r] for r in sorted(collected_primes.keys())]
 
 
+def _find_small_order_point(E: ECC, group_order: int, r: int, rng: random.Random):
+    """Tìm 1 điểm trên E có bậc đúng bằng r (r | group_order)."""
+    cof = group_order // r
+    for _ in range(30):
+        Q = E.random_point(rng)
+        P_sub = cof * Q
+        if not P_sub.is_infinity and FindOrder(P_sub, group_order_hint=group_order) == r:
+            return P_sub
+    return None
+
+
+def _find_twist_xy(E: ECC, rng: random.Random) -> tuple[int, int]:
+    """Sinh 1 cặp (x, y) thuộc quadratic twist (x^3 + ax + b không là thặng dư bậc 2 mod p)."""
+    p = E.p
+    exp = (p - 1) // 2
+    for _ in range(200):
+        x = rng.randrange(0, p)
+        rhs = E.rhs(x)
+        if rhs != 0 and pow(rhs, exp, p) == p - 1:
+            y = rng.randrange(1, p)
+            if not E.is_on_curve(x, y):
+                return x, y
+    raise RuntimeError("Không tìm được điểm twist")
+
+
 def build_d4_validation_rows(
-    p: int = DEMO64_P,
-    a: int = DEMO64_A,
-    b: int = DEMO64_B,
-    order_n: int | None = None,
-    target_curve_id: str = "crv-demo64",
-    num_valid: int = 10,
-    max_subgroup_prime: int = 100_000,
+    d1_curve_row: dict[str, Any],
+    source_invalid_rows: list[dict[str, Any]] | None = None,
+    *,
+    num_valid: int = 4,
     seed: int = 2026,
-) -> list[dict[str, Any]]:
+    run_id: str = "run-d4-0001",
+    private_key: int = 12345,
+    oracle_type: str = "value_oracle",
+    start_index: int = 1,
+) -> tuple[list[dict[str, Any]], int]:
+    """Sinh các dòng D4 chuẩn `schema_definition.json` v1.1.0 cho 1 curve trong D1
+    (mỗi point_id được đánh giá trên cả 4 validator_version).
+    Trả về `(rows, next_point_index)`.
+    """
     rng = random.Random(seed)
-    E = ECC(a, b, p)
-    G = E.find_generator()
-    g_order = FindOrder(G)
-    if order_n is None:
-        n = g_order
-    else:
-        n = order_n
-        if not (n * G).is_infinity:
-            if g_order % n == 0:
-                G = (g_order // n) * G
-            else:
-                n = g_order
+    curve_params = curve_from_d1_record(d1_curve_row)
+    curve_id = d1_curve_row["curve_id"]
+    E = ECC(curve_params.a, curve_params.b, curve_params.p)
+    G_pt = E.random_point(rng)  # chỉ để fallback type; dùng G chuẩn từ curve_params
+    from curves.ecc import Point as EccPoint
 
+    G = EccPoint(E, curve_params.G[0], curve_params.G[1])
+    n = curve_params.n
+    h = curve_params.h
+    E_count = int(d1_curve_row["E_count"])
+
+    matrix = load_expected_result_matrix()
     commit = git_commit()
-    now = _utc_now()
+    ts = now_iso()
     rows: list[dict[str, Any]] = []
-    idx = 1
+    idx = start_index
 
-    def add_row(
-        x: int | None,
-        y: int | None,
-        is_inf: bool,
+    def emit(
         p_class: str,
-        valid: bool,
-        reason: str,
-        b_prime: int | None = None,
-        sub_r: int | None = None,
-        note: str = "",
+        pt: tuple[int, int] | None,
+        on_c: bool | None,
+        ord_t: int | None,
+        sub_c: str,
+        src_cid: str | None = None,
     ) -> None:
         nonlocal idx
-        rows.append({
-            "point_id": f"pt-{idx:06x}",
-            "target_curve_id": target_curve_id,
-            "p": str(p),
-            "a": str(a),
-            "b": str(b),
-            "subgroup_n": str(n),
-            "point_x": "" if x is None else str(x),
-            "point_y": "" if y is None else str(y),
-            "is_infinity": "true" if is_inf else "false",
-            "point_class": p_class,
-            "source_b_prime": "" if b_prime is None else str(b_prime),
-            "subgroup_order_r": "" if sub_r is None else str(sub_r),
-            "expected_valid": "true" if valid else "false",
-            "expected_rejection_reason": reason,
-            "notes": note,
-            "git_commit": commit,
-            "created_at": now,
-        })
+        pid = f"pt-{idx:06x}"
         idx += 1
+        rows.extend(
+            evaluate_d4_point(
+                point_id=pid,
+                curve=curve_params,
+                curve_id=curve_id,
+                source_curve_id=src_cid,
+                point_class=p_class,
+                point=pt,
+                on_curve_truth=on_c,
+                point_order_truth=ord_t,
+                subgroup_class_truth=sub_c,
+                run_id=run_id,
+                seed=seed,
+                private_key=private_key,
+                oracle_type=oracle_type,
+                timestamp=ts,
+                git_commit=commit,
+                expected_matrix=matrix,
+                validator_versions=list(VALIDATOR_CLASSES.keys()),
+            )
+        )
 
-    # 1. Điểm hợp lệ thuộc nhóm con <G>
+    # 1. valid: điểm thuộc <G>
     for _ in range(num_valid):
         k = rng.randrange(2, n - 1)
         P = k * G
-        add_row(P.x, P.y, False, "valid_subgroup_point", True, "", sub_r=n, note=f"k={k}")
+        emit("valid", (P.x, P.y), True, n, "in_subgroup", src_cid=curve_id)
 
-    # 2. Điểm vô cực O
-    add_row(None, None, True, "point_at_infinity", False, "Point at infinity", note="O")
+    # 2. infinity: điểm vô cực O
+    emit("infinity", None, None, None, "na")
 
-    # 3. Điểm ngoài miền [0, p - 1]
-    add_row(-1, G.y, False, "out_of_range", False, "Coordinates out of range", note="x < 0")
-    add_row(p + G.x, G.y, False, "out_of_range", False, "Coordinates out of range", note="x >= p")
-    add_row(G.x, p, False, "out_of_range", False, "Coordinates out of range", note="y == p")
+    # 3. out_of_range: tọa độ >= p (BigIntString không âm theo schema)
+    emit("out_of_range", (curve_params.p, G.y), None, None, "na")
+    emit("out_of_range", (G.x, curve_params.p + 1), None, None, "na")
 
-    # 4. Điểm thuộc nhóm con bậc nhỏ trên cùng đường cong E (nếu E có cofactor h > 1)
-    N_E = count_points(E, rng)
-    if N_E > n:
-        h = N_E // n
+    # 4. small_subgroup & on_curve_not_in_G (khi cofactor h > 1)
+    if h > 1:
+        small_pt = None
         for r_small in sorted(factorint(h).keys()):
-            cof = N_E // r_small
-            for _ in range(15):
-                Q = E.random_point(rng)
-                P_sub = cof * Q
-                if not P_sub.is_infinity and FindOrder(P_sub, group_order_hint=N_E) == r_small:
-                    add_row(
-                        P_sub.x, P_sub.y, False, "small_subgroup", False,
-                        "Subgroup validation failed", sub_r=r_small,
-                        note=f"on E, order r={r_small}",
-                    )
-                    break
+            P_sub = _find_small_order_point(E, E_count, r_small, rng)
+            if P_sub is not None:
+                small_pt = (P_sub, r_small)
+                emit("small_subgroup", (P_sub.x, P_sub.y), True, r_small, "small_order", src_cid=curve_id)
+        if small_pt is not None:
+            P_sub, r_small = small_pt
+            P_out = G + P_sub
+            emit("on_curve_not_in_G", (P_out.x, P_out.y), True, r_small * n, "outside", src_cid=curve_id)
 
-    # 5. Điểm thuộc đường cong giả E': y^2 = x^3 + ax + b' (Invalid-Curve Attack)
-    inv_points = find_invalid_curve_points(
-        p=p,
-        a=a,
-        orig_b=b,
-        target_order_n=n,
-        max_subgroup_prime=max_subgroup_prime,
-        seed=seed,
-    )
-    for item in inv_points:
-        if not item["is_on_original_curve"]:
-            add_row(
-                item["point_x"], item["point_y"], False, "invalid_curve", False,
-                "Point is not on the curve",
-                b_prime=item["curve_b_prime"],
-                sub_r=item["subgroup_order_r"],
-                note=f"on E'(b'={item['curve_b_prime']}), r={item['subgroup_order_r']}",
-            )
+    # 5. wrong_curve: điểm từ các curve invalid_curve_component trong D1 (cùng p, khác b/a)
+    for src_row in source_invalid_rows or []:
+        if int(src_row["p"]) != curve_params.p:
+            continue
+        if int(src_row["a"]) == curve_params.a and int(src_row["b"]) == curve_params.b:
+            continue
+        E_prime = ECC(int(src_row["a"]), int(src_row["b"]), int(src_row["p"]))
+        e_prime_count = int(src_row["E_count"])
+        orders_raw = src_row.get("small_order_available") or []
+        orders_list = orders_raw if isinstance(orders_raw, list) else json.loads(orders_raw)
+        orders = [int(x) for x in orders_list]
+        for r_i in orders:
+            P_inv = _find_small_order_point(E_prime, e_prime_count, r_i, rng)
+            if P_inv is not None and not E.is_on_curve(P_inv.x, P_inv.y):
+                emit(
+                    "wrong_curve",
+                    (P_inv.x, P_inv.y),
+                    False,
+                    r_i,
+                    "na",
+                    src_cid=src_row["curve_id"],
+                )
 
-    return rows
+    # 6. twist_point: tọa độ trên quadratic twist
+    tx, ty = _find_twist_xy(E, rng)
+    emit("twist_point", (tx, ty), False, None, "na")
+
+    return rows, idx
+
+
+def _format_csv_row(row: dict[str, Any]) -> dict[str, str]:
+    """Chuyển đổi dict Python sang định dạng CSV chuẩn `schema_definition.json`."""
+    out: dict[str, str] = {}
+    for col in D4_COLUMNS:
+        val = row.get(col)
+        if val is None:
+            out[col] = ""
+        elif isinstance(val, bool):
+            out[col] = "true" if val else "false"
+        else:
+            out[col] = str(val)
+    return out
 
 
 def write_d4_csv(rows: list[dict[str, Any]], path: str | Path, append: bool = False) -> None:
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     exists = append and out.exists() and out.stat().st_size > 0
-    with open(out, "a" if exists else "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=D4_COLUMNS)
+    with open(out, "a" if exists else "w", newline="\n", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=D4_COLUMNS, lineterminator="\n")
         if not exists:
             w.writeheader()
-        w.writerows(rows)
+        for row in rows:
+            w.writerow(_format_csv_row(row))
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build D4 Point Validation Corpus (CSV)")
+    parser = argparse.ArgumentParser(description="Build D4 Point Validation Corpus (Schema v1.1.0)")
+    parser.add_argument("--d1", default=str(ROOT_DIR / "data" / "D1_curves.csv"))
     parser.add_argument("--out", default=str(ROOT_DIR / "data" / "D4_validation.csv"))
     parser.add_argument("--seed", type=int, default=2026)
     args = parser.parse_args()
 
-    rows = build_d4_validation_rows(seed=args.seed)
-    write_d4_csv(rows, args.out)
-    print(f"Đã ghi {len(rows)} bản ghi kiểm thử điểm -> {args.out}")
+    d1_rows = load_csv(args.d1)
+    invalid_sources = [r for r in d1_rows if r["category"] == "invalid_curve_component"]
+    targets = [
+        r for r in d1_rows
+        if r["category"] in ("safe_prime_order", "cofactor_gt1") and int(r["p_bits"]) <= 28
+    ][:6]
+
+    all_rows: list[dict[str, Any]] = []
+    next_idx = 1
+    for i, target in enumerate(targets):
+        rows, next_idx = build_d4_validation_rows(
+            target,
+            source_invalid_rows=invalid_sources,
+            num_valid=3,
+            seed=args.seed + i,
+            run_id="run-d4-v1",
+            start_index=next_idx,
+        )
+        all_rows.extend(rows)
+
+    write_d4_csv(all_rows, args.out)
+    print(f"Đã ghi {len(all_rows)} bản ghi D4 chuẩn schema v1.1.0 -> {args.out}")
     return 0
 
 

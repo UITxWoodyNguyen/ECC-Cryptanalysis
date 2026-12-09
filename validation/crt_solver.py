@@ -108,6 +108,40 @@ def complete_partial_secret_bsgs(
     return None
 
 
+def resolve_signed_crt_candidates(
+    unsigned_remainders: Sequence[int],
+    moduli: Sequence[int],
+    Q_pub: Point,
+    G: Point,
+    order_n: int,
+) -> int | None:
+    """
+    Giải quyết mơ hồ dấu (±k_i mod r_i) khi oracle chỉ trả về tọa độ x(S) (oracle O1).
+    Thử 2^k tổ hợp dấu bằng `generalized_crt`, kiểm chứng bằng `d * G == Q_pub`
+    (hoặc `complete_partial_secret_bsgs` nếu lcm(r_i) < order_n).
+    """
+    from itertools import product
+
+    if len(unsigned_remainders) != len(moduli) or not moduli:
+        raise ValueError("Danh sách remainders và moduli phải khác rỗng và cùng độ dài")
+
+    sign_choices = [
+        (r_val % mod_val, (-r_val) % mod_val) if (r_val % mod_val) not in (0, mod_val - (r_val % mod_val))
+        else (r_val % mod_val,)
+        for r_val, mod_val in zip(unsigned_remainders, moduli)
+    ]
+
+    for combo in product(*sign_choices):
+        try:
+            d_mod_m, lcm_m = generalized_crt(list(combo), list(moduli))
+        except ValueError:
+            continue
+        cand = complete_partial_secret_bsgs(d_mod_m, lcm_m, Q_pub, G, order_n)
+        if cand is not None:
+            return cand
+    return None
+
+
 def generate_pohlig_hellman_crt_vector(bits: int = 32, seed: int = 42) -> dict:
     """
     Dùng ECC, Point, FindOrder, factorint, CRT từ ecc.py để sinh một bộ test vector
