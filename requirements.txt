@@ -1,11 +1,15 @@
 # Python 3.11+ dependencies used by project scripts, demos, and notebooks.
-cryptography
-fastecdsa
-ipykernel
-jupyterlab
-matplotlib
-numpy
-pandas
-psutil
-requests
-rich
+cryptography>=42.0.0
+fastecdsa>=2.3.0
+ipykernel>=6.29.0
+jsonschema>=4.20.0
+jupyterlab>=4.1.0
+matplotlib>=3.8.0
+nbclient>=0.10.0
+nbconvert>=7.16.0
+nbformat>=5.10.0
+numpy>=1.26.0
+pandas>=2.2.0
+psutil>=5.9.0
+requests>=2.31.0
+rich>=13.7.0
