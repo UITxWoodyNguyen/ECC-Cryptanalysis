@@ -44,7 +44,7 @@ Workspace không có báo cáo kết quả hồi quy/slope kèm khoảng tin c�
 P-256 và X25519 chỉ được dùng làm đối chứng âm; theo [`docs/negative_controls.md`](negative_controls.md), Track A ngoại suy work factor và không chạy solver để khôi phục khóa trên đường cong chuẩn. Không có tuyên bố rằng P-256, X25519 hay bất kỳ curve chuẩn nào bị phá. Các thử nghiệm tấn công của Track A giới hạn ở toy curves theo guardrail trong thiết kế thực nghiệm.
 
 Kết quả benchmark phụ thuộc phần cứng, runtime, cấu hình thuật toán và seed. Pollard's rho có phương sai đáng kể; cần báo cáo phân phối/thời gian chạy và không diễn giải một trial đơn lẻ thành bảo đảm hiệu năng. PH chỉ minh họa rủi ro khi bậc nhóm có cấu trúc yếu có chủ đích.
-
+ 
 ## 5. Danh sách task và trạng thái
 
 ### 5.1 Core Track A
