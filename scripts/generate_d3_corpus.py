@@ -43,8 +43,9 @@ CURVE = "P-256"
 OUT_PATH = os.path.join(_PROJECT_ROOT, "data", "D3_signatures.csv")
 
 FIELDNAMES = [
-    "sig_id", "run_id", "key_id", "curve", "signer_version", "nonce_class",
-    "msg_hash", "r", "s", "sig_index", "repeated_r", "repeated_r_group_id",
+    "sig_id", "run_id", "key_id", "curve", "curve_id", "pub_x", "pub_y",
+    "signer_version", "nonce_class", "hash_alg", "msg_hash", "r", "s",
+    "sig_index", "repeated_r", "repeated_r_group_id", "ground_truth_k",
     "leaked_bits_class", "jti", "source", "seed", "timestamp", "git_commit",
 ]
 
@@ -112,7 +113,9 @@ def collect_run(run_id: str, mode: str, n_sigs, kwargs: dict):
     return key_id, d_true, signer, sigs
 
 
-def ground_truth_rows(run_id: str, sigs, git_commit: str, seed_tag: int):
+def ground_truth_rows(
+    run_id: str, sigs, git_commit: str, seed_tag: int, pub_key: tuple[int, int]
+):
     """Nhóm theo r THỰC TẾ quan sát được trong batch này -> gán repeated_r."""
     groups = {}
     for idx, sig in sigs:
@@ -127,6 +130,8 @@ def ground_truth_rows(run_id: str, sigs, git_commit: str, seed_tag: int):
                 seed=seed_tag, git_commit=git_commit,
                 repeated_r=(len(members) >= 2),
                 repeated_r_group_id=group_id, leaked_bits_class=None,
+                curve_id=None, pub_x=str(pub_key[0]), pub_y=str(pub_key[1]),
+                hash_alg="sha256", ground_truth_k=None,
             ))
     return rows
 
@@ -167,7 +172,11 @@ def main() -> None:
     for run_id, mode, n_sigs, kwargs in RUNS:
         key_id, d_true, signer, sigs = collect_run(run_id, mode, n_sigs, kwargs)
         print(f"  {run_id:24s} mode={mode:16s} key_id={key_id:28s} n_sigs={len(sigs)}")
-        rows = ground_truth_rows(run_id, sigs, git_commit, seed_tag=abs(hash(run_id)) % (2**31))
+        rows = ground_truth_rows(
+            run_id, sigs, git_commit,
+            seed_tag=abs(hash(run_id)) % (2**31),
+            pub_key=signer.public_key,
+        )
         all_rows.extend(rows)
 
         print("  QA:", end=" ")

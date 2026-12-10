@@ -1,11 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://topic14-ecc.local/schema/data_schema_v1.1.json",
-  "title": "Data Schema chuẩn — Topic 14: ECC Cryptanalysis (D1, D2, D3, D4, D6)",
-  "schema_version": "1.1.0",
+  "title": "Data Schema chuẩn — Topic 14: ECC Cryptanalysis (D1, D2, D3, D4, D5, D6)",
+  "schema_version": "1.2.0",
   "description": "Schema chuẩn cho 5 tập dữ liệu dùng chung giữa Track A (generic ECDLP search), Track C (nonce reuse) và Track D (invalid-curve / small-subgroup). Tham chiếu: docs/threat_model_draft.md, curves/math_notes.md, docs/experimental_design.md. Mỗi dataset lưu dưới dạng CSV (1 dòng = 1 object khớp row_schema). File này là nguồn chân lý (source of truth) cho tên cột, kiểu dữ liệu, ràng buộc trong từng dòng (row_schema, gồm cả ràng buộc chéo trường qua allOf) và các quy tắc kiểm tra liên bản ghi (validation_rules). Để kiểm tra: scripts/validate_datasets.py.",
 
   "changelog": [
+    {
+      "version": "1.2.0",
+      "changes": [
+        "Bổ sung dataset phụ D5 (data/D5_verifier_matrix.csv) cho Track C: ma trận accept/reject của JWT ES256 verifier (v0_vuln_jwt_app, v1_patched_jwt_app, ref_cryptography_es256) trên 13 lớp token kiểm thử."
+      ]
+    },
     {
       "version": "1.1.0",
       "changes": [
@@ -207,13 +213,15 @@
         "overhead_ratio",
         "sigs_to_first_repeat",
         "forged_token_accepted",
-        "response_class_uniform"
+        "response_class_uniform",
+        "key_extracted",
+        "repeated_r_count"
       ],
       "description": "Tập tên chỉ số chuẩn hoá để mọi script ghi vào D6 dùng chung một vocabulary, phục vụ scripts/plot_all_charts.py."
     },
     "RefDataset": {
       "type": "string",
-      "enum": ["D1", "D2", "D3", "D4", "none"]
+      "enum": ["D1", "D2", "D3", "D4", "D5", "none"]
     }
   },
 
@@ -670,6 +678,70 @@
       }
     },
 
+    "D5": {
+      "file": "data/D5_verifier_matrix.csv",
+      "description": "Ma trận kiểm thử JWT ES256 verifier (Accepted/Rejected Matrix — Track C §0, §C.1–C.9, FC3 & L8): đối chiếu giữa service dễ tổn thương (app.py), service đã vá (patched_app.py), và thư viện tham chiếu cryptography.",
+      "owners": ["B", "C"],
+      "produced_by": ["scripts/generate_d5_corpus.py"],
+      "consumed_by": ["scripts/plot_all_charts.ipynb", "docs/track_c_phase2.md"],
+      "primary_key": ["case_id", "verifier_version"],
+      "foreign_keys": [],
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "case_id": { "$ref": "#/$defs/IdString" },
+          "token_class": {
+            "type": "string",
+            "enum": [
+              "valid_user_active",
+              "valid_admin_active",
+              "forged_admin_leaked_key",
+              "missing_kid",
+              "revoked_kid",
+              "unknown_kid",
+              "alg_none_confusion",
+              "alg_hs256_confusion",
+              "tampered_payload",
+              "expired_token",
+              "high_s_malleable",
+              "zero_r_or_s",
+              "truncated_signature"
+            ]
+          },
+          "verifier_version": {
+            "type": "string",
+            "enum": ["v0_vuln_jwt_app", "v1_patched_jwt_app", "ref_cryptography_es256"]
+          },
+          "curve": { "type": "string", "enum": ["P-256"] },
+          "alg_header": { "type": "string", "minLength": 1 },
+          "kid_status": {
+            "type": "string",
+            "enum": ["active", "leaked_legacy", "revoked", "missing", "unknown"]
+          },
+          "signature_canonical": { "type": "boolean" },
+          "verifier_result": { "type": "string", "enum": ["accept", "reject"] },
+          "admin_access_result": {
+            "type": "string",
+            "enum": ["granted", "denied_401", "denied_403"]
+          },
+          "expected_secure_result": { "type": "string", "enum": ["accept", "reject"] },
+          "matches_secure_policy": { "type": "boolean" },
+          "error_reason": { "type": ["string", "null"] },
+          "run_id": { "$ref": "#/$defs/IdString" },
+          "seed": { "$ref": "#/$defs/NonNegativeInt" },
+          "timestamp": { "$ref": "#/$defs/Timestamp" },
+          "git_commit": { "$ref": "#/$defs/GitCommit" }
+        },
+        "required": [
+          "case_id", "token_class", "verifier_version", "curve", "alg_header",
+          "kid_status", "signature_canonical", "verifier_result", "admin_access_result",
+          "expected_secure_result", "matches_secure_policy", "run_id",
+          "seed", "timestamp", "git_commit"
+        ],
+        "additionalProperties": false
+      }
+    },
+
     "D6": {
       "file": "data/D6_timing.csv",
       "description": "Bảng chỉ số tổng hợp dạng long-format (1 dòng = 1 phép đo) dùng chung cho cả 3 track: CPU cycles/wall-time bổ sung, thời gian khôi phục khoá (Track C), overhead RFC 6979 (Track C), số lượng oracle query & bits leaked (Track D). Dùng ref_dataset/ref_id để liên kết ngược về D1/D2/D3/D4 khi cần.",
@@ -699,6 +771,8 @@
               "nonce_recovery",
               "rfc6979_overhead",
               "jwt_demo_recovery",
+              "rfc6979_scale_100k",
+              "key_storage_access",
               "invalid_curve_query_count",
               "ecdh_demo_recovery",
               "negative_control"
@@ -752,7 +826,7 @@
             "then": { "properties": { "unit": { "const": "ms" } } }
           },
           {
-            "if": { "properties": { "metric_name": { "enum": ["oracle_queries", "sigs_to_first_repeat"] } }, "required": ["metric_name"] },
+            "if": { "properties": { "metric_name": { "enum": ["oracle_queries", "sigs_to_first_repeat", "repeated_r_count"] } }, "required": ["metric_name"] },
             "then": { "properties": { "unit": { "const": "count" }, "value": { "multipleOf": 1 } } }
           },
           {
@@ -764,7 +838,7 @@
             "then": { "properties": { "unit": { "const": "ratio" } } }
           },
           {
-            "if": { "properties": { "metric_name": { "enum": ["forged_token_accepted", "response_class_uniform"] } }, "required": ["metric_name"] },
+            "if": { "properties": { "metric_name": { "enum": ["forged_token_accepted", "response_class_uniform", "key_extracted"] } }, "required": ["metric_name"] },
             "then": { "properties": { "unit": { "const": "bool_as_0_1" }, "value": { "enum": [0, 1] } } }
           },
           {
@@ -772,7 +846,7 @@
             "then": { "properties": { "track": { "const": "A" } } }
           },
           {
-            "if": { "properties": { "experiment": { "enum": ["nonce_recovery", "rfc6979_overhead", "jwt_demo_recovery"] } }, "required": ["experiment"] },
+            "if": { "properties": { "experiment": { "enum": ["nonce_recovery", "rfc6979_overhead", "jwt_demo_recovery", "rfc6979_scale_100k"] } }, "required": ["experiment"] },
             "then": { "properties": { "track": { "const": "C" } } }
           },
           {
