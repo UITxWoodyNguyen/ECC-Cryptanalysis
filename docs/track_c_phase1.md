@@ -28,7 +28,7 @@ flowchart LR
 | `signatures/vulnerable_signer.py` | Mô phỏng 4 failure mode F1–F4 trên `BaseECDSASigner` | Cả 4 mode sinh chữ ký hợp lệ (`verify() == True`) nhưng lộ `k` |
 | `signatures/repeated_r_detector.py` | Phát hiện lặp `r` theo luồng $O(1)$/chữ ký, $O(N)$ tổng | `precision = 1.000`, `recall = 1.000` trên `D3_signatures.csv` |
 | `signatures/nonce_reuse_attacker.py` | Khôi phục `d`, xử lý 4 tổ hợp dấu Low-S, xác minh `d·G == Q` | Tự kiểm nội bộ `6/6` kịch bản đều `PASS` |
-| `data/D3_signatures.csv` | Synthetic corpus chuẩn D3 (6 run, 333 chữ ký P-256) | Không lưu khóa bí mật xuống đĩa; kiểm chứng QA tự động |
+| `data/D3_signatures.csv` | Synthetic corpus chuẩn D3 (6 run, 333 chữ ký P-256, 23 cột) | Không lưu khóa bí mật (`ground_truth_k=null`); kiểm chứng QA tự động |
 | `signatures/test_nonce_attack.ipynb` | Walkthrough `k=4`, kiểm 4 ca biên, quét lưới 13 cấu hình | Xuất 24 dòng chuẩn `D6` (0 lỗi `jsonschema`) vào `data/D6_timing.csv` |
 
 ---
@@ -93,7 +93,7 @@ Hai tác vụ **phát hiện** và **khôi phục** được tách thành hai mo
 
 ## 5. Tập dữ liệu Synthetic Corpus D3 (`data/D3_signatures.csv`)
 
-Corpus được sinh bởi `scripts/generate_d3_corpus.py` trên đường cong **P-256** (commit `3b278af`), gồm **333 dòng** và **18 cột** đúng `data/schema_definition.json`. Không có khóa bí mật `d` hay `k` nào được lưu trong file CSV.
+Corpus được sinh bởi `scripts/generate_d3_corpus.py` trên đường cong **P-256** (cập nhật đồng bộ header tại commit `05fa9d3`), gồm **333 dòng** và **23 cột** khớp 100% `data/schema_definition.json` v1.2.0 (bổ sung `curve_id`, `pub_x`, `pub_y`, `hash_alg="sha256"`, `ground_truth_k`). Không có khóa bí mật `d` hay nonce `k` nào (`ground_truth_k=null`) được lưu xuống đĩa.
 
 | `run_id` | `nonce_class` | `signer_version` | Số chữ ký ($N$) | Số `r` phân biệt | Thông điệp phân biệt | `repeated_r=True` | Số nhóm trùng | Khôi phục `d` (`recover_private_key`) | Số cặp đã xét |
 |---|---|---|---:|---:|---:|---:|---:|:---:|---:|
@@ -128,7 +128,7 @@ Dùng `make_vulnerable_signer("reuse_constant", ..., strategy_kwargs={"k": 4})` 
 
 ### 6.3 Quét lưới 13 cấu hình thực nghiệm (Phần 3–4 của notebook → `data/D6_timing.csv`)
 
-Kết quả đo đạc thực nghiệm ở lần chạy gần nhất (commit `25f8e55`, 24 dòng metric ghi mới vào `data/D6_timing.csv` với **0 lỗi `jsonschema`**):
+Kết quả đo đạc thực nghiệm Phase 1 (24 dòng metric ghi mới ở commit `25f8e55`; ngoài ra `data/D6_timing.csv` hiện mở rộng lên tổng cộng `113` dòng khi gộp thêm dữ liệu Phase 2, Track D, kiểm thử `10^5` chữ ký và TB5, tất cả đều pass `jsonschema`):
 
 | `nonce_class` | Tham số (`seed` / cấu hình) | $N$ (`n_sigs`) | `sigs_to_first_repeat` | `pairs_examined` | `recovery_time_ms` | `recovered_correct` |
 |---|---|---:|---:|---:|---:|:---:|

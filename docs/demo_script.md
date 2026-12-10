@@ -81,7 +81,12 @@ Nếu hội đồng/giảng viên muốn xem chi tiết thuật toán bên dư�
    - [get_tokens.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/system-demos/jwt-es256/get_tokens.ipynb) $\to$ [recover_key.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/system-demos/jwt-es256/recover_key.ipynb) $\to$ [forge_admin.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/system-demos/jwt-es256/forge_admin.ipynb) $\to$ [test_retest.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/system-demos/jwt-es256/test_retest.ipynb).
 2. **Đánh giá Failure Modes F1–F4, Detector & Overhead RFC 6979:**
    - Mở nhanh [test_nonce_attack.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/signatures/test_nonce_attack.ipynb) (hiển thị walkthrough `k=4`, 4 ca biên gồm cả Low-S, bảng quét 13 cấu hình và `RepeatedRDetector` đạt `precision = recall = 1.000` trên 333 chữ ký [D3_signatures.csv](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/data/D3_signatures.csv)).
-   - Mở nhanh [test_rfc6979.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/signatures/test_rfc6979.ipynb) (hiển thị KAT RFC 6979 §A.2.5 khớp 100% và overhead toàn quy trình ký chỉ `1.07x–1.1103x` trong [D6_timing.csv](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/data/D6_timing.csv)).
+   - Mở nhanh [test_rfc6979.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/signatures/test_rfc6979.ipynb) (hiển thị KAT RFC 6979 §A.2.5 khớp 100% và overhead hiệu chỉnh toàn quy trình ký chỉ `1.0008x` trong [D6_timing.csv](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/data/D6_timing.csv)), kèm ma trận verifier FC3 trên [D5_verifier_matrix.csv](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/data/D5_verifier_matrix.csv) trong [plot_all_charts.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/scripts/plot_all_charts.ipynb).
+   - Chạy kiểm chứng nhanh quy mô **100,000 chữ ký RFC 6979** và đối chứng **TB5** bằng:
+     ```powershell
+     .\.venv\Scripts\python.exe scripts\run_track_c_scale_and_storage.py
+     ```
+     Kỳ vọng: `100,000` chữ ký có `distinct_r = 100,000`, `repeated_r = 0`, `key_extracted: 1 -> 0`.
 3. **Minh họa tính độc lập của TB5 (`Secure Communication` $\not\Rightarrow$ `Secure Storage`):**
    ```powershell
    .\.venv\Scripts\python.exe signatures\key_storage.py
@@ -111,7 +116,7 @@ Trong kịch bản trình diễn phân tách vai trò vật lý trên LAN lab ri
 3. **Nếu hệ thống chỉ bật RFC 6979 mà quên xoay vòng khóa (rotation) thì điều gì xảy ra?**
    Các token tương lai an toàn, nhưng khóa cũ $d$ đã lộ từ cặp chữ ký trước đó vẫn còn hiệu lực — `legacy_admin.jwt` vẫn truy cập được `/admin/flag` với HTTP `200`! Vì vậy **C6 Mitigation bắt buộc đi kèm cả Key Rotation + Revocation**.
 4. **Giới hạn quy mô và rủi ro tồn dư của Track C là gì?**
-   - Thử nghiệm Python thuần chạy tối đa 500 chữ ký/lần ([rfc6979_signer.py](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/signatures/rfc6979_signer.py)), chưa quét $10^5$ chữ ký theo §C.2.
+   - Hệ thống đã kiểm chứng được quy mô `100,000` chữ ký RFC 6979 bằng `generate_k_rfc6979()` kết hợp OpenSSL `k·G` ([run_track_c_scale_and_storage.py](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/scripts/run_track_c_scale_and_storage.py), `repeated_r = 0`).
    - `RepeatedRDetector` chỉ bắt **trùng `r` chính xác**, không bắt lỗi thiên lệch bit nonce (nonce bias / HNP — Track E) và Python thuần chưa constant-time trước side-channel/fault (**TB6**).
 
 ### 5.2 Bảng xử lý sự cố tức thì khi Demo

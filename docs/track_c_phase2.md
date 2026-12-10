@@ -26,10 +26,11 @@ flowchart LR
 | Thành phần Phase 2 | Vai trò | Kiểm chứng / Số liệu chính |
 |---|---|---|
 | `signatures/repeated_r_detector.py` | Phát hiện chữ ký trùng `r` (streaming & batch) | `precision = 1.000`, `recall = 1.000`, `F1 = 1.000` trên `D3` (333 chữ ký) |
-| `signatures/rfc6979_signer.py` | Cài đặt RFC 6979 §3.2 (`HMAC-SHA256` DRBG) | Khớp `100%` KAT §A.2.5 (`"sample"`, `"test"`); `500/500` chữ ký khác `r` |
-| `data/D3_signatures.csv` | Bổ sung `run-c-rfc6979-safe` (62 chữ ký) vào corpus `D3` | Gồm 60 msg phân biệt + 2 msg trùng có ý (`repeated_r=True`, recovery=`False`) |
-| `signatures/test_rfc6979.ipynb` | Đối chứng CSPRNG vs RFC 6979 (phân phối & overhead) | `1.07x`–`1.11x` toàn quy trình ký (`D6_timing.csv`); `20/20` tất định |
-| `system-demos/jwt-es256/patched_app.py` | Tích hợp RFC 6979 + Key Rotation + Encrypted Keystore | Re-test từ chối token giả khóa cũ (`401`), `new_r_values_distinct=True` |
+| `signatures/rfc6979_signer.py` | Cài đặt RFC 6979 §3.2 (`HMAC-SHA256` DRBG) | Khớp `100%` KAT §A.2.5 (`"sample"`, `"test"`); `500/500` & `100,000/100,000` chữ ký khác `r` |
+| `data/D3_signatures.csv` | Bổ sung `run-c-rfc6979-safe` (62 chữ ký) vào corpus `D3` (23 cột, `05fa9d3`) | Gồm 60 msg phân biệt + 2 msg trùng có ý (`repeated_r=True`, recovery=`False`) |
+| `data/D5_verifier_matrix.csv` | Ma trận kiểm thử JWT ES256 verifier (FC3, 39 dòng) | `v0_vuln`: `10/13` policy match (`forged_admin` granted); `v1_patched` & `ref`: `13/13` |
+| `signatures/test_rfc6979.ipynb` | Đối chứng CSPRNG vs RFC 6979 (phân phối & overhead) | Overhead hiệu chỉnh `1.0008x` (`+0.08%`) trên toàn quy trình (`97e5c59`); `20/20` tất định |
+| `system-demos/jwt-es256/patched_app.py` | Tích hợp RFC 6979 + Key Rotation + Encrypted Keystore TB5 | Re-test từ chối token giả khóa cũ (`401`), `new_r_values_distinct=True`, `key_extracted=0` |
 
 ---
 
@@ -90,7 +91,7 @@ Tự kiểm trực tiếp bằng `python -m signatures.rfc6979_signer` trên **N
 
 ## 4. Cập nhật Corpus D3 với Mẫu RFC 6979 (`data/D3_signatures.csv`)
 
-Trong `scripts/generate_d3_corpus.py`, run `run-c-rfc6979-safe` được bổ sung vào `data/D3_signatures.csv` (commit `3b278af`), nâng tổng corpus lên **333 chữ ký P-256 trên 6 run**. Điểm thiết kế đặc biệt của run này là cố ý kèm **2 chữ ký trùng thông điệp (`dup_msg`)** bên cạnh 60 thông điệp khác nhau:
+Trong `scripts/generate_d3_corpus.py`, run `run-c-rfc6979-safe` được bổ sung vào `data/D3_signatures.csv` (đồng bộ 23 cột chuẩn schema v1.2.0 tại commit `05fa9d3`), nâng tổng corpus lên **333 chữ ký P-256 trên 6 run**. Điểm thiết kế đặc biệt của run này là cố ý kèm **2 chữ ký trùng thông điệp (`dup_msg`)** bên cạnh 60 thông điệp khác nhau:
 
 | Nhóm run trong `D3_signatures.csv` | `nonce_class` | `N` | `uniq_r` | `uniq_msg` | `repeated_r=True` | `recover_private_key().success` | Ý nghĩa kiểm chứng |
 |---|---|---:|---:|---:|---:|:---:|---|
@@ -120,15 +121,16 @@ Notebook `signatures/test_rfc6979.ipynb` thực hiện đối chứng trực ti�
 
 ### 5.2 Overhead hiệu năng (`data/D6_timing.csv`)
 
-`data/D6_timing.csv` ghi nhận 2 đợt đo đạc `experiment="rfc6979_overhead"` ($N = 400$ chữ ký, 5 lần lặp lấy median trên P-256 Python thuần):
+`data/D6_timing.csv` ghi nhận 3 đợt đo đạc `experiment="rfc6979_overhead"` ($N = 400$ chữ ký, 5 lần lặp lấy median trên P-256 Python thuần):
 
-| Đợt đo (`git_commit`, ngày) | `random_ok` (toàn quy trình ký) | `rfc6979` (toàn quy trình ký) | Tỉ lệ overhead toàn quy trình (`full_sign`) | `Random.generate()` (riêng sinh `k`) | `RFC6979.generate()` (riêng sinh `k`) | Tỉ lệ overhead riêng bước `generate()` |
-|---|---:|---:|---:|---:|---:|---:|
-| `b62152e` (`2026-11-25`) | `17.7818 ms/sig` | `19.0264 ms/sig` | **`1.07x`** | — | — | **`19.988x`** |
-| `25f8e55` (`2026-11-29`, bản lưu trong notebook) | `14.7527 ms/sig` | `16.3806 ms/sig` | **`1.1103x`** | `1.38 µs/lần` | `32.53 µs/lần` | **`23.4952x`** (`23.50x`) |
+| Đợt đo (`git_commit`) | `random_ok` (toàn quy trình) | `rfc6979` (toàn quy trình) | Overhead toàn quy trình (`full_sign`) | `Random.generate()` vs `RFC6979.generate()` | Tỉ lệ riêng bước `generate()` |
+|---|---:|---:|---:|---:|---:|
+| `b62152e` (legacy `x1000`) | `17.7818 ms/sig` | `19.0264 ms/sig` | **`1.07x`** | — | **`19.988x`** |
+| `25f8e55` (legacy `x1000`) | `14.7527 ms/sig` | `16.3806 ms/sig` | **`1.1103x`** | `1.38 µs` vs `32.53 µs` | **`23.4952x`** |
+| `97e5c59` (`corrected_wall_time_ns`) | `10,347,372 ns` (`10.35 ms/sig`) | `10,356,104 ns` (`10.36 ms/sig`) | **`1.0008x` (+0.08%)** | — | **`8.2208x`** |
 
-- **Giải thích kỹ thuật:** Nếu tách riêng bước sinh `k`, RFC 6979 chậm hơn CSPRNG khoảng `20x`–`23.5x` (`32.53 µs` so với `1.38 µs`) vì phải chạy nhiều vòng HMAC-SHA256. Tuy nhiên, trên toàn bộ quy trình ký ECDSA thuần Python (`14.75 ms/sig`), phần chênh lệch `31.15 µs` chỉ chiếm **~0.21% tổng thời gian** — phần còn lại (`~7%`–`11%` biến động giữa hai đợt đo) chủ yếu là nhiễu hệ thống trên phép nhân điểm `R = k·G`. Do đó, **overhead của RFC 6979 là không đáng kể trong thực tế**.
-- **Ghi chú trung thực về đơn vị trong `D6_timing.csv` (§1.4):** Ở cell 8 của `signatures/test_rfc6979.ipynb`, biến `med_rand` có đơn vị `ms/sig` được nhân `1000` (cho kết quả theo **micro-giây** `14752.6875` và `16380.6117`) khi ghi vào cột `metric_name = "wall_time_ns"`, `unit = "ns"` (thiếu hệ số $10^3$ so với nanosecond). Cột `overhead_ratio` không thứ nguyên (`1.07`, `1.1103`, `19.988`, `23.4952`) hoàn toàn chính xác vì triệt tiêu đơn vị ở tử và mẫu.
+- **Giải thích kỹ thuật:** Khi đo chính xác bằng `corrected_wall_time_ns` (commit `97e5c59`), chênh lệch thời gian của RFC 6979 trên toàn quy trình ký P-256 thuần Python (`10,356,104 ns` so với `10,347,372 ns`) chỉ là **`+8.73 µs` (`+0.08%`, `1.0008x`)**, và ở phép đo quy mô $10^5$ chữ ký kết hợp OpenSSL P-256 (Mục 6.3), tốc độ trung bình đạt **`161.93 µs/chữ ký`** (`161,925 ns`). Do đó, **overhead của RFC 6979 là hoàn toàn không đáng kể trong thực tế**.
+- **Ghi chú minh bạch dữ liệu cũ (§1.4):** Các dòng đo cũ (`b62152e`, `25f8e55`) nhân nhầm hệ số `1000` khi ghi `wall_time_ns` và vẫn được giữ lại làm dữ liệu lịch sử; biểu đồ và bảng tổng hợp chính trong `scripts/plot_all_charts.ipynb` lọc trực tiếp các bản ghi `corrected_wall_time_ns` chuẩn nanosecond (`10,347,372 ns` và `10,356,104 ns`).
 
 ---
 
@@ -146,6 +148,30 @@ Bản vá trong `system-demos/jwt-es256/patched_app.py` (kiểm chứng lại b�
 - Gửi lại JWT `role=admin` ký bằng khóa cũ đã bị lộ tới `/admin/flag` bị từ chối với HTTP **`401`** (`old_forged_admin_http_status = 401`).
 - Token `role=user` hợp lệ của khóa mới bị chặn quyền admin với HTTP **`403`** (`new_user_admin_http_status = 403`).
 
+### 6.2 Ma trận Kiểm thử Verifier D5 (`data/D5_verifier_matrix.csv` — FC3)
+
+Dataset phụ [data/D5_verifier_matrix.csv](../data/D5_verifier_matrix.csv) do `scripts/generate_d5_corpus.py` (`SEED = 20261210`) sinh ra gồm **39 dòng** (**13 lớp token $\times$ 3 verifier**, `0` lỗi `jsonschema`) và được trực quan hóa tại `scripts/plot_all_charts.ipynb`:
+
+| Phiên bản Verifier | Số lớp chấp nhận | Khớp Policy an toàn | Token `forged_admin_leaked_key` | Các lỗ hổng bị khai thác |
+|---|---:|---:|---|---|
+| `v0_vuln_jwt_app` (`app.py`) | `6/13` | **`10/13`** | `accept` (**`granted`**) | Bỏ qua kiểm tra `kid` (`missing_kid`, `unknown_kid` đều `accept`) & chấp nhận khóa đã lộ |
+| `v1_patched_jwt_app` (`patched_app.py`) | `3/13` | **`13/13`** | `reject` (`denied_401`) | Chặn 100% token giả, `kid` thiếu/thu hồi/lạ, `alg=none`/`HS256`, hết hạn, `r/s=0` |
+| `ref_cryptography_es256` | `3/13` | **`13/13`** | `reject` (`denied_401`) | Đồng thuận 100% với bản vá `v1_patched_jwt_app` |
+
+*(Ghi chú trung thực về `high_s_malleable`: cả `v0`, `v1` và `cryptography` đều chấp nhận chữ ký lật dấu $(r, n-s)$ cho user bình thường do FIPS 186-5 / RFC 7518 cho phép cả hai dạng `(r, s)` và `(r, n - s)` trừ khi ép chính sách Low-S riêng.)*
+
+### 6.3 Kiểm thử quy mô $10^5$ chữ ký RFC 6979 & Lớp Bảo vệ Lưu trữ TB5 (`scripts/run_track_c_scale_and_storage.py`)
+
+Bổ sung đóng kín tiêu chí $\ge 10^5$ chữ ký ở §C.2 và ghi nhận định lượng lớp lưu trữ TB5 (`key_extracted`) vào `data/D6_timing.csv`:
+- **`rfc6979_scale_100k` ($N = 100{,}000$ thông điệp phân biệt trên P-256):**
+  - Sinh và ký `100,000` chữ ký dùng `generate_k_rfc6979()` + OpenSSL `k·G`, xác minh chéo `100/100` chữ ký mẫu bằng `cryptography`: thu được **`100,000/100,000` giá trị `r` phân biệt (`repeated_r_count = 0`)**.
+  - Tốc độ trung bình toàn quy trình ký + kiểm tra: **`161.93 µs/chữ ký`** (`161,925 ns`), thời gian quét phát hiện trên `100,000` mẫu bởi `RepeatedRDetector`: **`341.25 ms`**.
+- **`key_storage_access` (TB5 — `signatures/key_storage.py`):**
+  - `jwt-es256` (Track C, P-256): `plaintext_storage` $\implies$ `key_extracted = 1` $\to$ `protected_storage` (`Scrypt + AES-256-GCM`) $\implies$ `key_extracted = 0`.
+  - `ecdh-api` (Track D, `DEMO64`): `plaintext_storage` $\implies$ `key_extracted = 1` $\to$ `protected_storage` $\implies$ `key_extracted = 0`.
+
+*(Chi tiết kiến trúc và kết quả System Demo 1 xem thêm tại [docs/system_demo_jwt.md](system_demo_jwt.md).)*
+
 ---
 
 ## 7. Đối chiếu Tiêu chí Chấp nhận (`docs/experimental_design.md` §C.1–§C.2)
@@ -154,8 +180,9 @@ Bản vá trong `system-demos/jwt-es256/patched_app.py` (kiểm chứng lại b�
 |---|---|---|---|
 | **Detector `repeated_r`** | `precision = recall = 1.0` trên corpus có ground truth | `precision = 1.000`, `recall = 1.000`, `F1 = 1.000` trên `D3_signatures.csv` (333 dòng) | **PASS** |
 | **KAT RFC 6979** | Khớp vector chuẩn RFC 6979 §A.2.5 | Khớp `100%` cả `"sample"` và `"test"` (`k, r, s`) | **PASS** |
-| **Signer vá không lặp `r` trên thông điệp khác nhau** | `repeated_r == 0` trên $\ge 10^5$ chữ ký; recovery thất bại 100% | `repeated_r == 0` và `recovery = False` trên `500` chữ ký (`rfc6979_signer.py`), `200` chữ ký (`negative_control_test.ipynb`), `60` chữ ký khác nhau (`D3`); chưa chạy quy mô $10^5$ bằng Python thuần | **PASS (ở quy mô pilot $\le 500$; còn khoảng trống quy mô $10^5$)** |
-| **HC3 & HC4 — Rotation & Re-test** | Token khóa cũ bị từ chối 100%; token mới không khôi phục được `d` | Token giả khóa cũ nhận `401`; cặp token mới cho `recovery = False` | **PASS** |
+| **Signer vá không lặp `r` trên thông điệp khác nhau** | `repeated_r == 0` trên $\ge 10^5$ chữ ký; recovery thất bại 100% | **`repeated_r == 0` trên `100,000` chữ ký P-256** (`run_track_c_scale_and_storage.py`), cộng `500` chữ ký Python thuần (`rfc6979_signer.py`) & `200` chữ ký đối chứng (`negative_control_test.ipynb`), `recovery = False` | **PASS** |
+| **HC3 & HC4 — Rotation, Re-test & Ma trận D5** | Token khóa cũ bị từ chối 100%; token mới không khôi phục được `d` | Token giả khóa cũ nhận `401`; `D5` đạt `13/13` policy match trên `v1_patched` & `ref_cryptography` | **PASS** |
+| **TB5 — Secure Storage (`§S.4`)** | `key_extracted`: `1` (plaintext) $\to$ `0` (protected) | `jwt-es256` và `ecdh-api` đều `1 -> 0` (có self-test mở khóa hợp lệ khi đủ passphrase) | **PASS** |
 
 ---
 
@@ -165,4 +192,4 @@ Bản vá trong `system-demos/jwt-es256/patched_app.py` (kiểm chứng lại b�
 2. **Cache JWKS sau Key Rotation:** Dù `patched_app.py` thu hồi ngay `kid` cũ, trong kiến trúc phân tán các Resource Server có thể cache `/jwks` → bắt buộc đặt TTL JWKS ngắn hoặc cơ chế push-revocation khi xảy ra sự cố lộ khóa.
 3. **Độc lập với lớp Secure Storage (TB5 — §S.1 HS3):** Bật RFC 6979 **không** bảo vệ khóa nếu file khóa lưu plaintext trên đĩa (`key_extracted = 1`); bắt buộc kết hợp `signatures/key_storage.py` (`mode="encrypted"`, không lưu passphrase cùng keystore) hoặc HSM/KMS.
 4. **Giới hạn phạm vi giám sát của `RepeatedRDetector`:** Bộ phát hiện chỉ bắt được **trùng lặp chính xác `r`**; các lỗi thiên lệch bit (nonce bias, ví dụ lộ vài bit MSB/LSB của `k`) không tạo `repeated_r` và cần kỹ thuật Hidden Number Problem / lattice (Track E mở rộng).
-5. **Quy mô benchmark `10^5` chữ ký:** Để kiểm chứng trực tiếp ngưỡng `>= 10^5` chữ ký ở §C.2 trong vài giây thay vì hàng chục phút trên Python thuần, cần bọc hàm ký qua backend OpenSSL/C ở bước mở rộng.
+5. **Tác động của phép ký thuần Python trong một số notebook cũ:** Thử nghiệm `test_rfc6979.ipynb` đo trên Python thuần (`10.35 ms/sig`); bản đo quy mô $10^5$ chữ ký (`161.93 µs/chữ ký`) đã sử dụng backend OpenSSL cho phép `k·G`, còn `generate_k_rfc6979` giữ nguyên cài đặt Python HMAC-SHA256 để bảo đảm tính minh bạch kiểm toán chuẩn RFC 6979.

@@ -373,22 +373,32 @@ class SignatureResult:
         git_commit: Optional[str] = None, repeated_r: bool = False,
         repeated_r_group_id: Optional[str] = None,
         leaked_bits_class: Optional[str] = None,
+        curve_id: Optional[str] = None,
+        pub_x: Optional[str] = None,
+        pub_y: Optional[str] = None,
+        hash_alg: str = "sha256",
+        ground_truth_k: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Ghép với ngữ cảnh thí nghiệm (run_id, sig_index, ground-truth repeated_r...)
-        để ra đúng 1 dòng khớp data/schema_definition.json -> datasets.D3."""
+        để ra đúng 1 dòng khớp data/schema_definition.json -> datasets.D3 (23 cột)."""
         return {
             "sig_id": self.sig_id,
             "run_id": run_id,
             "key_id": self.key_id,
             "curve": self.curve,
+            "curve_id": curve_id,
+            "pub_x": pub_x,
+            "pub_y": pub_y,
             "signer_version": self.signer_version,
             "nonce_class": self.nonce_class,
+            "hash_alg": hash_alg,
             "msg_hash": self.msg_hash,
             "r": self.r,
             "s": self.s,
             "sig_index": sig_index,
             "repeated_r": repeated_r,
             "repeated_r_group_id": repeated_r_group_id,
+            "ground_truth_k": ground_truth_k,
             "leaked_bits_class": leaked_bits_class,
             "jti": self.jti,
             "source": source,
