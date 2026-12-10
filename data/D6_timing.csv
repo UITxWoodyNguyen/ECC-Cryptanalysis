@@ -1,3 +1,4 @@
+metric_id,track,experiment,phase,metric_name,value,unit,ref_dataset,ref_id,subject_id,trial,seed,component_version,host_id,git_commit,timestamp,notes
 m-e516fa1e3d,C,nonce_recovery,vulnerable,recovery_time_ms,754.07,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1005
 m-df64458126,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1005
 m-149531b361,C,nonce_recovery,vulnerable,recovery_time_ms,4448.27,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1020
