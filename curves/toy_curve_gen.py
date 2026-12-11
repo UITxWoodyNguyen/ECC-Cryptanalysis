@@ -5,7 +5,10 @@ Topic 14: ECC Cryptanalysis -- Track A (generic ECDLP search).
 
 Tái sử dụng trực tiếp nền tảng toán học & phép toán nhóm từ `curves/ecc.py`
 (ECC, Point, FindOrder, is_prime, random_prime, sqrt_mod, factorint).
+
+can verify lai
 """
+
 from __future__ import annotations
 
 import argparse
