@@ -1,7 +1,7 @@
 # Threat Model — Topic 14: ECC Cryptanalysis & Implementation Failure Engineering
 
 > **Trạng thái:** FINAL (gộp từ `threat_model_draft.md` cuối Tuần 1, bổ sung §A.9 Secure Storage) · **Phạm vi:** chỉ lab do nhóm kiểm soát (toy curve / container / regtest).
-> **Nguồn:** Topic_14 guideline (mục 3–10, 13) · Cấu trúc đã chốt; các dòng `[TODO verify]` ở bảng CVE (§B.4) là việc xác minh nội dung đang chạy theo lịch Tuần 5–8 (`docs/project_plan.md`), không phải phần cấu trúc còn mở.
+> **Nguồn:** Topic_14 guideline (mục 3–10, 13) · Cấu trúc đã chốt; toàn bộ bảng CVE (§B.4) đã được xác minh phiên bản, CWE và nguồn chính thống (`retrieval_date: 2026-12-11`), đồng bộ với `data/D7_cve_evidence.csv` và `docs/cve_analysis.md`.
 
 ---
 
@@ -237,20 +237,20 @@ Mỗi chữ ký cho `t_i + u_i·d ≡ k_i (mod n)` với `k_i` nhỏ (bias/leak 
 ### L8 — Verifier
 Không tìm `d`; dựng đối tượng được chấp nhận. Đo bằng **accepted/rejected matrix** giữa bản lỗi/bản vá/thư viện tham chiếu (corpus D5).
 
-## B.4 Bảng ánh xạ tầng → CVE → bằng chứng
+## B.4 Bảng ánh xạ tầng → CVE → bằng chứng *(Retrieval date: 2026-12-11)*
 
-| Tầng | CVE/case | Phiên bản (theo guideline) | Precondition | Bằng chứng cần thu | Mitigation |
-|------|----------|----------------------------|--------------|--------------------|------------|
-| L2 | CVE-2015-7940 Bouncy Castle | `[TODO verify]` | Remote ECDH, điểm không kiểm on-curve | #query, `d mod r_i`, candidate space | On-curve + subgroup check |
-| L2 | CVE-2016-9121 go-jose ECDH-ES | `[TODO verify]` | JWE ECDH-ES, không check cùng curve | Oracle qua xử lý JWE | Check same-curve |
-| L2/oracle | CVE-2019-9155 OpenPGP.js | `[TODO verify]` | Forged msg + decryption feedback | Feedback = oracle | Validate + uniform error |
-| L2 | CVE-2026-26007 pyca/cryptography | fixed **46.0.5** (theo guideline) | SECT curves, thiếu prime-order subgroup check | ECDH rò residue; ECDSA forge ở subgroup nhỏ | Nâng cấp, subgroup validation |
-| L5 | CVE-2024-31497 PuTTY | `[TODO verify]` | P-521, nonce bias | ~60 chữ ký ⇒ key | RFC 6979 |
-| L5 | CVE-2024-1544 wolfSSL | `[TODO verify]` | Control-flow-revealing nonce bias | Bias + lattice | Constant-time nonce generation |
-| L6 | CVE-2024-13176 OpenSSL | `[TODO verify]` | Timing trong nonce inversion; mạnh nhất với P-521, đo local | Phân phối cycles | Bản vá + constant-time |
-| L8 | CVE-2026-33895 node-forge | `[TODO verify]` | Ed25519 `S ≥ L` | Matrix accept/reject | Reject non-canonical |
+| Tầng | CVE / Case | Phiên bản (`Affected` → `Fixed`) & CWE | Precondition | Bằng chứng cần thu & Ánh xạ Lab | Mitigation |
+|------|------------|-----------------------------------------|--------------|--------------------------------|------------|
+| L2 | **CVE-2015-7940** Bouncy Castle Java (`bcprov`) | `<= 1.50` (`< 1.51`) → **`1.51`** (`CWE-310 / CWE-200`) | Remote ECDH, điểm peer không kiểm on-curve | #query, `d mod r_i`, candidate space (`Demo 2 ecdh-api` + `D4 wrong_curve`) | On-curve + subgroup check |
+| L2 | **CVE-2016-9121** go-jose (`square/go-jose`) | `< 1.0.4` → **`1.0.4`** (`CWE-326`) | JWE ECDH-ES, không check cùng curve với static key | Oracle qua xử lý ECDH (`Demo 2 ecdh-api` + `D4 wrong_curve`) | Check same-curve |
+| L2 / oracle | **CVE-2019-9155** OpenPGP.js | `<= 4.2.0` (`< 4.3.0`) → **`4.3.0`** (`CWE-327`) | Forged msg + decryption feedback | Feedback = adaptive oracle (`Demo 2` + `D4 v2_uniform_response`) | Validate + uniform error |
+| L2 | **CVE-2026-26007** (`GHSA-r6ph-v2qm-q3c2`) pyca/cryptography | `<= 46.0.4` (`< 46.0.5`) → **`46.0.5`** (`CWE-354`) | SECT curves (`h > 1`), thiếu prime-order subgroup check | `D4 small_subgroup` (`v1_oncurve` lọt `10/10` → `v2` chặn `10/10`) + đối chứng `.venv` `50.0.2` | Nâng cấp `>= 46.0.5`, subgroup validation |
+| L5 | **CVE-2024-31497** PuTTY *(FileZilla `<3.67.0`, WinSCP `<6.3.3`, TortoiseGit `<2.15.0.1`)* | `0.68 – 0.80` → **`0.81`** (`CWE-331 / CWE-340`) | P-521, nonce bias (9 bit cao = 0) | ~60 chữ ký ⇒ key; đối chứng `Demo 1 jwt-es256` (`RFC 6979` `0/100k` lặp `r` + key rotation) | RFC 6979 + xoay/thu hồi khóa |
+| L5 | **CVE-2024-1544** wolfSSL | `<= 5.6.4` (`< 5.6.6`) → **`5.6.6`** (`CWE-203`) | Control-flow-revealing nonce modular reduction bias | Phân tích bias MSB `k` + lattice HNP (xem `D7` / `cve_analysis.md`) | Constant-time nonce generation |
+| L6 | **CVE-2024-13176** OpenSSL | `3.0.0–3.0.15`, `3.1.0–3.1.7`, `3.2.0–3.2.3`, `3.3.0–3.3.2`, `3.4.0` → **`3.0.16 / 3.1.8 / 3.2.4 / 3.3.3 / 3.4.1`** (`CWE-385`) | Timing ~300 ns trong nonce inversion; mạnh nhất với P-521, đo local/low-latency | Phân tích residual risk sau RFC 6979 (chưa chạy tấn công timing ngoài lab) | Bản vá OpenSSL + constant-time inversion |
+| L8 | **CVE-2026-33895** (`GHSA-q67f-28xg-22rw`) node-forge | `< 1.4.0` → **`1.4.0`** (`CWE-347`) | Ed25519 `ed25519.verify()` thiếu kiểm tra `S < L` | Matrix accept/reject (`D5`: tương phản ES256 vs Ed25519 RFC 8032 `S < L`) | Reject non-canonical `S >= L` |
 
-> Phân biệt **claim của CNA/NVD** và **suy luận của sinh viên** (corpus D7).
+> Dữ liệu chi tiết 18 cột, nguồn NVD/GHSA/advisory và phần tách bạch **`cna_nvd_claim` vs `student_analysis`** được lưu chuẩn hóa tại [`data/D7_cve_evidence.csv`](../data/D7_cve_evidence.csv) và phân tích tại [`docs/cve_analysis.md`](cve_analysis.md).
 
 ## B.5 Mô hình tổng hợp & lập luận bảo mật
 

@@ -42,7 +42,7 @@ flowchart LR
     Req --> Asset["Asset<br/>(A01–A25)"]
     Asset --> TB["Trust boundary<br/>(TB1–TB11)"]
     TB --> Track["Track A / B / C / D"]
-    Track --> File["File & dữ liệu<br/>(D1–D6)"]
+    Track --> File["File & dữ liệu<br/>(D1–D7)"]
     File --> Evid["Bằng chứng & re-test"]
 ```
 
@@ -209,14 +209,20 @@ flowchart LR
 
 ---
 
-# VII. LỖ HỔNG / BẰNG CHỨNG THỰC TẾ 
+# VII. LỖ HỔNG / BẰNG CHỨNG THỰC TẾ *(Retrieval date: 2026-12-11)*
 
-| CVE | Thành phần | Nội dung | Track | Trạng thái |
-|---|---|---|:-:|:-:|
-| CVE-2015-7940 | Bouncy Castle | Thiếu kiểm tra điểm, invalid-curve | D | `[K]` cần xác minh |
-| CVE-2016-9121 | go-jose | Xuất hiện trong threat model (TB3) | D | `[K]` cần xác minh nội dung |
-| CVE-2019-9155 | OpenPGP.js | Invalid-curve do lỗi xác thực khóa | D | `[K]` cần xác minh |
-| CVE-2024-31497 | PuTTY | Nonce ECDSA P-521 bị lệch, khôi phục khóa | C (mở rộng) | `[K]` cần xác minh |
+Mọi bản ghi tuân thủ 6-tuple chuẩn $\langle \text{CVE}, \text{Gói}, \text{Affected}, \text{Fixed}, \text{CWE}, \text{Nguồn} \rangle$ tại mục VIII.3 và đồng bộ với [`data/D7_cve_evidence.csv`](../data/D7_cve_evidence.csv) cùng [`docs/cve_analysis.md`](cve_analysis.md):
+
+| CVE | Gói phần mềm | Phiên bản bị lỗi (`Affected`) | Phiên bản đã vá (`Fixed`) | CWE | Nguồn kiểm chứng | Track | Trạng thái |
+|---|---|---|---|:-:|---|:-:|:-:|
+| **CVE-2015-7940** | Bouncy Castle Java (`bcprov`) | `<= 1.50` (`< 1.51`) | `1.51` | `CWE-310 / CWE-200` | https://nvd.nist.gov/vuln/detail/CVE-2015-7940 | D | `[V]` |
+| **CVE-2016-9121** | `go-jose` (`square/go-jose`) | `< 1.0.4` | `1.0.4` | `CWE-326` | https://nvd.nist.gov/vuln/detail/CVE-2016-9121 | D | `[V]` |
+| **CVE-2019-9155** | OpenPGP.js | `<= 4.2.0` (`< 4.3.0`) | `4.3.0` | `CWE-327` | https://nvd.nist.gov/vuln/detail/CVE-2019-9155 | D | `[V]` |
+| **CVE-2026-26007** *(GHSA-r6ph-v2qm-q3c2)* | `pyca/cryptography` | `<= 46.0.4` (`< 46.0.5`) | `46.0.5` | `CWE-354` | https://github.com/advisories/GHSA-r6ph-v2qm-q3c2 | D | `[V]` |
+| **CVE-2024-31497** | PuTTY *(cùng FileZilla `<3.67.0`, WinSCP `<6.3.3`, TortoiseGit `<2.15.0.1`)* | `0.68 – 0.80` | `0.81` | `CWE-331 / CWE-340` | https://nvd.nist.gov/vuln/detail/CVE-2024-31497 | C | `[V]` |
+| **CVE-2024-1544** | wolfSSL | `<= 5.6.4` (`< 5.6.6`) | `5.6.6` | `CWE-203` | https://nvd.nist.gov/vuln/detail/CVE-2024-1544 | C | `[V]` |
+| **CVE-2024-13176** | OpenSSL | `3.0.0–3.0.15`, `3.1.0–3.1.7`, `3.2.0–3.2.3`, `3.3.0–3.3.2`, `3.4.0` | `3.0.16`, `3.1.8`, `3.2.4`, `3.3.3`, `3.4.1` | `CWE-385` | https://nvd.nist.gov/vuln/detail/CVE-2024-13176 ; https://www.openssl.org/news/vulnerabilities/ | C | `[V]` |
+| **CVE-2026-33895** *(GHSA-q67f-28xg-22rw)* | `node-forge` | `< 1.4.0` | `1.4.0` | `CWE-347` | https://www.cve.org/CVERecord?id=CVE-2026-33895 | C | `[V]` |
 
 ---
 
