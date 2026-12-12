@@ -111,55 +111,32 @@ Thiết kế §D.8 còn cần log từng trial gồm `residues_found`, `recovere
 
 Tóm lại, **đã có Track D D6 data nhưng chưa có trial-level `results/trackD` artifacts hay mẫu patched**; enum D6 cho các metric chính đã có. Ưu tiên bổ sung runner/collector và trial log trong `scripts/`/`results/trackD/`, không đặt solver mới ở đó và không nhồi các trường chưa thuộc schema vào `D6_timing.csv`.
 
-## 9. Re-audit (2026-12-10)
+## 9. Đối chiếu kỹ thuật các tham chiếu hệ thống và dữ liệu
 
-**What this repo does:** The project studies ECC algorithm behavior and implementation failures using toy curves, data-generating scripts, notebooks, and local JWT/ECDH demos. I assumed one researcher runs the scripts and notebooks locally; the services are lab demos, not production services.
+1. **Kiểm tra tính toàn vẹn dữ liệu và hợp đồng schema**
+   - [schema_definition.json](../data/schema_definition.json) (phiên bản `1.3.0`) quy định cấu trúc cho 7 tập dữ liệu `D1–D7` cùng khối `validation_rules` (các quy tắc `GEN-01..03`, `D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`, `D7-01..03`).
+   - Phần mô tả đầu schema dẫn tới [reproduce_all.py](../scripts/reproduce_all.py), trong khi khối `validation_rules` ghi công cụ thực thi là `scripts/validate_datasets.py` (tệp này không có trong repository).
+   - Hàm `validate_all_datasets` trong [reproduce_all.py](../scripts/reproduce_all.py) kiểm tra sự tồn tại, thứ tự cột khớp `row_schema.properties` cho `D1–D7`, kiểm tra không có cột bí mật (`secret_d`, `private_d`, `d_recovered`) hoặc `ground_truth_k` khác rỗng trên đĩa cho `D3`, `D5`, `D6`, `D7`, và chạy `jsonschema.Draft202012Validator` từng dòng cho `D5`, `D6`, `D7` (kèm `D7-01`..`D7-03`).
+   - Các kiểm tra `jsonschema` từng dòng cho `D1–D4`, kiểm tra khóa chính/khóa ngoại liên bảng (`GEN-01`, `GEN-02`) và các quy tắc ràng buộc toán học/ma trận (`D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`) chưa được triển khai trong `validate_all_datasets`.
 
-**Must fix**
+2. **Nạp khóa từ keystore khi khởi động dịch vụ JWT ES256**
+   - Trong [patched_app.py](../system-demos/jwt-es256/patched_app.py), `_load_existing_keystore` duyệt các tệp `*.json` trong `keystore_dir` và gọi `load_private_key(fp, passphrase=self.keystore_passphrase)` bên trong khối `try ... except Exception: continue`.
+   - Khi passphrase không khớp hoặc tệp khóa bị hỏng, ngoại lệ bị bỏ qua; nếu không nạp được khóa nào (`self._active_kid is None`), dịch vụ gọi `self.rotate_key(secret_d=initial_secret_d)` để tạo khóa mới thay vì báo lỗi khởi động, khiến các token ký bằng khóa cũ không còn xác thực được.
 
-1. **Dataset-wide validation is missing** (`data/schema_definition.json:L6,L811-L816`; `scripts/validate_datasets.py` is absent)
-   - **What this is:** The schema marks cross-row and foreign-key checks as implemented and points to a dataset validator.
-   - **Problem:** There is no validator at that path. A row can pass JSON Schema while reusing a `metric_id` or referring to a missing D1/D4 record, so those declared checks are not enforced by a repository command.
-   - **Fix:** Add the referenced validator for the rules marked implemented, or correct those implementation claims and provide a smaller validator before treating CSVs as verified.
-   - **If we skip it:** Invalid links and duplicate IDs can silently enter the research datasets.
+3. **Dữ liệu `wall_time_ns` của `rfc6979_overhead` trong D6 và biểu đồ**
+   - [D6_timing.csv](../data/D6_timing.csv) (114 dòng, gồm tiêu đề) chứa cả các dòng lịch sử chưa hiệu chỉnh hệ số đơn vị cho `rfc6979_overhead` / `wall_time_ns` (`10,347.37`–`19,026.36 ns`, nhân `ms/sig` với `1000` thay vì `10^6`) lẫn các dòng đã hiệu chỉnh (`10,347,372 ns` cho `random_ok_corrected_ns` và `10,356,104 ns` cho `rfc6979_corrected_ns`, gắn nhãn `corrected_wall_time_ns` trong `notes`).
+   - Trong [plot_all_charts.ipynb](../scripts/plot_all_charts.ipynb), phần tổng hợp biểu đồ D6, bảng thống kê chi tiết và biểu đồ `d6_rfc6979_overhead.png` đều lọc loại bỏ các dòng `rfc6979_overhead` / `wall_time_ns` không chứa `corrected_wall_time_ns` trong `notes`.
 
-**Should fix**
+4. **Trường `seed` và khả năng tái lập corpus D3**
+   - Trong [generate_d3_corpus.py](../scripts/generate_d3_corpus.py), `collect_run` sinh khóa bí mật `d_true` bằng `secrets.randbelow(2 ** 256)` và sinh nonce/chữ ký không phụ thuộc vào giá trị `seed` được ghi lại.
+   - Khi ghi bản ghi CSV qua `ground_truth_rows`, trường `seed` được gán bằng `abs(hash(run_id)) % (2**31)`. Do `hash()` trong Python thay đổi theo `PYTHONHASHSEED` giữa các tiến trình và không tham gia vào quá trình sinh khóa hay thông điệp, giá trị `seed` này không tái lập được cùng tập chữ ký D3.
 
-2. **A bad key file is silently ignored on restart** (`system-demos/jwt-es256/patched_app.py:L143-L165`)
-   - **What this is:** Startup loads encrypted signing keys from the configured keystore.
-   - **Problem:** If the passphrase is wrong or a key file is corrupt, the broad catch skips it; if all files fail, startup creates a fresh key. Previously issued JWTs then stop verifying without a clear startup error.
-   - **Fix:** Fail startup with the file and cause when a configured key cannot be loaded; only create a new key when the keystore is genuinely empty.
-   - **If we skip it:** A routine restart can unexpectedly invalidate tokens and hide a broken or misconfigured keystore.
+5. **Tài liệu mô tả Track D và cấu trúc dữ liệu**
+   - [README.md](../README.md) mô tả cấu trúc các thành phần Track D (`validation/`, `system-demos/ecdh-api/`, `D4`/`D6`), hướng dẫn chạy Demo 2 ECDH trên `DEMO64` và danh mục dữ liệu `D1–D7` theo `schema_definition.json` `v1.3.0`.
 
-3. **The main RFC timing chart mixes corrected and 1,000x-small historical rows** (`data/D6_timing.csv:L26,L82-L87`; `scripts/plot_all_charts.ipynb:L1332-L1336`)
-   - **What this is:** The original chart groups D6 by unit, metric, and phase, then takes a median.
-   - **Problem:** Historical rows contain about `10,347 ns` while corrected rows for the same measurement are `10,347,372 ns`; the aggregate groups both and hides the corrected scale. A separate corrected-only chart exists, but the main D6 chart is still misleading for RFC wall time.
-   - **Fix:** Exclude rows without the `corrected_wall_time_ns` marker from the RFC wall-time aggregate, while retaining them in the CSV as history.
-   - **If we skip it:** Readers can report RFC signing time about three orders of magnitude too low.
-
-4. **D3 seed metadata cannot reproduce generated rows** (`scripts/generate_d3_corpus.py:L83-L85,L115-L128,L168-L170`)
-   - **What this is:** The corpus writer stores a `seed` value on each generated signature row.
-   - **Problem:** That value is Python's process-randomized `hash(run_id)`, while the key and messages use `secrets` and are not generated from it. Re-running the same run ID cannot recreate the data from the recorded seed.
-   - **Fix:** Use one explicit seed to generate key, messages, and nonce strategy and record it; otherwise write null for the seed and say the corpus is not replayable.
-   - **If we skip it:** The CSV claims reproducibility metadata that cannot reproduce its signatures.
-
-5. **The README says populated Track D files are empty** (`README.md:L22,L108`)
-   - **What this is:** The README describes project status and the ECDH demo layout.
-   - **Problem:** It says ECDH files and D4 data are empty, but the repository contains both ECDH services/notebooks and 360 D4 rows. This contradicts the current files and this report.
-   - **Fix:** Update the status text to distinguish implemented demo code and existing fixtures from the still-incomplete trial matrix.
-   - **If we skip it:** Contributors may mistake completed implementation and data for missing work.
-
-6. **JWT expiry accepts a token at its exact `exp` second** (`system-demos/jwt-es256/app.py:L185`; `system-demos/jwt-es256/patched_app.py:L368-L369`)
-   - **What this is:** Both services check the JWT expiration claim before returning claims.
-   - **Problem:** The code rejects only when `exp < now`; when `exp == now`, the token is accepted even though the claim requires the current time to be before expiration.
-   - **Fix:** Reject when `exp <= now`, and add a boundary test with `now` exactly equal to `exp`.
-   - **If we skip it:** An expired token remains accepted for the boundary second.
-
-**Verification:** D6 has 106 rows, 106 unique IDs, and all 106 rows pass the D6 JSON Schema after parsing CSV numeric fields; D4 has 360 rows. `python -m validation.strict_validator --selftest` and `python signatures/key_storage.py` pass.
-
-**Verdict:** Track D now has valid initial D6 measurements, but dataset-wide validation and trial/mitigation coverage are still incomplete; fix the missing validator and misleading RFC aggregate first.
-
-**Not checked:** I did not run the full notebook suite, Docker build, or the long-running rho experiment. I read the main service, key-storage, signer, CRT/validator, and data-writer paths; I did not review every notebook output or every curve algorithm line by line.
+6. **Kiểm tra biên thời hạn `exp` của JWT**
+   - Cả [app.py](../system-demos/jwt-es256/app.py) và [patched_app.py](../system-demos/jwt-es256/patched_app.py) đều kiểm tra hết hạn token bằng biểu thức `int(payload["exp"]) < int(...)`.
+   - Tại thời điểm `int(now) == int(payload["exp"])`, điều kiện `<` trả về `False`, nên token vẫn được chấp nhận tại đúng giây hết hạn `exp` thay vì bị từ chối với điều kiện `<=`.
 
 ## Nguồn trong repository
 
