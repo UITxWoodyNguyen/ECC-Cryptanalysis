@@ -107,6 +107,17 @@ def validate_all_datasets() -> None:
     assert len(d7_rows) >= 4 and modeled_cves >= 2, f"D7-03 failed: rows={len(d7_rows)}, modeled={modeled_cves}"
     print("  [PASS] Full jsonschema row checks passed for D5, D6 & D7 (0 errors).")
 
+    reg_path = ROOT_DIR / "data" / "D2_track_a_regression_summary.csv"
+    assert reg_path.is_file() and reg_path.stat().st_size > 0, f"Track A regression summary missing: {reg_path}"
+    with open(reg_path, encoding="utf-8", newline="") as f:
+        reg_rows = {r["algorithm"]: r for r in csv.DictReader(f)}
+    assert len(reg_rows) == 4, f"Expected 4 algorithms in Track A regression summary, got {len(reg_rows)}"
+    for algo, row in reg_rows.items():
+        assert row["x_source"] == "exact_ln_subgroup_n", f"{algo} used unexpected x_source={row['x_source']}"
+    for algo in ("bsgs", "pollard_rho", "exhaustive"):
+        assert reg_rows[algo]["verdict"] == "PASS", f"Track A {algo} verdict={reg_rows[algo]['verdict']}"
+    print("  [PASS] Track A OLS regression summary verified (exact_ln_subgroup_n, 3 generic PASS).")
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Automated verification & reproducibility runner")
@@ -114,18 +125,19 @@ def main() -> int:
     args = parser.parse_args()
 
     py = sys.executable
-    _run_step("1/10 Dependency check (pip check)", [py, "-m", "pip", "check"])
-    _run_step("2/10 Self-test signatures/base_signer.py", [py, "signatures/base_signer.py"])
-    _run_step("3/10 Self-test signatures/key_storage.py", [py, "signatures/key_storage.py"])
-    _run_step("4/10 Self-test signatures/vulnerable_signer.py", [py, "signatures/vulnerable_signer.py"])
-    _run_step("5/10 Self-test signatures/nonce_reuse_attacker.py", [py, "signatures/nonce_reuse_attacker.py"])
-    _run_step("6/10 Self-test signatures/repeated_r_detector.py + D3", [py, "-m", "signatures.repeated_r_detector"])
-    _run_step("7/10 Self-test validation/strict_validator.py", [py, "validation/strict_validator.py", "--selftest"])
-    _run_step("8a/10 Generate & verify D5 verifier matrix", [py, "scripts/generate_d5_corpus.py"])
+    _run_step("1/11 Dependency check (pip check)", [py, "-m", "pip", "check"])
+    _run_step("2/11 Self-test signatures/base_signer.py", [py, "signatures/base_signer.py"])
+    _run_step("3/11 Self-test signatures/key_storage.py", [py, "signatures/key_storage.py"])
+    _run_step("4/11 Self-test signatures/vulnerable_signer.py", [py, "signatures/vulnerable_signer.py"])
+    _run_step("5/11 Self-test signatures/nonce_reuse_attacker.py", [py, "signatures/nonce_reuse_attacker.py"])
+    _run_step("6/11 Self-test signatures/repeated_r_detector.py + D3", [py, "-m", "signatures.repeated_r_detector"])
+    _run_step("7/11 Self-test validation/strict_validator.py", [py, "validation/strict_validator.py", "--selftest"])
+    _run_step("8a/11 Generate & verify D5 verifier matrix", [py, "scripts/generate_d5_corpus.py"])
     if not args.skip_100k:
-        _run_step("8b/10 Run Track C 100k RFC6979 + TB5 key storage -> D6", [py, "scripts/run_track_c_scale_and_storage.py"])
-    _run_step("9/10 Build D7 verified CVE evidence corpus", [py, "cve-corpus/build_d7_corpus.py"])
-    _run_step("10/10 Verify CVE lab modeling & patched reference", [py, "cve-corpus/verify_cve_models.py"])
+        _run_step("8b/11 Run Track C 100k RFC6979 + TB5 key storage -> D6", [py, "scripts/run_track_c_scale_and_storage.py"])
+    _run_step("9/11 Build D7 verified CVE evidence corpus", [py, "cve-corpus/build_d7_corpus.py"])
+    _run_step("10/11 Verify CVE lab modeling & patched reference", [py, "cve-corpus/verify_cve_models.py"])
+    _run_step("11/11 Compute & verify Track A OLS regression summary", [py, "scripts/compute_track_a_regression.py"])
 
     validate_all_datasets()
     print("\nALL REPRODUCIBILITY & SCHEMA VERIFICATION CHECKS PASSED.")

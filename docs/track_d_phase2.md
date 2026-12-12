@@ -12,7 +12,7 @@ Kết quả hiện có cho thấy:
 
 - D4 có 90 điểm trên bảy lớp và 360 dòng, tương ứng bốn validator cho mỗi điểm; cả 360 giá trị `match` đều đúng theo `expected_result_matrix`.
 - Output notebook ghi nhận khôi phục khóa trong một demo `DEMO64`, và năm lần thử ở chế độ oracle-only; một lần retest ghi nhận 10/10 điểm invalid bị bản vá từ chối, với `bits_leaked = 0`.
-- D6 hiện có 106 dòng, gồm 20 metric Track D cho một lần chạy vulnerable (10 query, một recovery); đây là bằng chứng chức năng trên toy/lab, chưa phải bộ đo thống kê đầy đủ theo kế hoạch 30 trial/cấu hình.
+- D6 hiện có 113 dòng dữ liệu (114 dòng gồm tiêu đề), gồm 91 dòng Track C và 22 metric Track D (`14` dòng `invalid_curve_query_count`, `6` dòng `ecdh_demo_recovery` ở pha `vulnerable`, và `2` dòng đối chứng lưu trữ khóa TB5 `key_storage_access` ở hai pha `vulnerable`/`patched`); đây là bằng chứng chức năng trên toy/lab, chưa phải bộ đo thống kê đầy đủ theo kế hoạch 30 trial/cấu hình.
 
 ## 2. Mục tiêu và mô hình
 
@@ -37,7 +37,7 @@ Các thành phần được kiểm tra:
 | `validation/strict_validator.py` | Định nghĩa `v0_none`, `v1_oncurve`, `v2_oncurve_subgroup` và `v2_uniform_response`. |
 | `system-demos/ecdh-api/app.py`, `patched_app.py` | Hai cấu hình ECDH lab dùng làm baseline và đối chứng đã vá. |
 
-Schema v1.1.0 coi D1 là nguồn curve và D4 là ma trận `point_id × validator_version`. D4 mang ground truth (`point_class`, `on_curve`, `point_order`, `subgroup_class`), kết quả thực tế/kỳ vọng, `match`, `oracle_type`, seed và `git_commit`. Schema yêu cầu khóa ngoại curve hợp lệ, đủ validator cho từng point trong run, cùng nhất quán giữa `match` và ma trận kỳ vọng. D6 hiện đã có metric Track D; phần dưới phân biệt dữ liệu đã ghi với độ bao phủ thực nghiệm còn thiếu.
+Schema v1.3.0 (`D1–D7`) coi D1 là nguồn curve và D4 là ma trận `point_id × validator_version`. D4 mang ground truth (`point_class`, `on_curve`, `point_order`, `subgroup_class`), kết quả thực tế/kỳ vọng, `match`, `oracle_type`, seed và `git_commit`. Schema yêu cầu khóa ngoại curve hợp lệ, đủ validator cho từng point trong run, cùng nhất quán giữa `match` và ma trận kỳ vọng. D6 hiện đã có metric Track D; phần dưới phân biệt dữ liệu đã ghi với độ bao phủ thực nghiệm còn thiếu.
 
 `generalized_crt` trong `crt_solver.py` hợp nhất cả các modulus không nguyên tố cùng nhau nếu các ràng buộc tương thích; trường hợp mâu thuẫn bị từ chối. Khi modulus tổng hợp chưa đủ để định danh ứng viên, module có đường hoàn tất bằng BSGS và kiểm chứng kết quả với public key. API helper cũ `recover_secret_via_crt` trong `subgroup_ecdlp.py` chọn riêng các modulus đôi một nguyên tố cùng nhau; không nên nhầm lẫn giới hạn đó với CRT tổng quát trong `crt_solver.py`.
 
@@ -67,7 +67,7 @@ Output lưu trong `system-demos/ecdh-api/test_retest.ipynb` ghi nhận 10/10 đi
 
 ### 4.3 Metric D6
 
-`D6_timing.csv` hiện có 106 dòng: 86 dòng Track C và 20 dòng Track D. Track D có 14 dòng `invalid_curve_query_count` (một `oracle_queries`, ba thông tin leakage/candidate-space và 10 mẫu request latency) và sáu dòng `ecdh_demo_recovery` (một recovery). Cả hai experiment chỉ ghi phase `vulnerable`; chưa có metric patched để so sánh baseline với mitigation.
+`D6_timing.csv` hiện có 113 dòng dữ liệu (114 dòng gồm tiêu đề): 91 dòng Track C và 22 dòng Track D. Track D có 14 dòng `invalid_curve_query_count` (một `oracle_queries`, ba thông tin leakage/candidate-space và 10 mẫu request latency), sáu dòng `ecdh_demo_recovery` (một recovery, pha `vulnerable`), và hai dòng đối chứng lưu trữ khóa TB5 `key_storage_access` (`vulnerable` `key_extracted=1` và `patched` `key_extracted=0`). Riêng hai experiment invalid-curve và recovery mới ghi pha `vulnerable`; chưa có metric `patched` tương ứng trong D6 để so sánh baseline với mitigation.
 
 Schema D6 đã khai báo hai experiment Track D (`invalid_curve_query_count`, `ecdh_demo_recovery`) và các metric phù hợp như `oracle_queries`, `bits_leaked`, `candidate_space_bits_before`, `candidate_space_bits_after`, `recovery_time_ms`, `wall_time_ns` và `response_class_uniform`. Dữ liệu hiện có chứa query count, leakage, request latency và recovery time; chưa có `response_class_uniform` hay kết quả patched.
 
@@ -91,7 +91,7 @@ Thiết kế §D.8 còn cần log từng trial gồm `residues_found`, `recovere
 - `v2_uniform_response` trong validator chuẩn hóa reason trong abstraction, nhưng output của notebook chỉ xác nhận mã lỗi; không đo độ trễ. Notebook retest cũng ghi nhận `patched_app.py` còn phản hồi lỗi chi tiết và chưa có rate limit.
 - Demo dùng Static-ECDH và toy curve; nó không chứng minh khả năng tấn công P-256 hay curve chuẩn nào. Static key còn làm tăng tác động nếu khóa bị lộ qua một kênh khác.
 - Kết quả hiện tại dựa trên CSV và output notebook đã lưu, không phải một lần chạy độc lập mới. Các output chứa khóa lab không được chép vào báo cáo.
-- Một số trạng thái tài liệu còn cũ: checklist trong `experimental_design.md` vẫn ghi D4 đang chờ fixture và chỉ yêu cầu sáu lớp, trong khi CSV hiện có 360 dòng thuộc bảy lớp; `README.md` cũng còn mô tả một số tệp demo/D4 rỗng. Báo cáo này ưu tiên dữ liệu đang có và không sửa trạng thái ngoài phạm vi.
+- Một số trạng thái tài liệu cũ vẫn còn dấu vết: checklist trong `experimental_design.md` còn ghi D4 đang chờ fixture và chỉ yêu cầu sáu lớp, trong khi CSV hiện có 360 dòng thuộc bảy lớp (còn `README.md` đã được đồng bộ đầy đủ với `D1–D7` và Track D). Báo cáo này ưu tiên đối chiếu trực tiếp dữ liệu đang có trên đĩa.
 
 ## 7. Khuyến nghị
 

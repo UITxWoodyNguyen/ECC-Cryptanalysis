@@ -1,40 +1,40 @@
 case_id,token_class,verifier_version,curve,alg_header,kid_status,signature_canonical,verifier_result,admin_access_result,expected_secure_result,matches_secure_policy,error_reason,run_id,seed,timestamp,git_commit
-d5-01,valid_user_active,v0_vuln_jwt_app,P-256,ES256,active,true,accept,denied_403,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-02,valid_admin_active,v0_vuln_jwt_app,P-256,ES256,active,true,accept,granted,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-03,forged_admin_leaked_key,v0_vuln_jwt_app,P-256,ES256,leaked_legacy,true,accept,granted,reject,false,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-04,missing_kid,v0_vuln_jwt_app,P-256,ES256,missing,true,accept,denied_403,reject,false,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-05,revoked_kid,v0_vuln_jwt_app,P-256,ES256,revoked,true,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-06,unknown_kid,v0_vuln_jwt_app,P-256,ES256,unknown,true,accept,denied_403,reject,false,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-07,alg_none_confusion,v0_vuln_jwt_app,P-256,none,missing,false,reject,denied_401,reject,true,Thuật toán không được hỗ trợ: none,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-08,alg_hs256_confusion,v0_vuln_jwt_app,P-256,HS256,active,false,reject,denied_401,reject,true,Thuật toán không được hỗ trợ: HS256,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-09,tampered_payload,v0_vuln_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-10,expired_token,v0_vuln_jwt_app,P-256,ES256,active,true,reject,denied_401,reject,true,JWT đã hết hạn,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-11,high_s_malleable,v0_vuln_jwt_app,P-256,ES256,active,false,accept,denied_403,accept,true,accepted_fips186_high_s_allowed,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-12,zero_r_or_s,v0_vuln_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-13,truncated_signature,v0_vuln_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-01,valid_user_active,v1_patched_jwt_app,P-256,ES256,active,true,accept,denied_403,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-02,valid_admin_active,v1_patched_jwt_app,P-256,ES256,active,true,accept,granted,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-03,forged_admin_leaked_key,v1_patched_jwt_app,P-256,ES256,leaked_legacy,true,reject,denied_401,reject,true,"Khóa 'jwt-es256-signing-key' không tồn tại, đã hết hạn ân hạn hoặc bị thu hồi",run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-04,missing_kid,v1_patched_jwt_app,P-256,ES256,missing,true,reject,denied_401,reject,true,Thiếu trường 'kid' trong JWT header,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-05,revoked_kid,v1_patched_jwt_app,P-256,ES256,revoked,true,reject,denied_401,reject,true,"Khóa 'jwt-es256-k2-1796954749-608dcd' không tồn tại, đã hết hạn ân hạn hoặc bị thu hồi",run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-06,unknown_kid,v1_patched_jwt_app,P-256,ES256,unknown,true,reject,denied_401,reject,true,"Khóa 'unknown-kid-999' không tồn tại, đã hết hạn ân hạn hoặc bị thu hồi",run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-07,alg_none_confusion,v1_patched_jwt_app,P-256,none,missing,false,reject,denied_401,reject,true,Thuật toán không được phép: none,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-08,alg_hs256_confusion,v1_patched_jwt_app,P-256,HS256,active,false,reject,denied_401,reject,true,Thuật toán không được phép: HS256,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-09,tampered_payload,v1_patched_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-10,expired_token,v1_patched_jwt_app,P-256,ES256,active,true,reject,denied_401,reject,true,JWT đã hết hạn,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-11,high_s_malleable,v1_patched_jwt_app,P-256,ES256,active,false,accept,denied_403,accept,true,accepted_fips186_high_s_allowed,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-12,zero_r_or_s,v1_patched_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-13,truncated_signature,v1_patched_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-01,valid_user_active,ref_cryptography_es256,P-256,ES256,active,true,accept,denied_403,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-02,valid_admin_active,ref_cryptography_es256,P-256,ES256,active,true,accept,granted,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-03,forged_admin_leaked_key,ref_cryptography_es256,P-256,ES256,leaked_legacy,true,reject,denied_401,reject,true,unknown_or_revoked_kid,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-04,missing_kid,ref_cryptography_es256,P-256,ES256,missing,true,reject,denied_401,reject,true,missing_kid,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-05,revoked_kid,ref_cryptography_es256,P-256,ES256,revoked,true,reject,denied_401,reject,true,unknown_or_revoked_kid,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-06,unknown_kid,ref_cryptography_es256,P-256,ES256,unknown,true,reject,denied_401,reject,true,unknown_or_revoked_kid,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-07,alg_none_confusion,ref_cryptography_es256,P-256,none,missing,false,reject,denied_401,reject,true,unsupported_alg:none,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-08,alg_hs256_confusion,ref_cryptography_es256,P-256,HS256,active,false,reject,denied_401,reject,true,unsupported_alg:HS256,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-09,tampered_payload,ref_cryptography_es256,P-256,ES256,active,false,reject,denied_401,reject,true,invalid_signature,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-10,expired_token,ref_cryptography_es256,P-256,ES256,active,true,reject,denied_401,reject,true,token_expired,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-11,high_s_malleable,ref_cryptography_es256,P-256,ES256,active,false,accept,denied_403,accept,true,accepted_fips186_high_s_allowed,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-12,zero_r_or_s,ref_cryptography_es256,P-256,ES256,active,false,reject,denied_401,reject,true,r_or_s_out_of_range,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
-d5-13,truncated_signature,ref_cryptography_es256,P-256,ES256,active,false,reject,denied_401,reject,true,invalid_signature_length,run-c-d5-matrix-v1,20261210,2026-12-11T02:05:49Z,41d86e5
+d5-01,valid_user_active,v0_vuln_jwt_app,P-256,ES256,active,true,accept,denied_403,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-02,valid_admin_active,v0_vuln_jwt_app,P-256,ES256,active,true,accept,granted,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-03,forged_admin_leaked_key,v0_vuln_jwt_app,P-256,ES256,leaked_legacy,true,accept,granted,reject,false,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-04,missing_kid,v0_vuln_jwt_app,P-256,ES256,missing,true,accept,denied_403,reject,false,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-05,revoked_kid,v0_vuln_jwt_app,P-256,ES256,revoked,true,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-06,unknown_kid,v0_vuln_jwt_app,P-256,ES256,unknown,true,accept,denied_403,reject,false,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-07,alg_none_confusion,v0_vuln_jwt_app,P-256,none,missing,false,reject,denied_401,reject,true,Thuật toán không được hỗ trợ: none,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-08,alg_hs256_confusion,v0_vuln_jwt_app,P-256,HS256,active,false,reject,denied_401,reject,true,Thuật toán không được hỗ trợ: HS256,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-09,tampered_payload,v0_vuln_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-10,expired_token,v0_vuln_jwt_app,P-256,ES256,active,true,reject,denied_401,reject,true,JWT đã hết hạn,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-11,high_s_malleable,v0_vuln_jwt_app,P-256,ES256,active,false,accept,denied_403,accept,true,accepted_fips186_high_s_allowed,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-12,zero_r_or_s,v0_vuln_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-13,truncated_signature,v0_vuln_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-01,valid_user_active,v1_patched_jwt_app,P-256,ES256,active,true,accept,denied_403,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-02,valid_admin_active,v1_patched_jwt_app,P-256,ES256,active,true,accept,granted,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-03,forged_admin_leaked_key,v1_patched_jwt_app,P-256,ES256,leaked_legacy,true,reject,denied_401,reject,true,"Khóa 'jwt-es256-signing-key' không tồn tại, đã hết hạn ân hạn hoặc bị thu hồi",run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-04,missing_kid,v1_patched_jwt_app,P-256,ES256,missing,true,reject,denied_401,reject,true,Thiếu trường 'kid' trong JWT header,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-05,revoked_kid,v1_patched_jwt_app,P-256,ES256,revoked,true,reject,denied_401,reject,true,"Khóa 'jwt-es256-k2-1797084681-e3c189' không tồn tại, đã hết hạn ân hạn hoặc bị thu hồi",run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-06,unknown_kid,v1_patched_jwt_app,P-256,ES256,unknown,true,reject,denied_401,reject,true,"Khóa 'unknown-kid-999' không tồn tại, đã hết hạn ân hạn hoặc bị thu hồi",run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-07,alg_none_confusion,v1_patched_jwt_app,P-256,none,missing,false,reject,denied_401,reject,true,Thuật toán không được phép: none,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-08,alg_hs256_confusion,v1_patched_jwt_app,P-256,HS256,active,false,reject,denied_401,reject,true,Thuật toán không được phép: HS256,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-09,tampered_payload,v1_patched_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-10,expired_token,v1_patched_jwt_app,P-256,ES256,active,true,reject,denied_401,reject,true,JWT đã hết hạn,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-11,high_s_malleable,v1_patched_jwt_app,P-256,ES256,active,false,accept,denied_403,accept,true,accepted_fips186_high_s_allowed,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-12,zero_r_or_s,v1_patched_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-13,truncated_signature,v1_patched_jwt_app,P-256,ES256,active,false,reject,denied_401,reject,true,Chữ ký ES256 không hợp lệ,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-01,valid_user_active,ref_cryptography_es256,P-256,ES256,active,true,accept,denied_403,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-02,valid_admin_active,ref_cryptography_es256,P-256,ES256,active,true,accept,granted,accept,true,,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-03,forged_admin_leaked_key,ref_cryptography_es256,P-256,ES256,leaked_legacy,true,reject,denied_401,reject,true,unknown_or_revoked_kid,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-04,missing_kid,ref_cryptography_es256,P-256,ES256,missing,true,reject,denied_401,reject,true,missing_kid,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-05,revoked_kid,ref_cryptography_es256,P-256,ES256,revoked,true,reject,denied_401,reject,true,unknown_or_revoked_kid,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-06,unknown_kid,ref_cryptography_es256,P-256,ES256,unknown,true,reject,denied_401,reject,true,unknown_or_revoked_kid,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-07,alg_none_confusion,ref_cryptography_es256,P-256,none,missing,false,reject,denied_401,reject,true,unsupported_alg:none,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-08,alg_hs256_confusion,ref_cryptography_es256,P-256,HS256,active,false,reject,denied_401,reject,true,unsupported_alg:HS256,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-09,tampered_payload,ref_cryptography_es256,P-256,ES256,active,false,reject,denied_401,reject,true,invalid_signature,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-10,expired_token,ref_cryptography_es256,P-256,ES256,active,true,reject,denied_401,reject,true,token_expired,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-11,high_s_malleable,ref_cryptography_es256,P-256,ES256,active,false,accept,denied_403,accept,true,accepted_fips186_high_s_allowed,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-12,zero_r_or_s,ref_cryptography_es256,P-256,ES256,active,false,reject,denied_401,reject,true,r_or_s_out_of_range,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
+d5-13,truncated_signature,ref_cryptography_es256,P-256,ES256,active,false,reject,denied_401,reject,true,invalid_signature_length,run-c-d5-matrix-v1,20261210,2026-12-12T14:11:21Z,4d698ad
