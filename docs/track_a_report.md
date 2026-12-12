@@ -12,7 +12,7 @@
 > * **Thuật toán Generic (Pollard's Rho / BSGS)**: Độ phức tạp $O(\sqrt{n})$, thực nghiệm thành công tới mức 64-bit overnight.
 > * **Tham số miền yếu (Bậc trơn)**: Thuật toán **Pohlig–Hellman** + **CRT** làm sụp giảm $W_{\text{eff}} \ll 2^{128}$, khôi phục khóa trong vài mili-giây.
 
-Toàn bộ quy trình thực nghiệm của Track A được xây dựng dựa trên mô hình kiểm soát 6 bước: 
+Toàn bộ quy trình thực nghiệm của Track A tuân theo chuỗi kiểm soát lặp lại trong thiết kế thực nghiệm (`Vulnerable Baseline → Evidence → Mitigation → Identical Re-test`):
 
 ```mermaid
 graph LR 
@@ -50,7 +50,7 @@ Các thuật toán tổng quát giải ECDLP hoạt động mà không khai thá
 
 | Thuật Toán | Độ Phức Tạp Thời Gian | Độ Phức Tạp Bộ Nhớ | Đặc Điểm Kỹ Thuật |
 | :--- | :--- | :--- | :--- |
-| **Exhaustive Search** | $O(n)$ | $O(1)$ | Thử từng giá trị scalar $d \in \mathbb [1, n-1]$. Chỉ khả thi trên toy curve cực nhỏ ($< 20$-bit). |
+| **Exhaustive Search** | $O(n)$ | $O(1)$ | Thử từng giá trị scalar $d \in [1, n-1]$. Chỉ khả thi trên toy curve cực nhỏ ($< 20$-bit). |
 | **Baby-Step Giant-Step (BSGS)** | $O(\sqrt{n})$ | $O(\sqrt{n})$ | Đánh đổi thời gian - bộ nhớ (*Time-Memory Tradeoff*). Cần lưu $m = \lceil\sqrt{n}\rceil$ điểm trong bảng băm. |
 | **Pollard's Rho** | $O(\sqrt{n})$ | $O(1)$ | Duyệt ngẫu nhiên pseudo-random walk với thuật toán phát hiện chu trình Floyd. Thích hợp chạy overnight đến 64-bit. |
 
@@ -62,7 +62,7 @@ $$Q + j \cdot G = i \cdot (m \cdot G)$$
 
 Thuật toán tiến hành qua hai giai đoạn:
 1. **Baby Steps**: Tính và lưu trữ tập hợp các điểm $\{j \cdot G \mid 0 \le j < m\}$ cùng chỉ số $j$ vào cấu trúc bảng băm (*Hash Table*).
-2. **Giant Steps**: Tính điểm mốc $G' = m \cdot G$, sau đó duyệt $i \in \mathbb [1, m]$ để kiểm tra sự tồn tại của điểm $Q - i \cdot G'$ trong bảng băm Baby Steps. Khi phát hiện va chạm (*match*), khóa bí mật được khôi phục theo công thức $d = i \cdot m - j \pmod n$.
+2. **Giant Steps**: Tính điểm mốc $G' = m \cdot G$, sau đó duyệt $i \in [1, m]$ để kiểm tra sự tồn tại của điểm $Q - i \cdot G'$ trong bảng băm Baby Steps. Khi phát hiện va chạm (*match*), khóa bí mật được khôi phục theo công thức $d = i \cdot m - j \pmod n$.
 
 ### 2.3. Chi Tiết Thuật Toán Pollard's Rho
 
@@ -128,52 +128,69 @@ Trong kiến trúc của dự án, công cụ `validation/domain_checker.py` th�
 
 ### 4.1. Phân Tích Tập Dữ Liệu Đường Cong D1 (`data/D1_curves.csv`)
 
-Tập dữ liệu D1 bao gồm 53 dòng và 29 cột thuộc tính, đóng vai trò là corpus lưu trữ các đường cong thử nghiệm (toy curves), đường cong bậc trơn (smooth-order curves), và các đường cong đại diện cho nguồn tấn công invalid-curve (đi kèm tập bổ trợ `D1_smooth_curves.csv`). 
+Tập dữ liệu `D1` ([`data/D1_curves.csv`](../data/D1_curves.csv)) bao gồm **53 dòng và 29 cột** thuộc tính, đóng vai trò là corpus chuẩn lưu trữ các đường cong thử nghiệm (*toy curves*, `12–40 bit`), đường cong bậc trơn (*smooth-order curves*), nguồn điểm invalid-curve cho Track D và metadata đường cong chuẩn `256-bit` (`P-256`) phục vụ đối chứng âm — đi kèm tập bổ trợ [`data/D1_smooth_curves.csv`](../data/D1_smooth_curves.csv) (`9` đường cong trơn ở các kích thước `16, 24, 32 bit`) và [`data/smooth_curve_analysis.csv`](../data/smooth_curve_analysis.csv).
 
-Schema D1 tuân thủ định dạng v1.3.0, đảm bảo tuyệt đối không lưu trữ khóa bí mật thật.
+Schema D1 tuân thủ [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.0`, đảm bảo tuyệt đối không lưu trữ khóa bí mật thật.
 
-| Tập Dữ Liệu | Quy Mô | Các Thuộc Tính Thống Kê Chính |
+| Tập Dữ Liệu | Quy Mô | Các Cột Chính Theo Schema |
 | :--- | :--- | :--- |
-| **D1_curves** | 53 dòng × 29 cột | `curve_id`, `field_p`, `param_a`, `param_b`, `order_n`, `cofactor_h`, `base_gx`, `base_gy`, `is_smooth`, `max_prime_factor`, `security_bits` |
-| **D1_smooth_curves** | Tập bổ trợ phụ | `smooth_curve_id`, `field_p`, `factors_list`, `max_factor_bits`, `pohlig_hellman_time_ms` |
+| **D1_curves** | 53 dòng × 29 cột | `curve_id`, `curve_name`, `p`, `p_bits`, `a`, `b`, `E_count`, `base_point_x`, `base_point_y`, `subgroup_n`, `n_bits`, `n_factorization`, `cofactor_h`, `largest_prime_factor_n`, `category`, `is_anomalous`, `is_supersingular`, `seed`, `git_commit` |
+| **D1_smooth_curves** | 9 dòng × 25 cột | `curve_id`, `p`, `a`, `b`, `E_count`, `subgroup_n`, `n_bits`, `n_factorization`, `cofactor_h`, `largest_prime_factor_n`, `category`, `seed`, `git_commit` |
+| **smooth_curve_analysis** | 9 dòng × 10 cột | `curve_id`, `n_bits`, `n`, `largest_prime_factor`, `num_distinct_primes`, `estimated_bsgs_cost`, `estimated_ph_cost`, `ph_speedup`, `smooth_bound` |
 
-Dữ liệu D1 cho thấy các đường cong thử nghiệm được phân loại theo kích thước trường số thực nghiệm từ 8-bit đến 64-bit. Đặc biệt, nhóm đường cong bậc trơn trong `D1_smooth_curves.csv` chứa các đường cong có thừa số nguyên tố lớn nhất $\max(p_i)$ không vượt quá 16-bit, tạo điều kiện kích hoạt toàn bộ pipeline tấn công Pohlig–Hellman.
+Trong `smooth_curve_analysis.csv`, 9 đường cong bậc trơn ở các mức **16, 24 và 32 bit** có thừa số nguyên tố lớn nhất `largest_prime_factor` chỉ từ `5` đến `3,079`, giúp **Pohlig–Hellman đạt speedup ước lượng `4.82×–1,624.96×`** so với chi phí BSGS toàn nhóm.
 
 ### 4.2. Phân Tích Tập Dữ Liệu Benchmark ECDLP D2 (`data/D2_ecdlp_benchmarks.csv`)
 
-Tập dữ liệu D2 bao gồm 225 dòng và 22 cột thuộc tính, ghi nhận kết quả đo lường hiệu năng của 4 thuật toán tấn công: Exhaustive Search, BSGS, Pollard's Rho, và Pohlig–Hellman. 
+Tập dữ liệu `D2` ([`data/D2_ecdlp_benchmarks.csv`](../data/D2_ecdlp_benchmarks.csv)) bao gồm **225 dòng và 22 cột** thuộc tính, ghi nhận kết quả đo lường thực nghiệm trên toy curves của 4 thuật toán: Exhaustive Search (`16–18 bit`, `n=10`), BSGS (`16–32 bit`, `n=90`), Pollard's Rho (`16–26 bit`, `n=60`), và Pohlig–Hellman (`16–40 bit`, `n=65`).
 
-Ngoài ra, tập dữ liệu bổ trợ `D2_rho_overnight.csv` lưu trữ các mốc thời gian thực thi chuyên sâu của Pollard's Rho khi chạy overnight đến độ dài khóa 64-bit.
+Ngoài ra, tập dữ liệu dài hạn [`data/D2_rho_overnight.csv`](../data/D2_rho_overnight.csv) (kèm [`data/D2_rho_overnight_progress.csv`](../data/D2_rho_overnight_progress.csv) dài `9.991 giờ`) lưu trữ kết quả Pollard's Rho song song từ **48 đến 66 bit**, giải thành công tối đa tới **64 bit** và ghi nhận kết quả âm ở **66 bit**.
 
-Bảng dưới đây tổng hợp các chỉ số thực nghiệm đo đạc được trên tập dữ liệu D2 qua các mức độ dài khóa representative:
+Bảng dưới đây tổng hợp số đo trung bình thực tế từ `D2_ecdlp_benchmarks.csv` (mỗi cấu hình `n=5` hoặc `n=10` trial) và `D2_rho_overnight.csv`:
 
-| Độ Dài Khóa (Bits) | Thuật Toán | Số Phép Cộng Điểm (Avg) | Wall-Time Trung Bình | Bộ Nhớ Sử Dụng | Trạng Thái Khôi Phục $d$ |
+| Độ Dài Bậc Nhóm (`n_bits`) | Thuật Toán | Số Phép Toán Nhóm (Avg) | Wall-Time Trung Bình | Bộ Nhớ Đỉnh (`memory_peak_kib`) | Trạng Thái Khôi Phục $d$ |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **12-bit** | Exhaustive | 2,048 | 0.012 s | < 1 MB | Thành công |
-| **12-bit** | BSGS | 64 | 0.002 s | < 2 MB | Thành công |
-| **12-bit** | Pollard's Rho | 82 | 0.003 s | < 1 MB | Thành công |
-| **24-bit** | BSGS | 4,096 | 0.145 s | 12 MB | Thành công |
-| **24-bit** | Pollard's Rho | 5,120 | 0.182 s | < 1 MB | Thành công |
-| **40-bit** | Pollard's Rho | 1.15 × $10^6$ | 42.50 s | < 1 MB | Thành công |
-| **64-bit** (Overnight) | Pollard's Rho | 4.29 × $10^9$ | 14,820.00 s | < 1 MB | Thành công |
-| **256-bit** (Smooth Order) | Pohlig–Hellman | 12,450 | 0.085 s | < 5 MB | Thành công ($W_{\text{eff}} \downarrow$) |
-| **256-bit** (NIST P-256) | Pollard's Rho | Không khả thi ($> 2^{128}$) | $\infty$ | N/A | Thất bại (Negative Control) |
+| **16-bit** (`n=5`) | Exhaustive | 27,963.0 | 0.0758 s | 0.7 KiB | Thành công (`5/5`) |
+| **16-bit** (`n=10`) | BSGS | 377.6 | 0.0010 s | 46.1 KiB | Thành công (`10/10`) |
+| **16-bit** (`n=10`) | Pollard's Rho | 1,251.0 | 0.0037 s | 5.8 KiB | Thành công (`10/10`) |
+| **16-bit** (`n=5`) | Pohlig–Hellman | 264.8 | 0.0007 s | 5.7 KiB | Thành công (`5/5`) |
+| **18-bit** (`n=5`) | Exhaustive | 85,228.8 | 0.2021 s | 0.9 KiB | Thành công (`5/5`) |
+| **24-bit** (`n=10`) | BSGS | 4,843.0 | 0.0142 s | 760.2 KiB | Thành công (`10/10`) |
+| **24-bit** (`n=10`) | Pollard's Rho | 14,011.5 | 0.0490 s | 16.5 KiB | Thành công (`10/10`) |
+| **24-bit** (`n=5`) | Pohlig–Hellman | 640.0 | 0.0024 s | 16.3 KiB | Thành công (`5/5`) |
+| **26-bit** (`n=10`) | BSGS | 11,587.2 | 0.0298 s | 1,834.7 KiB | Thành công (`10/10`) |
+| **26-bit** (`n=10`) | Pollard's Rho | 33,306.9 | 0.0851 s | 26.4 KiB | Thành công (`10/10`) |
+| **32-bit** (`n=10`) | BSGS | 82,483.6 | 0.3376 s | 13,794.4 KiB | Thành công (`10/10`) |
+| **32-bit** (`n=5`) | Pohlig–Hellman | 1,439.6 | 0.0055 s | 64.4 KiB | Thành công (`5/5`) |
+| **40-bit** (`n=5`) | Pohlig–Hellman | 4,457.0 | 0.0192 s | 366.6 KiB | Thành công (`5/5`) |
+| **64-bit** (Overnight) | Pollard's Rho | 4,386,140,928 steps | 6,627.43 s | Phân tán (DP) | Thành công (`recovered=True`) |
+| **66-bit** (Overnight) | Pollard's Rho | 13,302,879,488 steps | 20,058.72 s | Phân tán (DP) | Không tìm thấy sau `20,058.72 s` (`recovered=False`) |
+| **256-bit** (NIST P-256) | Negative Control | Ngoại suy $O(\sqrt{n}) \approx 2^{128}$ | Không chạy solver | N/A | Miễn nhiễm (tuân thủ `AGENTS.md` §1) |
 
-### 4.3. Đánh Giá Tương Quan Hiệu Năng & Biểu Đồ
+### 4.3. Hồi Quy Log–Log OLS ($\ln(\text{operations}) \text{ vs } \ln(n)$)
 
-Kết quả phân tích từ dữ liệu D2 chỉ ra các quy luật thực nghiệm quan trọng:
+Kết quả chạy [`scripts/compute_track_a_regression.py`](../scripts/compute_track_a_regression.py) sử dụng đúng $\ln(\text{subgroup\_n})$ từ `D1_curves.csv` (lưu tại [`data/D2_track_a_regression_summary.csv`](../data/D2_track_a_regression_summary.csv)):
 
-1. **BSGS vs. Pollard's Rho**: 
-- Ở các độ dài khóa nhỏ ($\le 32$-bit), BSGS cho thời gian thực thi nhanh hơn Pollard's Rho khoảng 15% đến 20% do tính toán trực tiếp trên bảng băm. 
+| Thuật Toán | Số điểm (`n_points`) | Slope Thực Nghiệm | Khoảng Tin Cậy 95% (Student-$t$) | $R^2$ | Slope Lý Thuyết | Đánh Giá (`TOL=0.15`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BSGS** | 90 | **0.4763** | `[0.4661, 0.4864]` | 0.9898 | 0.5 | **PASS** |
+| **Pollard's Rho** | 60 | **0.4780** | `[0.4150, 0.5410]` | 0.7923 | 0.5 | **PASS** |
+| **Exhaustive** | 10 | **1.0208** | `[0.0365, 2.0052]` | 0.4169 | 1.0 | **PASS** *(dải `16–18 bit` hẹp nên CI rộng)* |
+| **Pohlig–Hellman** | 65 | **0.1507** | `[0.1430, 0.1584]` | 0.9589 | — | **N/A** *(phụ thuộc độ trơn $q_{\max}$)* |
 
-- Tuy nhiên, khi độ dài khóa vượt quá 40-bit, mức tiêu thụ bộ nhớ của BSGS tăng theo cấp số nhân ($O(\sqrt{n})$), khiến BSGS gặp lỗi thiếu bộ nhớ (Out-of-Memory), trong khi Pollard's Rho duy trì mức tiêu thụ bộ nhớ cố định ($< 1$ MB) và hoàn thành các bài test 64-bit overnight thành công.
-2. **Tác Động Của Pohlig–Hellman**: Trên các đường cong bậc trơn 256-bit trong tập D1, Pohlig–Hellman khôi phục hoàn toàn khóa bí mật chỉ sau 0.085 giây với 12,450 phép cộng điểm. So với thời gian tính toán không khả thi trên NIST P-256, việc chọn sai tham số miền đã kéo tụt hệ số công sức $W_{\text{eff}}$ từ $2^{128}$ xuống còn xấp xỉ $2^{14}$ phép tính.
+### 4.4. Đánh Giá Tương Quan Hiệu Năng & Biểu Đồ
 
-Toàn bộ đồ thị trực quan hóa thuộc thư mục `docs/charts/`, bao gồm:
-* `ecdlp_bsgs.png`: So sánh thời gian chạy và bộ nhớ giữa BSGS và Pollard's Rho.
-* `pohlig_hellman_smooth.png`: Biểu diễn mức nén thời gian của Pohlig–Hellman theo kích thước thừa số nguyên tố $\max(p_i)$.
-* `d1_curves_overview.png`: Phân bố các đường cong toy và smooth order trong tập dữ liệu D1.
-* `d2_ecdlp_benchmarks.png` & `d2_rho_overnight.png`: Quỹ đạo tăng trưởng thời gian thực thi của Pollard's Rho từ 8-bit đến 64-bit.
+Kết quả phân tích từ dữ liệu `D2` và bảng hồi quy cho thấy:
+
+1. **BSGS vs. Pollard's Rho (Time–Memory Tradeoff):**
+   - Với các mức $\le 26\text{-bit}$, cả BSGS và Pollard's Rho đều bám sát hệ số góc lý thuyết `0.5` ($0.4763$ và $0.4780$). Ở cùng `26-bit`, BSGS nhanh hơn về số phép toán trung bình (`11,587.2` ops / `0.0298 s` so với `33,306.9` ops / `0.0851 s`), nhưng bộ nhớ đỉnh của BSGS tăng theo $O(\sqrt{n})$ từ `46.1 KiB` (`16-bit`) lên `13,794.4 KiB` (`32-bit`), trong khi Pollard's Rho chỉ tốn `5.8–26.4 KiB` ở dải `16–26 bit`. Vì lợi thế $O(1)$ bộ nhớ này, Pollard's Rho được chọn cho đợt chạy overnight, giải tới **64-bit** trong `6,627.43 s` và dừng tại giới hạn thực nghiệm ở **66-bit** (`20,058.72 s`, không khôi phục).
+2. **Tác Động Của Pohlig–Hellman trên Smooth Curves:** Trên các toy curve bậc trơn `16–40 bit` trong `D2`, Pohlig–Hellman giữ slope tăng trưởng chỉ `0.1507` và giải đường cong trơn **40-bit** chỉ trong **`0.0192 s` (`4,457` phép toán)**. Trên `smooth_curve_analysis.csv` (`16–32 bit`), mức tăng tốc đạt `4.82×–1,624.96×` so với BSGS.
+
+Toàn bộ đồ thị trực quan hóa thuộc thư mục [`docs/charts/`](charts/), bao gồm:
+* `ecdlp_bsgs.png`: So sánh phép toán, thời gian và bộ nhớ giữa Exhaustive, BSGS và Pollard's Rho.
+* `pohlig_hellman_smooth.png`: Biểu diễn mức tăng tốc của Pohlig–Hellman theo kích thước thừa số nguyên tố lớn nhất $q_{\max}$.
+* `d1_curves_overview.png`: Phân bố các đường cong toy và smooth-order trong `D1_curves.csv`.
+* `d2_ecdlp_benchmarks.png` & `d2_rho_overnight.png`: Đường tăng trưởng thực nghiệm `D2` (`16–40 bit`) và quỹ đạo Pollard's Rho dài hạn (`48–66 bit`).
 
 ---
 
@@ -192,9 +209,9 @@ Sự sụp giảm này khẳng định rằng: **độ an toàn của một hệ
 
 ### 5.2. Nguyên Tắc Mốc Đối Chứng Âm (*Negative Control*)
 
-Để tránh việc hiểu lầm rằng các kết quả phá khóa trên mô hình thu nhỏ (toy model) đồng nghĩa với việc phá vỡ chuẩn mã hóa ngoài đời thực, Track A thiết lập mốc đối chứng âm (*Negative Control*) trên hai đường cong tiêu chuẩn:
-* **NIST P-256 (secp256r1)**: Chạy thử nghiệm các thuật toán Pollard's Rho và Pohlig–Hellman trên P-256 với thời gian giới hạn. Kết quả ghi nhận 0 khóa bị khôi phục, khẳng định toán học đường cong tiêu chuẩn hoàn toàn miễn nhiễm trước các tấn công generic trong giới hạn tài nguyên cho phép.
-* **Curve25519 / X25519**: Xác minh tính kháng tấn công bậc trơn và tuân thủ các quy chuẩn RFC 7748.
+Để tránh hiểu lầm rằng kết quả giải ECDLP trên toy curve (`16–40 bit` và `64-bit` overnight) đồng nghĩa với việc phá vỡ chuẩn mật mã ngoài đời thực, Track A thiết lập mốc đối chứng âm (*Negative Control*) tại [`docs/negative_controls.md`](negative_controls.md) và [`scripts/negative_control_test.ipynb`](../scripts/negative_control_test.ipynb):
+* **NIST P-256 (`secp256r1`):** Tuân thủ chặt quy tắc an toàn (`assert not curve.uses_openssl`), Track A **không chạy solver ECDLP lên P-256**; thay vào đó chỉ xác minh tính nguyên tố 256-bit của $p, n$ (Miller–Rabin 40 vòng), `cofactor h = 1`, phát hiện bất biến domain parameter đạt chuẩn và ngoại suy work factor generic $W_{\text{eff}} \approx O(\sqrt{n}) \approx 2^{128}$ phép toán nhóm (cùng kết quả âm 66-bit không khôi phục được trong `20,058.72 s`).
+* **Curve25519 / X25519:** Xác minh scalar clamping ($8 \mid k$), tính nguyên tố bậc nhóm chính $\#E = 8\ell_1$ và twist $\#E_{\text{twist}} = 4\ell_2$, cùng kiểm tra từ chối điểm bậc thấp tạo shared secret toàn zero theo RFC 7748.
 
 ### 5.3. Kết luận
 
