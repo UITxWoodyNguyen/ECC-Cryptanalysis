@@ -1,0 +1,5 @@
+algorithm,n_points,slope,ci95_low,ci95_high,r_squared,theoretical_slope,verdict
+bsgs,90,0.4836,0.4724,0.4948,0.9879,0.5,PASS
+exhaustive,10,0.8113,0.029,1.5937,0.4169,1.0,INCONCLUSIVE
+pohlig_hellman,65,0.1516,0.1439,0.1593,0.9592,,N/A (khong co slope ly thuyet co dinh)
+pollard_rho,60,0.4913,0.4246,0.558,0.7822,0.5,PASS
