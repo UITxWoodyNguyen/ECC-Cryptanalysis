@@ -25,10 +25,13 @@
 % ==============================================================================
 \usepackage[
     a4paper,
-    margin=2.5cm,
-    headheight=18pt,
-    headsep=0.6cm,
-    footskip=1.0cm
+    left=2.5cm,
+    right=2.5cm,
+    top=2.2cm,
+    bottom=2.2cm,
+    headheight=16pt,
+    headsep=0.45cm,
+    footskip=0.9cm
 ]{geometry}
 
 % ==============================================================================
@@ -40,13 +43,19 @@
 \setlength{\parskip}{0.15em}
 \raggedbottom
 
-\renewcommand{\topfraction}{0.90}
-\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.88}
 \renewcommand{\textfraction}{0.10}
-\renewcommand{\floatpagefraction}{0.80}
-\setcounter{topnumber}{4}
-\setcounter{bottomnumber}{4}
-\setcounter{totalnumber}{8}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
@@ -84,6 +93,7 @@
 \usepackage{etoolbox}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\algrenewcommand\textproc{\textsf}
 
 % ==============================================================================
 % CHỐNG TRÀN LỀ (OVERFULL HBOX PREVENTION & HYPHENATION)
@@ -108,7 +118,7 @@
     bookmarks=true,
     bookmarksnumbered=true,
     pdfauthor={Nguyen Minh Thanh (25521710), Nguyen Cong Tuan (25522012), Tran Gia Kiet (25520960)},
-    pdftitle={Bao cao Do an Mon hoc NT219 - Topic 14: ECC Cryptanalysis and Implementation Failure Engineering}
+    pdftitle={Phan tich Mat ma Duong cong Elliptic (ECC): Sup do Work Factor, Tai su dung Nonce, Tan cong Invalid-Curve va Bang chung CVE}
 ]{hyperref}
 
 \captionsetup{
@@ -122,24 +132,31 @@
 \setlength{\LTpost}{6pt}
 
 \usepackage{titlesec}
-\titlespacing*{\chapter}{0pt}{0pt}{10pt}
+\titleformat{\chapter}[hang]
+    {\normalfont\fontsize{18.5}{23}\selectfont\bfseries\color{uitblue}}
+    {\chaptername\ \thechapter.\ }{0pt}{}
+    [{\vspace{3pt}\color{uitblue!55}\titlerule[0.6pt]}]
+\titleformat{name=\chapter,numberless}[hang]
+    {\normalfont\fontsize{18.5}{23}\selectfont\bfseries\color{uitblue}}
+    {}{0pt}{}
+    [{\vspace{3pt}\color{uitblue!55}\titlerule[0.6pt]}]
+\titleformat{\section}
+    {\normalfont\fontsize{13.5}{17}\selectfont\bfseries}
+    {\thesection}{0.6em}{}
+\titleformat{\subsection}
+    {\normalfont\fontsize{11.5}{15}\selectfont\bfseries}
+    {\thesubsection}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-6pt}{12pt}
 \titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
-\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 2pt}{3pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1.5pt minus 1.5pt}{3pt plus 1pt}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textit{Đồ án Môn học Mật mã học -- NT219 (Topic 14: ECC Cryptanalysis)}}
+\fancyhead[L]{\small\textit{Phân tích Mật mã Đường cong Elliptic (ECC) -- NT219}}
 \fancyhead[R]{\small\textit{Nhóm Thành -- Tuấn -- Kiệt}}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
-
-\makeatletter
-\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{0\p@}}{}{}
-\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{0\p@}}{}{}
-\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 10\p@}{}{}
-\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 10\p@}{}{}
-\makeatother
 
 \newcolumntype{Y}{>{\centering\arraybackslash}X}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -148,7 +165,7 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 
 % Helper nhúng ảnh ưu tiên bản sao trong report/charts/ (tương thích Overleaf) rồi tới ../docs/charts/
-\newcommand{\eccchart}[3][0.92\textwidth]{%
+\newcommand{\eccchart}[3][\textwidth]{%
     \IfFileExists{charts/#2}{%
         \includegraphics[width=#1]{charts/#2}%
     }{%
@@ -202,8 +219,8 @@
 
         {\fontsize{16}{20}\selectfont\textbf{\color{uitblue} BÁO CÁO ĐỒ ÁN MÔN HỌC}}\\[0.45cm]
         {\fontsize{13.5}{18}\selectfont \textbf{PHÂN TÍCH MẬT MÃ ĐƯỜNG CONG ELLIPTIC (ECC):}}\\[0.15cm]
-        {\fontsize{13}{17}\selectfont \textbf{WORK-FACTOR COLLAPSE, NONCE REUSE, INVALID-CURVE VÀ BẰNG CHỨNG CVE}}\\[0.25cm]
-        {\fontsize{11.5}{15}\selectfont \textbf{(TOPIC 14 -- ECC CRYPTANALYSIS \& IMPLEMENTATION FAILURE ENGINEERING)}}\\[0.6cm]
+        {\fontsize{13}{17}\selectfont \textbf{SỤP ĐỔ WORK FACTOR, TÁI SỬ DỤNG NONCE, TẤN CÔNG INVALID-CURVE VÀ BẰNG CHỨNG CVE}}\\[0.25cm]
+        {\fontsize{10.5}{14}\selectfont \textbf{(ELLIPTIC CURVE CRYPTANALYSIS: WORK-FACTOR COLLAPSE, NONCE REUSE, INVALID-CURVE ATTACKS, AND CVE EVIDENCE)}}\\[0.6cm]
     \end{center}
 
     \vfill
@@ -259,6 +276,18 @@ Cuối cùng, nhóm ghi nhận tinh thần hợp tác nghiêm túc, chủ độn
 \clearpage
 
 % ==============================================================================
+% TÓM TẮT KHOA HỌC (ABSTRACT)
+% ==============================================================================
+\chapter*{TÓM TẮT}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Mật mã đường cong elliptic (ECC) được triển khai rộng rãi trong hạ tầng xác thực và trao đổi khóa hiện đại nhờ ưu thế kích thước khóa nhỏ so với mật mã RSA truyền thống. Tuy nhiên, độ an toàn lý thuyết $O(\sqrt{n})$ của bài toán logarit rời rạc trên đường cong elliptic (ECDLP) thường bị sụp đổ nghiêm trọng trong thực tế do sai sót ở tầng triển khai hơn là do điểm yếu toán học của các đường cong chuẩn. Nghiên cứu này xây dựng một phòng thí nghiệm phân tích mật mã thống nhất nhằm định lượng sự suy giảm hệ số công việc hiệu dụng ($W_{\text{eff}}$) trên cả mô hình toán học lẫn hai dịch vụ mạng minh họa thực tế. Thực nghiệm hồi quy log--log trên 225 phép đo cho thấy độ phức tạp thực nghiệm khớp chặt với lý thuyết đối với BSGS (hệ số góc $0.4763$, $R^2=0.9898$) và Pollard's Rho ($0.4780$), đồng thời chứng minh đường cong bậc trơn làm sụp đổ độ phức tạp qua thuật toán Pohlig--Hellman với tốc độ tăng tốc $4.82\times\text{--}1,624.96\times$; song song đó, tìm kiếm song song Pollard's Rho giải được khóa $64\text{-bit}$ nhưng chưa hội tụ ở ngưỡng $66\text{-bit}$. Trên mô hình hệ thống, lỗi tái sử dụng nonce ECDSA cho phép khôi phục hoàn toàn khóa bí mật và giả mạo quyền quản trị JWT ES256 chỉ từ hai chữ ký, trong khi dịch vụ trao đổi khóa Static-ECDH thiếu kiểm tra điểm trên đường cong $64\text{-bit}$ bị trích xuất trọn vẹn khóa riêng sau 10 truy vấn để giải mã phiên AES-256-GCM. Khi áp dụng đồng bộ bộ sinh nonce tất định RFC 6979 (ghi nhận 0 cặp trùng lặp trên $100,000$ chữ ký với chi phí phụ trội $+0.08\%$), kiểm tra điểm đầy đủ theo NIST SP 800-56A, và mã hóa lưu trữ khóa tại chỗ (\texttt{Scrypt + AES-256-GCM}), toàn bộ các kịch bản tấn công đều bị vô hiệu hóa hoàn toàn và đối chứng âm trên NIST P-256 cùng X25519 xác nhận tính an toàn vững chắc của các đường cong chuẩn.
+
+\vspace{0.5cm}
+\noindent\textbf{Từ khóa:} Mật mã đường cong elliptic (ECC), ECDLP, sụp đổ \emph{work factor}, tái sử dụng nonce ECDSA, RFC 6979, tấn công đường cong không hợp lệ (\emph{invalid-curve}), định lý thặng dư Trung Hoa (CRT), lưu trữ khóa an toàn.
+\clearpage
+
+% ==============================================================================
 % PHẦN MỞ ĐẦU (MỤC LỤC, DANH SÁCH HÌNH, DANH SÁCH BẢNG)
 % ==============================================================================
 \tableofcontents
@@ -269,72 +298,72 @@ Cuối cùng, nhóm ghi nhận tinh thần hợp tác nghiêm túc, chủ độn
 \pagenumbering{arabic}
 
 % ==============================================================================
-% CHƯƠNG 1: OVERVIEW
+% CHƯƠNG 1: GIỚI THIỆU VÀ ĐỘNG LỰC NGHIÊN CỨU
 % ==============================================================================
-\chapter{Tổng quan (Overview)}
+\chapter{Giới thiệu và Động lực Nghiên cứu}
 
-\section{Bối cảnh và Sự cố Thực tế (Scenario)}
-Một đội ngũ kỹ sư triển khai hệ thống backend sử dụng mật mã đường cong elliptic (ECC) tại hai điểm trọng yếu: xác thực API nội bộ bằng JWT~\cite{ref19} ký \texttt{ES256} (ECDSA trên NIST P-256~\cite{ref2}) và thiết lập kênh bí mật giữa hai service bằng ECDH trên cùng đường cong~\cite{ref4}. Đội ngũ tự tin báo cáo an ninh rằng độ dài khóa 256 bit mang lại mức an toàn \emph{generic classical} $\approx 2^{128}$ phép toán. Tuy nhiên, sáu tháng sau, ba sự cố liên tiếp xảy ra và không sự cố nào xuất phát từ việc phá vỡ toán học của bản thân đường cong:
+\section{Bối cảnh và Các Sự cố An ninh Thực tế}
+Mật mã đường cong elliptic (ECC) giữ vai trò nền tảng trong hạ tầng bảo mật Internet hiện đại, bao gồm giao thức thiết lập kênh TLS 1.3 (\texttt{ECDHE}/\texttt{X25519}), cơ chế xác thực API qua chuẩn JWS/JWT (\texttt{ES256} trên đường cong NIST P-256~\cite{ref2,ref19}), chữ ký giao dịch sổ cái phân tán (\texttt{secp256k1}) và định danh thiết bị nhúng. Xét một kiến trúc dịch vụ hậu phương điển hình sử dụng ECC ở hai tác vụ cốt lõi: xác thực phiên làm việc bằng JWT ký \texttt{ES256}~\cite{ref2,ref19} và thiết lập kênh truyền bí mật giữa các vi dịch vụ qua ECDH trên cùng đường cong~\cite{ref4}. Với độ dài khóa 256 bit, độ khó giải bài toán logarit rời rạc trên đường cong elliptic (ECDLP) bằng các thuật toán tổng quát cổ điển đạt ngưỡng khoảng $2^{128}$ phép toán nhóm. Tuy vậy, thực tiễn vận hành chỉ ra rằng nhiều sự cố thỏa hiệp khóa nghiêm trọng xảy ra mà không hề liên quan đến độ dài danh nghĩa hay độ bền toán học của bản thân đường cong.
 
-\begin{itemize}
-    \item \textbf{Tháng 5/2026 -- Tái sử dụng Nonce ECDSA (Polygon MEV Searchers):} Các searcher MEV trên Polygon ký giao dịch ECDSA với nonce bị tái sử dụng (hằng số, tuần tự hoặc trùng giữa các ví) do áp lực độ trễ từ cửa sổ đấu giá kín $250\;\text{ms}$~\cite{ref18}. Chỉ cần hai chữ ký chung giá trị $r$ trên dữ liệu on-chain công khai là đủ khôi phục hoàn toàn khóa riêng $d$ bằng đại số trên Python. Giai đoạn 2024--2026 cũng ghi nhận nhiều lỗi sinh/thiên lệch nonce trong phần mềm thực tế như PuTTY (\texttt{CVE-2024-31497}~\cite{ref11}), wolfSSL (\texttt{CVE-2024-1544}~\cite{ref13}) và kênh kề thời gian OpenSSL (\texttt{CVE-2024-13176}~\cite{ref12}).
-    \item \textbf{Thiếu kiểm tra điểm công khai ECDH:} Dịch vụ ECDH chấp nhận điểm khóa công khai từ client mà không kiểm tra điểm đó có nằm trên đường cong hay thuộc nhóm con bậc nguyên tố hay không --- lớp lỗ hổng đã ghi nhận ở Bouncy Castle (\texttt{CVE-2015-7940}~\cite{ref8}), \texttt{go-jose} (\texttt{CVE-2016-9121}~\cite{ref9}), OpenPGP.js (\texttt{CVE-2019-9155}~\cite{ref10}) và \texttt{pyca/cryptography} trên các đường cong nhị phân SECT có cofactor $h > 1$ (\texttt{CVE-2026-26007}~\cite{ref14}).
-    \item \textbf{Tháng 10/2026 -- Lỗi sinh và lưu trữ khóa (eMudhra P-384 CA):} Trong buổi \emph{key ceremony} ngày 30/04/2025, một bước thử nghiệm key wrap/unwrap bị lỗi đã sinh bộ khóa thứ hai với entropy $< 8$ bit khiến 8 khóa riêng chứng chỉ CA trung gian P-384 chỉ là các số nguyên nhỏ hơn $256$ (\texttt{4, 56, 66, 115, 155, 156, 230, 237}) và bị khôi phục trong chưa đầy 1 giây bằng cách duyệt $2^8$ khả năng~\cite{ref21,ref22}. Điều này chứng minh an toàn toán học của đường cong chuẩn không tự động bảo vệ khóa tại tầng quản trị và lưu trữ tại chỗ (\texttt{TB5}).
-\end{itemize}
+Thứ nhất, trong nhóm lỗ hổng sinh số ngẫu nhiên phục vụ ký số ECDSA, tháng 5/2026 một nhóm nghiên cứu công bố hiện tượng nhiều tác nhân MEV trên mạng Polygon tái sử dụng nonce $k$ (sử dụng hằng số cố định, tái dùng tuần tự hoặc trùng lặp giữa các ví) dưới áp lực độ trễ của cửa sổ đấu giá $250\;\text{ms}$~\cite{ref18}. Chỉ cần hai chữ ký công khai có cùng giá trị $r$ trên dữ liệu chuỗi khối, toàn bộ khóa riêng $d$ có thể được giải trực tiếp bằng đại số sơ cấp. Cùng giai đoạn 2024--2026, hàng loạt sản phẩm phần mềm phổ biến cũng ghi nhận lỗ hổng thiên lệch bit nonce hoặc rò rỉ kênh kề thời gian như PuTTY (\texttt{CVE-2024-31497}~\cite{ref11}), wolfSSL (\texttt{CVE-2024-1544}~\cite{ref13}) và OpenSSL (\texttt{CVE-2024-13176}~\cite{ref12}).
 
-\section{Khoảng trống Nghiên cứu (Research Gaps)}
-Các tài liệu nhập môn mật mã thường trình bày độ khó $O(\sqrt{n})$ như một đảm bảo tiệm cận nhưng ít liên kết khung \emph{work-factor} toán học với chuỗi khai thác hệ thống thật. Trong khi đó, các mã khai thác công khai cho từng lỗ hổng (nonce reuse hay invalid-curve) thường tồn tại rời rạc, thiếu đối chứng âm trên đường cong chuẩn để phân biệt ``lỗi cài đặt'' với ``đường cong yếu'', và không tách bạch ba trục bảo mật độc lập: giao tiếp an toàn, logic mật mã an toàn và lưu trữ khóa an toàn.
+Thứ hai, trong nhóm giao thức thỏa thuận khóa ECDH, việc chấp nhận tọa độ khóa công khai từ đối tác mà không kiểm tra điểm có thuộc phương trình đường cong hay nằm đúng nhóm con bậc nguyên tố hay không biến máy chủ thành một bộ giải mã từng phần (\emph{oracle}). Lớp lỗ hổng này xuất hiện xuyên suốt từ các thư viện Bouncy Castle (\texttt{CVE-2015-7940}~\cite{ref8}), \texttt{go-jose} (\texttt{CVE-2016-9121}~\cite{ref9}), OpenPGP.js (\texttt{CVE-2019-9155}~\cite{ref10}) cho tới lỗi thiếu kiểm tra nhóm con bậc nguyên tố trên các đường cong nhị phân SECT có hệ số nhân bổ trợ $h > 1$ ở \texttt{pyca/cryptography} (\texttt{CVE-2026-26007}~\cite{ref14}).
 
-\section{Động lực và Mục tiêu Nghiên cứu (\texttt{O1--O6})}
-Đề tài Topic 14 được thực hiện nhằm xây dựng một phòng thí nghiệm thực nghiệm khép kín, tái lập được, đáp ứng sáu mục tiêu trọng tâm trong Bảng~\ref{tab:objectives}.
+Thứ ba, ở tầng quản trị và lưu trữ khóa tại chỗ, sự cố tháng 10/2026 liên quan tới 8 khóa riêng chứng chỉ CA trung gian trên đường cong P-384 của eMudhra~\cite{ref21,ref22} cho thấy quy trình \emph{key ceremony} ngày 30/04/2025 đã phát sinh bộ khóa có entropy dưới 8 bit, khiến 8 khóa bí mật thực chất chỉ nhận các giá trị nguyên nhỏ hơn $256$ (\texttt{4, 56, 66, 115, 155, 156, 230, 237}) và bị vét cạn hoàn toàn trong chưa đầy một giây từ chứng chỉ công khai. Ba lớp sự cố trên phản ánh khoảng cách thực tế giữa tính an toàn toán học trên giấy và độ an toàn khi triển khai hệ thống.
 
-\begin{table}[htbp]
+\section{Khoảng trống Nghiên cứu}
+Các tài liệu hàn lâm về mật mã thường trình bày cận độ phức tạp $O(\sqrt{n})$ của ECDLP như một đảm bảo tiệm cận nhưng ít kết nối trực tiếp mô hình định lượng \emph{work factor} với chuỗi khai thác trên hệ thống ứng dụng. Ngược lại, các mã khai thác đơn lẻ đối với lỗi lặp nonce hoặc đường cong không hợp lệ thường tồn tại rời rạc, thiếu thí nghiệm đối chứng âm trên các đường cong chuẩn để phân tách rõ ``lỗi cài đặt thuật toán'' khỏi ``đường cong yếu''. Ngoài ra, nhiều phân tích thực nghiệm chưa tách bạch ba trục bảo mật độc lập của một hệ thống ECC hoàn chỉnh gồm bảo mật kênh truyền, tính đúng đắn của logic mật mã và an toàn lưu trữ khóa dài hạn.
+
+\section{Mục tiêu và Đóng góp Chính}
+Nghiên cứu này hướng tới xây dựng một phòng thí nghiệm phân tích mật mã ECC khép kín và có khả năng tái lập cao, giải quyết sáu mục tiêu trọng tâm được tổng hợp trong Bảng~\ref{tab:objectives}.
+
+\begin{table}[tbp]
 \centering
-\caption{Mục tiêu nghiên cứu và bằng chứng đạt được của đồ án}
+\caption{Mục tiêu nghiên cứu và kết quả thực nghiệm đạt được}
 \label{tab:objectives}
 \small
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{c P{4.5cm} L}
 \toprule
-\textbf{ID} & \textbf{Mục tiêu} & \textbf{Bằng chứng thực nghiệm đạt được} \\
+\textbf{ID} & \textbf{Mục tiêu nghiên cứu} & \textbf{Kết quả định lượng và bằng chứng đạt được} \\
 \midrule
-\texttt{O1} & Đo thực nghiệm work factor ECDLP tổng quát và tác động của tham số yếu & Tập dữ liệu \texttt{D1}, \texttt{D2} (225 lượt đo), Overnight Rho 64-bit, hồi quy OLS (\texttt{exact\_ln\_subgroup\_n}), Pohlig--Hellman speedup $4.82\times\text{--}1{,}624.96\times$ \\
-\texttt{O2} & Chứng minh và vá lỗi khôi phục khóa ECDSA do lặp nonce $k$ & Tập dữ liệu \texttt{D3} (333 chữ ký), bộ phát hiện đạt $F_1 = 1.000$, Demo 1 JWT ES256, kiểm thử $100{,}000$ chữ ký RFC 6979 (\texttt{0} lặp $r$), ma trận \texttt{D5} \\
-\texttt{O3} & Chứng minh và vá lỗi invalid-curve / small-subgroup trên ECDH & Tập dữ liệu \texttt{D4} (360 dòng), bộ giải CRT tổng quát, Demo 2 \texttt{DEMO64} (10 truy vấn $\to$ giải mã AES-256-GCM $\to$ retest chặn 10/10) \\
-\texttt{O4} & Chứng minh lưu trữ khóa (\texttt{TB5}) là một trục bảo mật độc lập & Đối chứng \texttt{plaintext} ($\texttt{key\_extracted}=1$) $\to$ \texttt{Scrypt + AES-256-GCM} ($\texttt{key\_extracted}=0$) trên cả hai demo trong \texttt{D6} \\
-\texttt{O5} & Cung cấp đối chứng âm trên đường cong chuẩn P-256 và X25519 & Thực thi đối chứng âm trên P-256 và X25519 (KAT, kiểm tra $8/8$ điểm bậc thấp all-zero, ngoại suy $>10^{15}$ năm) \\
-\texttt{O6} & Xây dựng quy trình tái lập tự động và kho bằng chứng CVE ECC & Lược đồ dữ liệu \texttt{v1.3.0} (\texttt{D1--D7}), kho bằng chứng \texttt{D7} (8 CVE xác minh), quy trình tái lập tự động 11 bước \texttt{PASS}, môi trường container tái lập \\
+\texttt{O1} & Định lượng \emph{work factor} của ECDLP tổng quát và tác động của tham số yếu & Hệ dữ liệu \texttt{D1} (53 đường cong) và \texttt{D2} (225 phép đo); hồi quy log--log chính xác theo $\ln(n)$; giải Pollard's Rho 64-bit và tăng tốc Pohlig--Hellman $4.82\times\text{--}1,624.96\times$ \\
+\texttt{O2} & Chứng minh và khắc phục lỗ hổng khôi phục khóa ECDSA do trùng nonce $k$ & Tập \texttt{D3} (333 chữ ký, $F_1 = 1.000$); khai thác và vá dịch vụ JWT ES256; kiểm chứng $100,000$ chữ ký RFC 6979 không trùng lặp; ma trận \texttt{D5} \\
+\texttt{O3} & Chứng minh và khắc phục tấn công đường cong không hợp lệ trên ECDH & Ma trận kiểm tra 360 phép đo (\texttt{D4}); bộ giải CRT tổng quát; trích xuất khóa \texttt{DEMO64} sau 10 truy vấn để giải mã AES-256-GCM và xác nhận bản vá chặn $10/10$ \\
+\texttt{O4} & Chứng minh bảo mật lưu trữ khóa tại chỗ (\texttt{TB5}) là trục độc lập & Đối chứng thực nghiệm cho thấy khóa lưu văn bản thuần bị trích xuất tức thì, trong khi lưu trữ mã hóa (\texttt{Scrypt + AES-256-GCM}) ngăn chặn hoàn toàn (\texttt{D6}) \\
+\texttt{O5} & Thực hiện đối chứng âm trên đường cong chuẩn NIST P-256 và X25519 & Xác thực 13 tiêu chí tham số miền, kiểm vector RFC 6979 / RFC 7748, loại bỏ $8/8$ điểm bậc thấp X25519 và ngoại suy độ khó trên $>10^{15}$ năm \\
+\texttt{O6} & Thiết lập giao thức tái lập và kho bằng chứng lỗ hổng thực tế & Lược đồ dữ liệu chuẩn \texttt{D1--D7}, quy trình tái lập tự động 11 bước với toàn bộ khóa bí mật không lưu đĩa cứng và tổng hợp 8 CVE ECC xác minh (\texttt{D7}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Phạm vi và Ranh giới Đạo đức Thực nghiệm}
-Tuân thủ quy tắc an toàn Topic 14 và bộ quy chuẩn ACM Code of Ethics 2018~\cite{ref20}:
+\section{Phạm vi và Nguyên tắc Đạo đức Nghiên cứu}
+Toàn bộ thực nghiệm tuân thủ chuẩn mực đạo đức nghiên cứu bảo mật ACM Code of Ethics 2018 và ISO/IEC 29147:2018~\cite{ref20} thông qua ba nguyên tắc cô lập nghiêm ngặt:
 \begin{itemize}
-    \item \textbf{Cô lập cục bộ:} Cả hai dịch vụ demo (xác thực JWT và trao đổi khóa ECDH) chỉ giao tiếp qua loopback HTTP (\texttt{127.0.0.1} / \texttt{localhost}); mọi khóa thử nghiệm mang tiền tố \texttt{LAB-} dùng một lần.
-    \item \textbf{Giới hạn toy curve và bảo mật dữ liệu:} Các bộ khai thác ECDLP/Invalid-Curve khóa chặt ràng buộc không áp dụng trên đường cong OpenSSL chuẩn và giới hạn kích thước toy ($\le 48$ bit cho mốc cơ sở, 64 bit cho \texttt{DEMO64}/Overnight); tuyệt đối không lưu khóa riêng, khóa khôi phục hay nonce bí mật xuống đĩa cứng.
-    \item \textbf{Không khai thác phần mềm sản xuất:} Nhóm không cài đặt hoặc tấn công phiên bản cũ có lỗ hổng của thư viện thương mại; với \texttt{CVE-2026-26007}, chỉ kiểm chứng trên phiên bản \emph{đã vá} \texttt{cryptography 50.0.2} ($\ge 46.0.5$) trong môi trường thực nghiệm đã cô lập.
+    \item \textbf{Cô lập hạ tầng cục bộ:} Hai hệ thống dịch vụ minh họa (xác thực JWT và trao đổi khóa ECDH) chỉ lắng nghe trên địa chỉ loopback (\texttt{127.0.0.1} / \texttt{localhost}) với các cặp khóa sinh riêng cho môi trường thử nghiệm.
+    \item \textbf{Giới hạn đường cong thử nghiệm và bảo mật dữ liệu:} Các thuật toán vét cạn và tấn công đường cong không hợp lệ chỉ được phép kích hoạt trên đường cong thử nghiệm ($\le 48$ bit cho chuẩn đối chiếu cơ sở, 64 bit cho dịch vụ \texttt{DEMO64} và thực nghiệm dài hạn), khóa cứng cơ chế từ chối đường cong chuẩn thương mại; tuyệt đối không lưu khóa riêng, khóa khôi phục hay nonce bí mật vào tập dữ liệu kết quả.
+    \item \textbf{Không khai thác phần mềm sản xuất:} Nghiên cứu không cài đặt hoặc thực thi khai thác đối với phiên bản cũ có lỗ hổng của thư viện thương mại; đối với \texttt{CVE-2026-26007}, việc kiểm chứng chỉ tiến hành trên phiên bản đã vá lỗi (\texttt{cryptography 50.0.2} $\ge 46.0.5$) trong môi trường cô lập.
 \end{itemize}
 
 % ==============================================================================
 % CHƯƠNG 2: PRELIMINARIES & ARCHITECTURE
 % ==============================================================================
-\chapter{Cơ sở lý thuyết và Kiến trúc Đề xuất (Preliminaries)}
+\chapter{Cơ sở Lý thuyết và Kiến trúc Hệ thống Thực nghiệm}
 
-\section{Số học Đường cong Elliptic trên $\mathbb{F}_p$}
+\section{Số học Đường cong Elliptic trên \texorpdfstring{$\mathbb{F}_p$}{Fp}}
 Trên trường nguyên tố $\mathbb{F}_p$ ($p > 3$), một đường cong elliptic dạng Weierstrass rút gọn được xác định bởi phương trình:
 \begin{equation}
     E(\mathbb{F}_p): \quad y^2 \equiv x^3 + ax + b \pmod{p}, \qquad \Delta = -16(4a^3 + 27b^2) \not\equiv 0 \pmod{p}.
 \end{equation}
 Tập hợp các điểm $(x, y) \in \mathbb{F}_p \times \mathbb{F}_p$ thỏa phương trình cùng điểm vô cực $\mathcal{O}$ tạo thành nhóm Abel hữu hạn có bậc $\#E(\mathbb{F}_p)$ thỏa cận Hasse $|\#E(\mathbb{F}_p) - (p + 1)| \le 2\sqrt{p}$. Phép cộng $P_1 + P_2$ ($P_1 \neq -P_2$) và nhân đôi $2P_1$ ($y_1 \neq 0$) sử dụng độ dốc $\lambda$:
-\begin{equation}
-    \lambda = \begin{cases}
+\begin{align}
+    \lambda &= \begin{cases}
         (y_2 - y_1)(x_2 - x_1)^{-1} \bmod p & \text{nếu } P_1 \neq P_2, \\
         (3x_1^2 + a)(2y_1)^{-1} \bmod p & \text{nếu } P_1 = P_2,
-    \end{cases}
-    \qquad x_3 \equiv \lambda^2 - x_1 - x_2 \pmod{p}, \quad y_3 \equiv \lambda(x_1 - x_3) - y_1 \pmod{p}.
-\end{equation}
+    \end{cases} \\
+    x_3 &\equiv \lambda^2 - x_1 - x_2 \pmod{p}, \qquad y_3 \equiv \lambda(x_1 - x_3) - y_1 \pmod{p}.
+\end{align}
 \textbf{Hệ quả hình học quan trọng:} Công thức $\lambda$ và phép nhân vô hướng $Q = d \cdot G$ chỉ phụ thuộc vào tham số $a$ mà \emph{không dùng tham số $b$}. Tính chất này là nguyên nhân cốt lõi khiến dịch vụ ECDH dễ bị tấn công invalid-curve nếu bỏ qua bước kiểm tra phương trình đường cong của điểm đầu vào.
 
 Song song với đường cong Weierstrass (như NIST P-256), \textbf{Curve25519 / X25519}~\cite{ref5} sử dụng đường cong Montgomery $v^2 \equiv u^3 + 486662 u^2 + u \pmod{2^{255}-19}$ với cofactor $h = 8$, bậc nhóm chính $\#E = 8\ell_1$ và quadratic twist $\#E_{\text{twist}} = 4\ell_2$ ($\ell_1, \ell_2$ là các số nguyên tố 253 bit), thực thi phép nhân thang Montgomery chỉ trên tọa độ $u$.
@@ -371,69 +400,76 @@ Ngược lại, với X25519~\cite{ref5}, giao thức kẹp bit scalar ($8 \mid 
     \item \textbf{Goals:} Bảo đảm bốn yêu cầu cốt lõi: (1) dùng đường cong chuẩn NIST SP 800-186; (2) sinh nonce tất định RFC 6979 kèm xoay khóa khi nghi lộ; (3) xác thực chặt điểm đầu vào theo SP 800-56A / RFC 7748 với phản hồi đồng nhất; và (4) mã hóa keystore tại chỗ ở ranh giới \texttt{TB5}.
 \end{itemize}
 
-\section{Kiến trúc Giải pháp Đề xuất (\texttt{Shared Core + 3 Nhánh Phân tích + D1--D7})}
-Toàn bộ phòng thí nghiệm thực nghiệm được thiết kế theo kiến trúc phân tầng xoay quanh một lõi số học ECC dùng chung cho ba nhánh nghiên cứu phối hợp: (1) \textbf{Phân tích ECDLP tổng quát và Tham số miền yếu}; (2) \textbf{Phân tích Lỗi Nonce ECDSA, Ma trận Verifier (\texttt{D5}) và Lưu trữ khóa (\texttt{TB5})}; và (3) \textbf{Phân tích Invalid-Curve / Small-Subgroup trên ECDH}. Ba nhánh kết nối thống nhất qua bộ dữ liệu chuẩn hóa \texttt{D1--D7} (\texttt{v1.3.0}), triển khai theo 5 giai đoạn tuần tự và tuân thủ chu trình thực nghiệm khép kín: \emph{Bản dễ tổn thương $\to$ Bằng chứng định lượng $\to$ Biện pháp khắc phục $\to$ Kiểm thử lặp lại trên cùng tham số}, kèm đối chứng âm trên NIST P-256 và X25519 (Hình~\ref{fig:arch_lab_core}).
+\section{Kiến trúc Phòng thí nghiệm Thực nghiệm}
+Phòng thí nghiệm thực nghiệm được thiết kế theo kiến trúc phân tầng xoay quanh một lõi số học ECC dùng chung cho ba nhánh phân tích phối hợp: (1) giải bài toán ECDLP tổng quát và khảo sát tham số miền yếu; (2) phân tích lỗi nonce ECDSA, ma trận kiểm tra bộ xác thực (\texttt{D5}) và bảo vệ lưu trữ khóa tại chỗ (\texttt{TB5}); và (3) tấn công đường cong không hợp lệ cùng nhóm con bậc nhỏ trên giao thức ECDH. Ba nhánh kết nối thống nhất thông qua bộ dữ liệu chuẩn hóa \texttt{D1--D7} và tuân thủ chu trình thực nghiệm kiểm soát: \emph{phiên bản dễ tổn thương $\to$ thu thập bằng chứng định lượng $\to$ áp dụng biện pháp khắc phục $\to$ kiểm thử lặp lại trên cùng tham số}, đi kèm đối chứng âm trên NIST P-256 và X25519 như mô tả tại Hình~\ref{fig:arch_lab_core}.
 
-Trước khi hợp nhất kết quả, nhóm áp dụng cơ chế \textbf{đối chứng chéo vòng tròn} từ seed và mã nguồn (mỗi thành viên tái lập độc lập kết quả của một nhánh khác cùng phép xác thực $d \cdot G = Q$) và 5 điểm giao tiếp kỹ thuật giữa các mô-đun dùng chung (tái sử dụng bộ giải Pohlig--Hellman/CRT, kiểm định tham số miền, đối chứng toy curve và mô-đun quản lý lưu trữ khóa \texttt{TB5}).
+Nhằm bảo đảm tính khách quan của số liệu thực nghiệm trước khi tổng hợp, mọi kịch bản từ lõi đến hai hệ thống minh họa đều trải qua bước đối chứng chéo độc lập từ bộ hạt giống (\emph{seed}) cố định và mã nguồn thuần nhất, kiểm tra điều kiện bất biến $d \cdot G = Q$ cho toàn bộ khóa khôi phục. Cách tiếp cận mô-đun hóa này cho phép các nhánh dùng chung bộ giải Pohlig--Hellman/CRT, bộ kiểm định tham số miền, nguồn đường cong thử nghiệm và mô-đun lưu trữ khóa được mã hóa.
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    box/.style={draw=uitblue, thick, rounded corners=4pt, fill=uitblue!5, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, minimum width=4.8cm},
-    corebox/.style={draw=uitblue!90!black, very thick, rounded corners=4pt, fill=uitblue!12, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, minimum width=4.8cm},
-    demobox/.style={draw=teal!70!black, thick, rounded corners=4pt, fill=teal!8, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, minimum width=4.8cm},
-    evidbox/.style={draw=orange!75!black, thick, rounded corners=4pt, fill=orange!8, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, minimum width=7.4cm},
-    tier/.style={draw=uitblue!50, dashed, thick, rounded corners=6pt, fill=uitblue!2},
-    arr/.style={-{Stealth[length=2.3mm]}, thick, uitblue!85!black}
+    box/.style={draw=uitblue, thick, rounded corners=4pt, fill=uitblue!5, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, text width=4.6cm, minimum height=1.55cm},
+    corebox/.style={draw=uitblue!90!black, very thick, rounded corners=4pt, fill=uitblue!12, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, text width=4.6cm, minimum height=1.55cm},
+    demobox/.style={draw=teal!70!black, thick, rounded corners=4pt, fill=teal!8, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, text width=4.6cm, minimum height=1.45cm},
+    evidbox/.style={draw=orange!75!black, thick, rounded corners=4pt, fill=orange!8, align=center, font=\footnotesize\linespread{1.05}\selectfont, inner sep=5pt, text width=7.2cm, minimum height=1.50cm},
+    tier/.style={draw=uitblue!55, dashed, thick, rounded corners=6pt, fill=uitblue!2, inner sep=7pt},
+    tierhdr/.style={font=\footnotesize\bfseries, text=uitblue, align=center, inner sep=2pt},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, uitblue!85!black}
 ]
-% --- Tier dashed frames & centered top headers ---
-\draw[tier] (0.0, 9.60) rectangle (16.0, 12.40);
-\node[font=\footnotesize\bfseries, text=uitblue] at (8.0, 12.03) {Tầng 1: Lõi Mật mã Dùng chung (Shared Cryptographic Core)};
+% --- Tier 1 ---
+\node[tierhdr] (t1_hdr) at (0, 0) {Tầng 1: Lõi Mật mã Dùng chung (Shared Cryptographic Core)};
+\node[corebox, below=0.22cm of t1_hdr] (core_val) {\textbf{Kiểm định Tham số \& Điểm}\\13 tiêu chí miền (SP 800-186)\\On-curve / Subgroup (SP 800-56A)};
+\node[corebox, anchor=north east] (core_math) at ($(core_val.north west)+(-0.45cm,0)$) {\textbf{Số học ECC trên $\mathbb{F}_p$}\\Cộng/nhân điểm Weierstrass,\\tọa độ Jacobian \& chuẩn hóa};
+\node[corebox, anchor=north west] (core_sign) at ($(core_val.north east)+(0.45cm,0)$) {\textbf{Ký số, ECDH \& Keystore \texttt{TB5}}\\Bộ ký ECDSA, chiến lược nonce,\\Keystore \texttt{Scrypt + AES-256-GCM}};
 
-\draw[tier] (0.0, 3.90) rectangle (16.0, 8.85);
-\node[font=\footnotesize\bfseries, text=uitblue] at (8.0, 8.48) {Tầng 2: Ba Nhánh Phân tích Mật mã \& Hai Hệ thống Demo Thực tế};
+\begin{scope}[on background layer]
+    \node[tier, fit=(t1_hdr)(core_math)(core_val)(core_sign)] (t1) {};
+\end{scope}
 
-\draw[tier, draw=orange!70!black, fill=orange!3] (0.0, 0.60) rectangle (16.0, 3.15);
-\node[font=\footnotesize\bfseries, text=orange!75!black] at (8.0, 2.78) {Tầng 3: Bằng chứng Thực nghiệm \& Đối chứng Âm};
+% --- Tier 2 ---
+\node[tierhdr, below=0.60cm of t1.south] (t2_hdr) {Tầng 2: Ba Nhánh Phân tích Mật mã \& Hai Hệ thống Demo Thực tế};
+\node[box, below=0.22cm of t2_hdr] (br_c) {\textbf{Nhánh 2: Nonce ECDSA \& Verifier}\\Mô phỏng lỗi \texttt{F1--F4}, Lặp $r$,\\Khôi phục $d$ \& RFC 6979 ($100,000$)};
+\node[box, anchor=north east] (br_a) at ($(br_c.north west)+(-0.45cm,0)$) {\textbf{Nhánh 1: ECDLP \& Tham số yếu}\\Exhaustive, BSGS, Pollard's Rho,\\Pohlig--Hellman (Dài hạn 64-bit)};
+\node[box, anchor=north west] (br_d) at ($(br_c.north east)+(0.45cm,0)$) {\textbf{Nhánh 3: Invalid-Curve ECDH}\\Sinh điểm $E'(a,b')$ bậc nhỏ,\\Validator 4 cấp \& Bộ giải CRT};
 
-% --- Tier 1 nodes ---
-\node[corebox, text width=4.4cm, minimum height=1.65cm] (core_math) at (2.75, 10.72) {\textbf{Số học ECC trên $\mathbb{F}_p$}\\Cộng/nhân điểm Weierstrass,\\tọa độ Jacobian \& chuẩn hóa};
-\node[corebox, text width=4.4cm, minimum height=1.65cm] (core_val)  at (8.00, 10.72) {\textbf{Kiểm định Tham số \& Điểm}\\13 tiêu chí miền (SP 800-186)\\On-curve / Subgroup (SP 800-56A)};
-\node[corebox, text width=4.4cm, minimum height=1.65cm] (core_sign) at (13.25, 10.72) {\textbf{Ký số, ECDH \& Keystore \texttt{TB5}}\\Bộ ký ECDSA, chiến lược nonce,\\Keystore \texttt{Scrypt + AES-256-GCM}};
+\node[inner sep=0pt, fit=(br_a)(br_c)(br_d)] (row2_top) {};
 
-% --- Tier 2 top row (3 branches) ---
-\node[box, text width=4.4cm, minimum height=1.65cm] (br_a) at (2.75, 7.20) {\textbf{Nhánh 1: ECDLP \& Tham số yếu}\\Exhaustive, BSGS, Pollard's Rho,\\Pohlig--Hellman (Overnight 64-bit)};
-\node[box, text width=4.4cm, minimum height=1.65cm] (br_c) at (8.00, 7.20) {\textbf{Nhánh 2: Nonce ECDSA \& Verifier}\\Mô phỏng lỗi \texttt{F1--F4}, Lặp $r$,\\Khôi phục $d$ \& RFC 6979 (\texttt{100k})};
-\node[box, text width=4.4cm, minimum height=1.65cm] (br_d) at (13.25, 7.20) {\textbf{Nhánh 3: Invalid-Curve ECDH}\\Sinh điểm $E'(a,b')$ bậc nhỏ,\\Validator 4 cấp \& Bộ giải CRT};
+\node[demobox, below=0.48cm of row2_top.south] (demo1) {\textbf{System Demo 1: JWT ES256}\\Dịch vụ cấp/xác thực JWT P-256\\(\texttt{:8001} lỗi vs. \texttt{:8002} đã vá + \texttt{TB5})};
+\node[demobox, anchor=north east] (eval_a) at ($(demo1.north west)+(-0.45cm,0)$) {\textbf{Đo đạc Work-Factor}\\Hồi quy OLS theo $\ln(n)$\\\& Phân tích đường cong trơn};
+\node[demobox, anchor=north west] (demo2) at ($(demo1.north east)+(0.45cm,0)$) {\textbf{System Demo 2: Static-ECDH}\\Dịch vụ trao đổi khóa \texttt{DEMO64}\\(\texttt{:8003} lỗi vs. \texttt{:8004} đã vá)};
 
-% --- Tier 2 bottom row (Evaluation + 2 System Demos) ---
-\node[demobox, text width=4.4cm, minimum height=1.45cm] (eval_a) at (2.75, 4.90) {\textbf{Đo đạc Work-Factor}\\Hồi quy OLS theo $\ln(\text{subgroup\_n})$\\\& Phân tích đường cong trơn};
-\node[demobox, text width=4.4cm, minimum height=1.45cm] (demo1)  at (8.00, 4.90) {\textbf{System Demo 1: JWT ES256}\\Dịch vụ cấp/xác thực JWT P-256\\(\texttt{:8001} lỗi vs. \texttt{:8002} đã vá + \texttt{TB5})};
-\node[demobox, text width=4.4cm, minimum height=1.45cm] (demo2)  at (13.25, 4.90) {\textbf{System Demo 2: Static-ECDH}\\Dịch vụ trao đổi khóa \texttt{DEMO64}\\(\texttt{:8003} lỗi vs. \texttt{:8004} đã vá)};
+\begin{scope}[on background layer]
+    \node[tier, fit=(t2_hdr)(br_a)(br_c)(br_d)(eval_a)(demo1)(demo2)] (t2) {};
+\end{scope}
 
-% --- Tier 3 nodes ---
-\node[evidbox, text width=7.0cm, minimum height=1.55cm] (datasets) at (4.05, 1.62) {\textbf{Hệ dữ liệu Chuẩn hóa \texttt{D1--D7} (\texttt{v1.3.0}) \& Kho 8 CVE}\\Bảng \texttt{D1--D6} thống nhất kết quả đo đạc + \texttt{D7} đối chiếu advisory thật};
-\node[evidbox, text width=7.0cm, minimum height=1.55cm] (negctrl)  at (11.95, 1.62) {\textbf{Đối chứng Âm trên Đường cong Chuẩn}\\Kiểm định NIST P-256 (ECDSA/ECDH) \& X25519 (RFC 7748 all-zero)\\Ngoại suy độ khó $\implies$ Tách lỗi cài đặt khỏi bản thân đường cong};
+% --- Tier 3 ---
+\node[tierhdr, text=orange!75!black, below=0.60cm of t2.south] (t3_hdr) {Tầng 3: Bằng chứng Thực nghiệm \& Đối chứng Âm};
+\node[evidbox, anchor=north east] (datasets) at ($(t3_hdr.south)+(-0.36cm,-0.22cm)$) {\textbf{Hệ dữ liệu Chuẩn hóa \texttt{D1--D7} (\texttt{v1.3.0}) \& Kho 8 CVE}\\Bảng \texttt{D1--D6} thống nhất kết quả đo đạc + \texttt{D7} đối chiếu advisory thật};
+\node[evidbox, anchor=north west] (negctrl)  at ($(t3_hdr.south)+(0.36cm,-0.22cm)$) {\textbf{Đối chứng Âm trên Đường cong Chuẩn}\\Kiểm định NIST P-256 (ECDSA/ECDH) \& X25519 (RFC 7748 all-zero)\\Ngoại suy độ khó $\implies$ Tách lỗi cài đặt khỏi bản thân đường cong};
 
-% --- Bottom bar ---
-\node[corebox, minimum width=16.0cm, text width=15.4cm, minimum height=1.05cm] (repro) at (8.00, -0.60) {\textbf{Quy trình Kiểm định \& Tái lập Tự động 11 bước}: Xác thực $d \cdot G = Q$, kiểm tra lược đồ JSON Schema, 0 bí mật trên đĩa, tổng hợp đánh giá};
+\begin{scope}[on background layer]
+    \node[tier, draw=orange!70!black, fill=orange!3, fit=(t3_hdr)(datasets)(negctrl)] (t3) {};
+\end{scope}
+
+% --- Bottom Bar ---
+\node[corebox, text width=16.16cm, minimum height=0.95cm, below=0.55cm of t3.south] (repro) {\textbf{Quy trình Kiểm định \& Tái lập Tự động 11 bước}: Xác thực $d \cdot G = Q$, kiểm tra lược đồ JSON Schema, 0 bí mật trên đĩa, tổng hợp đánh giá};
 
 % --- Non-overlapping Corridor & Internal Arrows ---
-\draw[arr] (2.75, 9.60) -- (2.75, 8.85);
-\draw[arr] (8.00, 9.60) -- (8.00, 8.85);
-\draw[arr] (13.25, 9.60) -- (13.25, 8.85);
+\draw[arr] (t1.south -| br_a.north) -- (t2.north -| br_a.north);
+\draw[arr] (t1.south -| br_c.north) -- (t2.north -| br_c.north);
+\draw[arr] (t1.south -| br_d.north) -- (t2.north -| br_d.north);
 
 \draw[arr] (br_a.south) -- (eval_a.north);
 \draw[arr] (br_c.south) -- (demo1.north);
 \draw[arr] (br_d.south) -- (demo2.north);
 
-\draw[arr] (2.75, 3.90) -- (2.75, 3.15);
-\draw[arr] (8.00, 3.90) -- (8.00, 3.15);
-\draw[arr] (13.25, 3.90) -- (13.25, 3.15);
+\draw[arr] (t2.south -| eval_a.south) -- (t3.north -| eval_a.south);
+\draw[arr] (t2.south -| demo1.south)  -- (t3.north -| demo1.south);
+\draw[arr] (t2.south -| demo2.south)  -- (t3.north -| demo2.south);
 
-\draw[arr] (4.05, 0.60) -- (4.05, -0.075);
-\draw[arr] (11.95, 0.60) -- (11.95, -0.075);
+\draw[arr] (t3.south -| datasets.south) -- (repro.north -| datasets.south);
+\draw[arr] (t3.south -| negctrl.south)  -- (repro.north -| negctrl.south);
 \end{tikzpicture}%
 }
 \caption{Kiến trúc tổng thể của phòng thí nghiệm phân tích mật mã ECC (Lab Core)}
@@ -445,16 +481,13 @@ Trước khi hợp nhất kết quả, nhóm áp dụng cơ chế \textbf{đối
 % ==============================================================================
 \chapter{Các mô hình Tấn công và Biện pháp Khắc phục}
 
-\section{Công cụ và Môi trường Thực nghiệm}
-Thực nghiệm được xây dựng bằng Python \texttt{3.14.7} với các thư viện mật mã và tính toán khoa học đã kiểm tra tương thích phụ thuộc: \texttt{cryptography 50.0.2} (OpenSSL \texttt{4.0.3}), \texttt{fastecdsa 4.0.0}, \texttt{numpy 2.5.5}, \texttt{pandas 3.1.1}, \texttt{matplotlib 3.11.2}, \texttt{jsonschema 4.26.0}, \texttt{nbconvert}/\texttt{nbclient} và \texttt{rich 15.0.0}. Môi trường chạy được cố định bằng môi trường ảo cục bộ và ảnh container (\texttt{python:3.11-slim-bookworm}) nhằm bảo đảm khả năng tái lập.
+\section{Thiết lập Thực nghiệm và Môi trường Tính toán}
+Hệ thống thực nghiệm được xây dựng trên nền tảng Python \texttt{3.14.7} cùng các thư viện mật mã và tính toán khoa học đã kiểm định tương thích phụ thuộc, bao gồm \texttt{cryptography 50.0.2} (liên kết OpenSSL \texttt{4.0.3}), \texttt{fastecdsa 4.0.0}, \texttt{numpy 2.5.5}, \texttt{pandas 3.1.1}, \texttt{matplotlib 3.11.2} và \texttt{jsonschema 4.26.0}. Toàn bộ phép đo được đóng gói trong môi trường ảo cô lập và ảnh container dựa trên \texttt{python:3.11-slim-bookworm} nhằm bảo đảm khả năng tái lập nhất quán giữa các nền tảng phần cứng.
 
 \section{Giải bài toán ECDLP tổng quát và Tham số Miền yếu}
-\begin{itemize}
-    \item \textbf{Exhaustive Search ($O(n)$ thời gian, $O(1)$ bộ nhớ):} Thử tuần tự mọi $d \in [1, n-1]$, chỉ dùng làm mốc đối chiếu trên toy curve 16--18 bit.
-    \item \textbf{Baby-Step Giant-Step -- BSGS ($O(\sqrt{n})$ thời gian \& bộ nhớ):} Đặt $m = \lceil\sqrt{n}\rceil$, biểu diễn $d = i \cdot m - j$ và tìm va chạm $Q + jG = i(mG)$ như trong Thuật toán~\ref{alg:bsgs}.
-\end{itemize}
+Để đo lường mức suy giảm \emph{work factor} khi bậc nhóm con $n$ nhỏ hoặc có cấu trúc phân tích nhân tử trơn, nghiên cứu cài đặt bốn thuật toán kinh điển giải ECDLP. Ở mức đối chiếu cơ sở, phương pháp duyệt vét cạn (\emph{Exhaustive Search}) thử tuần tự $d \in [1, n-1]$ với độ phức tạp thời gian $O(n)$ và bộ nhớ $O(1)$ trên dải 16--18 bit. Để đạt cận dưới tổng quát $O(\sqrt{n})$, phương pháp \emph{Baby-Step Giant-Step} (BSGS, Thuật toán~\ref{alg:bsgs}) đặt $m = \lceil\sqrt{n}\rceil$, biểu diễn $d = i \cdot m - j$ và tìm va chạm $Q + jG = i(mG)$ trên bảng băm kích thước $m$.
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[tb]
 \caption{Baby-Step Giant-Step (BSGS) cho ECDLP}
 \label{alg:bsgs}
 \begin{algorithmic}[1]
@@ -474,13 +507,46 @@ Thực nghiệm được xây dựng bằng Python \texttt{3.14.7} với các th
 \end{algorithmic}
 \end{algorithm}
 
-\begin{itemize}
-    \item \textbf{Pollard's Rho ($O(\sqrt{\pi n/2})$ thời gian kỳ vọng, $O(1)$ bộ nhớ):} Xây dựng ánh xạ bước đi giả ngẫu nhiên $X_k = a_k G + b_k Q$ dựa trên phân hoạch 3 tập rời rạc $(S_1, S_2, S_3)$ cùng thuật toán phát hiện chu trình Floyd hoặc \emph{Distinguished Points} (DP) khi song song hóa đa nhân cho ngưỡng 48--64 bit. Khi tìm thấy va chạm $X_k = X_{2k}$ ($b_{2k} \not\equiv b_k \pmod{n}$), suy ra $d \equiv (a_k - a_{2k})(b_{2k} - b_k)^{-1} \pmod{n}$.
-    \item \textbf{Pohlig--Hellman trên bậc trơn ($n = \prod_{i=1}^k p_i^{e_i}$):} Chiếu bài toán vào từng nhóm con bậc nguyên tố nhỏ $p_i$ qua phép nhân hệ số $\frac{n}{p_i^{j+1}}$, giải từng thành phần cơ số $p_i$ rồi ghép nghiệm bằng CRT, hạ độ phức tạp xuống $O\bigl(\sum_{i=1}^k e_i(\log n + \sqrt{p_i})\bigr)$ (Thuật toán~\ref{alg:ph}).
-    \item \textbf{Phòng chống:} Bộ kiểm định tham số miền kiểm tra tự động 13 tiêu chí (kiểm tra nguyên tố Miller--Rabin 40 vòng cho các tham số $>80$ bit, $\Delta \not\equiv 0$, $\#E \neq p$, bậc nhúng $k > 50$, và đối chiếu danh sách cho phép của NIST SP 800-186).
-\end{itemize}
+Khắc phục nút thắt bộ nhớ $O(\sqrt{n})$ của BSGS, thuật toán Pollard's Rho (Thuật toán~\ref{alg:rho}) duy trì bước đi giả ngẫu nhiên $X = kG + lQ$ theo phân hoạch ba nhánh theo hoành độ $x \bmod 3$ kết hợp phát hiện chu trình Floyd ở pha cơ sở (hoặc sử dụng tập điểm phân biệt \emph{Distinguished Points} khi song song hóa đa luồng cho dải 48--64 bit). Khi hai con trỏ hội tụ tại cùng một điểm với $l' \not\equiv l \pmod{n}$, phương trình đồng dư tuyến tính giải khóa $d$ theo mô-đun $n$ hoặc $n/\gcd(\Delta l, n)$ cho phép khôi phục trực tiếp khóa bí mật với thời gian kỳ vọng $O(\sqrt{\pi n/2})$ và bộ nhớ $O(1)$. Khi bậc nhóm có dạng trơn $n = \prod_{i=1}^k p_i^{e_i}$, thuật toán Pohlig--Hellman (Thuật toán~\ref{alg:ph}) chiếu bài toán vào từng nhóm con bậc nguyên tố $p_i$ qua hệ số nhân $n / p_i^{j+1}$, giải thành phần cơ số $p_i$ rồi ghép nghiệm bằng định lý thặng dư Trung Hoa (CRT), hạ độ phức tạp xuống $O\bigl(\sum_{i=1}^k e_i(\log n + \sqrt{p_i})\bigr)$. Biện pháp phòng vệ đi kèm sử dụng bộ kiểm định tự động 13 tiêu chí tham số miền, bao gồm kiểm tra nguyên tố Miller--Rabin 40 vòng cho các tham số trên 80 bit, điều kiện không suy biến $\Delta \not\equiv 0$, loại bỏ đường cong dị thường $\#E \neq p$, bậc nhúng $k > 50$ và chỉ chấp nhận đường cong thuộc danh sách chuẩn NIST SP 800-186.
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[tb]
+\caption{Pollard's Rho cho ECDLP (Phân hoạch 3 tập và Phát hiện chu trình Floyd)}
+\label{alg:rho}
+\begin{algorithmic}[1]
+\Require Đường cong $E$, điểm gốc $G$ bậc $n$, khóa công khai $Q = d \cdot G$, giới hạn thử lại $T_{\max}$
+\Ensure Khóa bí mật $d \in [0, n-1]$ thỏa $d \cdot G = Q$, hoặc \texttt{FAILURE}
+\Function{Step}{$X, k, l$}
+    \State $b \gets 0$ nếu $X = \mathcal{O}$, ngược lại $b \gets X.x \bmod 3$
+    \If{$b = 0$}
+        \State \Return $(X + Q,\; k,\; (l + 1) \bmod n)$
+    \ElsIf{$b = 1$}
+        \State \Return $(2X,\; 2k \bmod n,\; 2l \bmod n)$
+    \Else
+        \State \Return $(X + G,\; (k + 1) \bmod n,\; l)$
+    \EndIf
+\EndFunction
+\For{$\text{attempt} = 1$ \textbf{to} $T_{\max}$}
+    \State Chọn ngẫu nhiên $a, b \in [1, n-1]$; \quad $X_0 \gets (aG + bQ,\; a,\; b)$
+    \State $(X_T, k, l) \gets \operatorname{Step}(X_0)$; \quad $(X_H, k', l') \gets \operatorname{Step}(\operatorname{Step}(X_0))$
+    \While{$X_T \neq X_H$}
+        \State $(X_T, k, l) \gets \operatorname{Step}(X_T, k, l)$; \quad $(X_H, k', l') \gets \operatorname{Step}(\operatorname{Step}(X_H, k', l'))$
+    \EndWhile
+    \State $\Delta l \gets (l' - l) \bmod n$; \quad $\Delta k \gets (k - k') \bmod n$; \quad $g \gets \gcd(\Delta l, n)$
+    \If{$\Delta l = 0$ \textbf{or} $g \nmid \Delta k$}
+        \State \textbf{continue}
+    \EndIf
+    \State $m \gets n / g$; \quad $d_0 \gets (\Delta k / g) \cdot (\Delta l / g)^{-1} \bmod m$
+    \If{$g = 1$}
+        \State \Return $d_0$
+    \EndIf
+    \State Tìm $t \in [0, g-1]$ thỏa $(d_0 + m \cdot t) \cdot G = Q$ (hoặc đệ quy trên nhóm con bậc $g$)
+    \State \Return $(d_0 + m \cdot t) \bmod n$
+\EndFor
+\State \Return \texttt{FAILURE}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[tb]
 \caption{Tấn công Pohlig--Hellman và Ghép nghiệm CRT}
 \label{alg:ph}
 \begin{algorithmic}[1]
@@ -506,22 +572,25 @@ Khi hai chữ ký ECDSA $(r, s_1)$ và $(r, s_2)$ của cùng khóa $d$ sinh ra 
 \end{equation}
 Bộ mô phỏng ký lỗi tái hiện bốn chế độ lỗi sinh nonce thực tế: \textbf{F1} (nonce hằng số), \textbf{F2} (nonce lặp khi khởi động lại), \textbf{F3} (nonce lặp thưa) và \textbf{F4} (nguồn entropy thấp). Thuật toán khôi phục khóa xử lý toàn bộ bốn ca biên bắt buộc: trùng thông điệp ($e_1 = e_2$), mơ hồ dấu chuẩn hóa Low-S (thử cả bốn tổ hợp $(\pm s_i, \pm s_j)$ và lọc bằng $d \cdot G = Q$), trộn nhiều khóa trong cùng nhóm $r$, và chỉ có một chữ ký (Thuật toán~\ref{alg:nonce}).
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[tb]
 \caption{Khôi phục Khóa riêng ECDSA từ Chữ ký trùng $r$ (hỗ trợ Low-S)}
 \label{alg:nonce}
 \begin{algorithmic}[1]
 \Require Khóa công khai $Q$, điểm sinh $G$ bậc $n$, tập chữ ký có chung $r$
 \Ensure Khóa bí mật $d$ thỏa $d \cdot G = Q$, hoặc \texttt{FAILURE}
 \For{mỗi cặp $(\texttt{sig}_i, \texttt{sig}_j)$ trong nhóm $r$ (tối đa $66$ cặp)}
-    \If{$e_i = e_j$} \textbf{continue} \Comment{Ca biên 5.1: trùng thông điệp}
+    \If{$e_i = e_j$} \Comment{Ca biên 5.1: trùng thông điệp}
+        \State \textbf{continue}
     \EndIf
     \For{$s_1 \in \{\texttt{sig}_i.s,\; n - \texttt{sig}_i.s\}$ \textbf{và} $s_2 \in \{\texttt{sig}_j.s,\; n - \texttt{sig}_j.s\}$} \Comment{Ca biên 5.2: Low-S}
         \State $\Delta s \gets (s_1 - s_2) \bmod n$
-        \If{$\Delta s = 0$} \textbf{continue}
+        \If{$\Delta s = 0$}
+            \State \textbf{continue}
         \EndIf
         \State $k \gets (e_i - e_j) \cdot (\Delta s)^{-1} \bmod n$
         \State $d_{\text{cand}} \gets (s_1 \cdot k - e_i) \cdot r^{-1} \bmod n$
-        \If{$d_{\text{cand}} \cdot G = Q$} \Return \texttt{SUCCESS}($d_{\text{cand}}$) \Comment{Ca biên 5.3}
+        \If{$d_{\text{cand}} \cdot G = Q$} \Comment{Ca biên 5.3}
+            \State \Return \texttt{SUCCESS}($d_{\text{cand}}$)
         \EndIf
     \EndFor
 \EndFor
@@ -529,7 +598,7 @@ Bộ mô phỏng ký lỗi tái hiện bốn chế độ lỗi sinh nonce thực
 \end{algorithmic}
 \end{algorithm}
 
-Bên cạnh trùng nonce tuyệt đối, đồ án đối chiếu hai lớp lỗ hổng mở rộng trong kho CVE: (i) thiên lệch bit nonce hoặc rò rỉ kênh kề thời gian quy về bài toán Hidden Number Problem (HNP) giải bằng quy giản dàn LLL (\texttt{CVE-2024-31497} ở PuTTY, \texttt{CVE-2024-1544} ở wolfSSL, \texttt{CVE-2024-13176} ở OpenSSL); và (ii) lỗi verifier ở tầng \texttt{L8} (\texttt{alg:none}, \texttt{HS256} confusion, bỏ qua \texttt{kid}, hay chấp nhận chữ ký không chính tắc \texttt{CVE-2026-33895}). Biện pháp phòng chống kết hợp ba lớp: \textbf{RFC 6979} ($\operatorname{HMAC-DRBG}$), \textbf{Key Rotation} gỡ \texttt{kid} cũ khỏi JWKS, và \textbf{Strict Verifier}.
+Bên cạnh trùng nonce tuyệt đối, nghiên cứu đối chiếu hai lớp lỗ hổng mở rộng trong kho CVE thực tế: (i) thiên lệch bit nonce hoặc rò rỉ kênh kề thời gian quy về bài toán \emph{Hidden Number Problem} (HNP) giải bằng quy giản dàn LLL (\texttt{CVE-2024-31497} ở PuTTY, \texttt{CVE-2024-1544} ở wolfSSL, \texttt{CVE-2024-13176} ở OpenSSL); và (ii) lỗi bộ xác thực ở tầng \texttt{L8} (\texttt{alg:none}, nhầm lẫn thuật toán \texttt{HS256}, bỏ qua mã định danh \texttt{kid}, hoặc chấp nhận chữ ký không chính tắc trong \texttt{CVE-2026-33895}). Biện pháp phòng chống kết hợp ba lớp gồm \textbf{RFC 6979} ($\operatorname{HMAC-DRBG}$), xoay khóa thu hồi \texttt{kid} cũ khỏi JWKS, và bộ xác thực kiểm tra chặt chữ ký lẫn siêu dữ liệu.
 
 \section{Tấn công Invalid-Curve, Small-Subgroup trên ECDH và Ghép nghiệm CRT}
 Khi dịch vụ Static-ECDH nhận tọa độ thô $(x, y)$ từ đối tác và thực hiện phép nhân vô hướng $S = d \cdot P_{\text{peer}}$ mà bỏ qua kiểm tra phương trình đường cong, kẻ tấn công tạo các đường cong phụ $E'(a, b'_i, p)$ (giữ cố định hệ số $a$) có bậc chia hết cho nhiều ước nguyên tố nhỏ $r_i$. Sau mỗi truy vấn oracle, giải ECDLP trên nhóm con cỡ $r_i$ tìm được $d_i \equiv d \pmod{r_i}$, rồi hợp nhất bằng hàm \texttt{generalized\_crt()} hỗ trợ cả modulus không nguyên tố cùng nhau (Thuật toán~\ref{alg:invalidcurve}).
@@ -553,32 +622,36 @@ Khi dịch vụ Static-ECDH nhận tọa độ thô $(x, y)$ từ đối tác v�
 \end{algorithmic}
 \end{algorithm}
 
-Để phân biệt các nguyên nhân sụp đổ, bộ kiểm tra điểm công khai phân tầng đối chứng bốn cấu hình: \texttt{v0\_none} (không kiểm tra), \texttt{v1\_oncurve} (chỉ kiểm tra thuộc đường cong --- vẫn lọt điểm small-subgroup khi $h > 1$), \texttt{v2\_oncurve\_subgroup} (bổ sung $n \cdot P = \mathcal{O}$), và \texttt{v2\_uniform\_response} (trả một chuỗi lỗi duy nhất nhằm triệt tiêu oracle phản hồi).
+Để phân biệt chính xác từng nguyên nhân sụp đổ khi tiếp nhận khóa công khai đối tác, mô hình phòng vệ xây dựng bộ kiểm tra điểm phân tầng theo bốn cấu hình: cấu hình \texttt{V0} không kiểm tra đầu vào; cấu hình \texttt{V1} chỉ kiểm tra tọa độ thuộc phương trình đường cong (vẫn để lọt điểm thuộc nhóm con nhỏ khi $h > 1$); cấu hình \texttt{V2a} bổ sung kiểm tra bậc nhóm con $n \cdot P = \mathcal{O}$ với mã lỗi phân tách; và cấu hình \texttt{V2b} chuẩn hóa phản hồi về một thông báo lỗi đồng nhất nhằm đóng kênh oracle.
 
 \section{Bảo vệ Lưu trữ Khóa tại chỗ (Ranh giới \texttt{TB5})}
-Ngay cả khi thuật toán ký và kiểm tra điểm đã được vá, việc lưu khóa dài hạn dạng JSON \texttt{plaintext} cho phép đọc trực tiếp scalar bí mật (\texttt{key\_extracted} $= 1$). Bản vá \texttt{protected\_storage} áp dụng KDF \texttt{Scrypt} ($N=2^{15}, r=8, p=1$), mã hóa xác thực \texttt{AES-256-GCM} (AAD gắn tham số đường cong/khóa công khai) và phân quyền tệp chặt (\texttt{0600} / Windows ACL), đưa \texttt{key\_extracted} về $0$.
+Ngay cả khi thuật toán ký và bước kiểm tra điểm công khai đã được vá đúng chuẩn, việc lưu trữ khóa dài hạn dưới dạng văn bản thuần (\texttt{plaintext}) vẫn dẫn tới lộ trực tiếp khóa bí mật ngay khi rò rỉ tệp cấu hình. Giải pháp phòng vệ ở ranh giới \texttt{TB5} áp dụng hàm dẫn xuất khóa \texttt{Scrypt} ($N=2^{15}, r=8, p=1$) kết hợp mã hóa xác thực \texttt{AES-256-GCM} (ràng buộc AAD với tham số đường cong và khóa công khai) cùng siết quyền truy cập tệp ở mức hệ điều hành, ngăn chặn hoàn toàn khả năng trích xuất khóa trực tiếp.
+
+Như vậy, bốn cơ chế tấn công và phòng vệ được thiết lập xuyên suốt Chương~3 -- gồm kiểm định tham số miền (SP 800-186), sinh nonce tất định kèm chính sách bộ xác thực (RFC 6979 / \texttt{L8}), kiểm tra điểm công khai phân tầng bốn cấp trên ECDH (SP 800-56A / RFC 7748), và mã hóa lưu trữ khóa tại chỗ (\texttt{TB5}) -- tạo thành ma trận thực nghiệm hoàn chỉnh để đánh giá định lượng ở cấp độ thuật toán lẫn hai dịch vụ mạng minh họa trong Chương~4.
 
 % ==============================================================================
-% CHƯƠNG 4: IMPLEMENTATION & EXPERIMENTAL EVALUATION
+% CHƯƠNG 4: ĐÁNH GIÁ THỰC NGHIỆM VÀ HỆ THỐNG MINH HỌA
 % ==============================================================================
-\chapter{Triển khai, Kịch bản Hệ thống và Đánh giá Thực nghiệm}
+\chapter{Đánh giá Thực nghiệm và Hệ thống Minh họa}
 
-\section{Quy trình Kiểm định và Tái lập Tự động}
-Toàn bộ mã nguồn lõi, các thử nghiệm sinh dữ liệu, kiểm chứng CVE và bảng hồi quy được kiểm định qua quy trình tự động 11 bước: kiểm tra phụ thuộc gói, 6 bài kiểm thử tự động cho các mô-đun mật mã, sinh và kiểm chứng ma trận bộ xác thực \texttt{D5}, chạy quy mô $100{,}000$ chữ ký RFC 6979 cùng đối chứng \texttt{TB5} ghi vào \texttt{D6}, dựng và đối chứng mô hình 8 CVE trong \texttt{D7}, tính bảng hồi quy OLS, và kiểm tra lược đồ JSON Schema Draft 2020-12 kèm rà soát không lộ bí mật trên trọn bộ \texttt{D1--D7}. Toàn bộ 19 kịch bản thực nghiệm tương tác đều thực thi sạch với 0 lỗi.
+\section{Giao thức Tái lập và Kiểm tra Toàn vẹn Dữ liệu}
+Toàn bộ các mô-đun mật mã, bộ sinh dữ liệu thực nghiệm, phép đối chứng lỗ hổng CVE và phân tích hồi quy đều đi qua một quy trình kiểm định tự động gồm 11 bước. Quy trình này kiểm tra tính nhất quán phụ thuộc thư viện, chạy 6 bộ tự kiểm thử đơn vị cho các mô-đun ký số, lưu trữ khóa và xác thực điểm, tái tạo ma trận bộ xác thực \texttt{D5}, kiểm chứng quy mô $100{,}000$ chữ ký RFC 6979 cùng đối chứng \texttt{TB5} (\texttt{D6}), xác minh 8 hồ sơ CVE (\texttt{D7}), tính lại hồi quy OLS và rà soát toàn bộ tập dữ liệu bằng lược đồ JSON Schema Draft 2020-12 để bảo đảm không tồn tại bất kỳ khóa bí mật nào bị ghi xuống đĩa cứng.
 
-\section{Thực nghiệm Generic ECDLP: Benchmark, Overnight Rho và Hồi quy OLS}
-Dữ liệu benchmark \texttt{D2} (225 dòng, 22 cột) trên các đường cong toy thuộc tập \texttt{D1} (53 dòng, $12\text{--}40$ bit cùng siêu dữ liệu đối chứng \texttt{P-256}) và tập chạy dài hạn Overnight ($48\text{--}66$ bit, chạy trong 9.991 giờ) được tổng hợp tại Bảng~\ref{tab:d2_benchmarks}.
+Hệ thống dữ liệu chuẩn hóa gồm bảy tập thực nghiệm liên kết chặt chẽ với các phần đánh giá sau đây: \texttt{D1} và \texttt{D2} phục vụ đo độ phức tạp ECDLP tổng quát và hồi quy đường cong bậc trơn (\S\,4.2); \texttt{D3}, \texttt{D5} và khối đo hiệu năng thuộc \texttt{D6} đánh giá lỗi lặp nonce cùng dịch vụ JWT \texttt{ES256} (\S\,4.3); \texttt{D4} cùng phần đo tấn công trên \texttt{DEMO64} thuộc \texttt{D6} kiểm chứng xác thực điểm ECDH (\S\,4.4); cuối cùng là đối chứng âm trên chuẩn công nghiệp (\S\,4.5) và kho bằng chứng CVE thực tế \texttt{D7} (\S\,4.6).
+
+\section{Đánh giá Độ phức tạp ECDLP Tổng quát và Đường cong Bậc trơn}
+Trên tập 53 đường cong thuộc \texttt{D1} (cỡ từ 12 đến 40 bit kèm siêu dữ liệu đối chứng NIST P-256, phân bố trong Hình~\ref{fig:d1_overview}) và 225 lượt đo benchmark trong \texttt{D2}, kết quả thực nghiệm (Bảng~\ref{tab:d2_benchmarks}) phản ánh rõ sự phân hóa về chi phí tính toán và bộ nhớ giữa các thuật toán giải ECDLP, được trực quan hóa đối chiếu đường cơ sở tại Hình~\ref{fig:ecdlp_bsgs}.
 
 \begin{table}[htbp]
 \centering
-\caption{Tổng hợp kết quả đo trung bình thực nghiệm ECDLP (\texttt{D2} và chạy dài hạn Overnight)}
+\caption{Tổng hợp kết quả đo trung bình thực nghiệm ECDLP (\texttt{D2} và chạy dài hạn)}
 \label{tab:d2_benchmarks}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{tabularx}{\textwidth}{P{2.5cm} P{2.4cm} r r r L}
 \toprule
-\textbf{\texttt{n\_bits} (Mẫu)} & \textbf{Thuật toán} & \textbf{Phép toán TB} & \textbf{Thời gian TB} & \textbf{Bộ nhớ đỉnh} & \textbf{Trạng thái} \\
+\textbf{Cỡ bit bậc $n$ (Mẫu)} & \textbf{Thuật toán} & \textbf{Phép toán TB} & \textbf{Thời gian TB} & \textbf{Bộ nhớ đỉnh} & \textbf{Trạng thái} \\
 \midrule
 16-bit ($n=5$) & Exhaustive & 27,963.0 & 0.0758 s & 0.7 KiB & Thành công (5/5) \\
 16-bit ($n=10$) & BSGS & 377.6 & 0.0010 s & 46.1 KiB & Thành công (10/10) \\
@@ -591,87 +664,83 @@ Dữ liệu benchmark \texttt{D2} (225 dòng, 22 cột) trên các đường con
 32-bit ($n=10$) & BSGS & 82,483.6 & 0.3376 s & 13,794.4 KiB & Thành công (10/10) \\
 40-bit ($n=5$) & Pohlig--Hellman & 4,457.0 & 0.0192 s & 366.6 KiB & Thành công (5/5) \\
 \midrule
-64-bit (Overnight) & Pollard's Rho & 4,386,140,928 steps & 6,627.43 s & DP phân tán & Thành công \\
-66-bit (Overnight) & Pollard's Rho & 13,302,879,488 steps & 20,058.72 s & DP phân tán & Âm (\texttt{recovered=False}) \\
+64-bit (Dài hạn) & Pollard's Rho & 4,386,140,928 steps & 6,627.43 s & DP phân tán & Khôi phục thành công \\
+66-bit (Dài hạn) & Pollard's Rho & 13,302,879,488 steps & 20,058.72 s & DP phân tán & Chưa hội tụ (âm tính) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Kết quả hồi quy OLS log--log $\ln(\text{operations})$ theo giá trị chính xác $\ln(\text{subgroup\_n})$ từ \texttt{D1} (Bảng~\ref{tab:ols_slope}) xác nhận quy luật $O(\sqrt{n})$ của BSGS ($0.4763$, $R^2=0.9898$) và Pollard's Rho ($0.4780$, $R^2=0.7923$), quy luật $O(n)$ của Exhaustive ($1.0208$, khoảng tin cậy rộng do mới đo 10 điểm ở dải hẹp 16--18 bit), và sự sụp đổ độ phức tạp dưới 0.5 của Pohlig--Hellman ($0.1507$, $R^2=0.9589$). Trên 9 đường cong trơn 16, 24 và 32 bit ($q_{\max} \in [5, 3079]$), Pohlig--Hellman đạt tốc độ ước lượng nhanh hơn BSGS từ $4.82\times$ tới $1{,}624.96\times$.
+\begin{figure}[tbp]
+    \centering
+    \eccchart[\textwidth]{d1_curves_overview.png}{Phân bố tập đường cong D1}
+    \caption{Phân bố các họ đường cong và thừa số nguyên tố lớn nhất $q_{\max}$ trong tập \texttt{D1}}
+    \label{fig:d1_overview}
+\end{figure}
 
-\begin{table}[htbp]
+\begin{figure}[tbp]
+    \centering
+    \eccchart[\textwidth]{ecdlp_bsgs.png}{Đối chiếu Exhaustive vs BSGS}
+    \caption{Đối chiếu đường cơ sở giữa Exhaustive Search ($O(n)$) và BSGS ($O(\sqrt{n})$)}
+    \label{fig:ecdlp_bsgs}
+\end{figure}
+
+Trong chạy dài hạn song song suốt $9.991$ giờ trên dải 48--66 bit (Hình~\ref{fig:rho_overnight}), thuật toán Pollard's Rho khôi phục thành công khóa bí mật ở ngưỡng tối đa 64 bit sau hơn $4.38 \times 10^9$ bước ($6,627.43\;\text{s}$), nhưng chưa thể hội tụ tại 66 bit dù đã thực thi hơn $1.33 \times 10^{10}$ bước ($20,058.72\;\text{s}$). Thực hiện hồi quy bình phương tối thiểu thông thường (OLS) giữa $\ln(\text{operations})$ và giá trị chính xác $\ln(n)$ của từng nhóm con từ tập \texttt{D1} thu được kết quả tại Bảng~\ref{tab:ols_slope} cùng đồ thị tăng trưởng tại Hình~\ref{fig:d2_benchmarks}: độ dốc của BSGS ($0.4763$, $R^2=0.9898$) và Pollard's Rho ($0.4780$, $R^2=0.7923$) phù hợp chặt chẽ với bậc lý thuyết $0.5$; độ dốc của vét cạn đạt $1.0208$ (khoảng tin cậy rộng do cỡ mẫu 10 điểm chỉ lấy trong dải hẹp 16--18 bit); trong khi Pohlig--Hellman sụp xuống hệ số góc $0.1507$ ($R^2=0.9589$).
+
+\begin{table}[tbp]
 \centering
-\caption{Kết quả hồi quy OLS log--log trên tập benchmark \texttt{D2} (\texttt{exact\_ln\_subgroup\_n})}
+\caption{Kết quả hồi quy OLS log--log trên tập benchmark \texttt{D2} theo $\ln(n)$ chính xác}
 \label{tab:ols_slope}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\textwidth}{P{2.4cm} r r c r c L}
+\begin{tabularx}{\textwidth}{P{2.5cm} r r c r c L}
 \toprule
-\textbf{Thuật toán} & \textbf{$n$} & \textbf{Slope} & \textbf{CI 95\% (Student-$t$)} & \textbf{$R^2$} & \textbf{LT} & \textbf{Kết luận} \\
+\textbf{Thuật toán} & \textbf{$n$} & \textbf{Hệ số góc} & \textbf{CI 95\% (Student-$t$)} & \textbf{$R^2$} & \textbf{Lý thuyết} & \textbf{Đánh giá} \\
 \midrule
-\texttt{bsgs} & 90 & 0.4763 & $[0.4661,\; 0.4864]$ & 0.9898 & 0.5 & \textbf{PASS} \\
-\texttt{pollard\_rho} & 60 & 0.4780 & $[0.4150,\; 0.5410]$ & 0.7923 & 0.5 & \textbf{PASS} \\
-\texttt{exhaustive} & 10 & 1.0208 & $[0.0365,\; 2.0052]$ & 0.4169 & 1.0 & \textbf{PASS} (dải hẹp 16--18b) \\
-\texttt{pohlig\_hellman} & 65 & 0.1507 & $[0.1430,\; 0.1584]$ & 0.9589 & -- & N/A (tùy $q_{\max}$) \\
+BSGS & 90 & 0.4763 & $[0.4661,\; 0.4864]$ & 0.9898 & 0.5 & Đạt ($< 0.15$ sai số) \\
+Pollard's Rho & 60 & 0.4780 & $[0.4150,\; 0.5410]$ & 0.7923 & 0.5 & Đạt ($< 0.15$ sai số) \\
+Exhaustive Search & 10 & 1.0208 & $[0.0365,\; 2.0052]$ & 0.4169 & 1.0 & Đạt (dải hẹp 16--18 bit) \\
+Pohlig--Hellman & 65 & 0.1507 & $[0.1430,\; 0.1584]$ & 0.9589 & -- & Tùy thuộc $q_{\max}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d1_curves_overview.png}{Phân bố tập đường cong D1}
-        \caption{Phân bố các họ đường cong và $q_{\max}$ trong D1}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{ecdlp_bsgs.png}{Đối chiếu Exhaustive vs BSGS}
-        \caption{Baseline Exhaustive Search ($O(n)$) so với BSGS ($O(\sqrt{n})$)}
-    \end{subfigure}
-    \caption{Đặc tả tập đường cong D1 và đường cơ sở thuật toán giải ECDLP tổng quát}
-    \label{fig:d1_bsgs}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \eccchart{d2_ecdlp_benchmarks.png}{Đường cong tăng trưởng thuật toán ECDLP trong D2}
-    \caption{So sánh độ phức tạp thực nghiệm của các thuật toán giải ECDLP trên dữ liệu D2}
+    \eccchart[\textwidth]{d2_ecdlp_benchmarks.png}{Đường cong tăng trưởng thuật toán ECDLP trong D2}
+    \caption{So sánh độ phức tạp thực nghiệm của các thuật toán giải ECDLP trên dữ liệu \texttt{D2}}
     \label{fig:d2_benchmarks}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d2_rho_overnight.png}{Pollard Rho overnight 48-66 bit}
-        \caption{Pollard's Rho dài hạn (48--66 bit)}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{pohlig_hellman_smooth.png}{Speedup Pohlig-Hellman}
-        \caption{Mức tăng tốc Pohlig--Hellman trên bậc trơn}
-    \end{subfigure}
-    \caption{Thực nghiệm giới hạn 64/66-bit của Pollard's Rho và tác động của đường cong bậc trơn}
-    \label{fig:rho_ph}
+    \eccchart[\textwidth]{d2_rho_overnight.png}{Pollard Rho dài hạn 48-66 bit}
+    \caption{Thực nghiệm chạy dài hạn thuật toán Pollard's Rho phân tán trên dải 48--66 bit}
+    \label{fig:rho_overnight}
 \end{figure}
 
-\section{Thực nghiệm Nonce ECDSA và System Demo 1: Dịch vụ Xác thực JWT ES256}
-Trên tập dữ liệu 333 chữ ký ECDSA P-256 (\texttt{D3}, gồm 6 đợt chạy phủ bốn chế độ lỗi F1--F4, \texttt{random\_ok} và \texttt{rfc6979}), bộ giám sát phát hiện lặp $r$ đạt độ chính xác tuyệt đối $\texttt{precision} = 1.000$, $\texttt{recall} = 1.000$, $F_1 = 1.000$ ($\texttt{TP}=94, \texttt{FP}=0, \texttt{FN}=0, \texttt{TN}=239$). Riêng đợt chạy \texttt{rfc6979} (62 chữ ký) có 0 lần lặp $r$ giữa các thông điệp khác nhau; cặp hai chữ ký cố ý trùng thông điệp ($e_1 = e_2$) rơi vào ca biên không thể khôi phục khóa ($\texttt{recovery}=\texttt{False}$).
+Phân tích bổ sung trên 9 đường cong bậc trơn 16, 24 và 32 bit ($q_{\max} \in [5, 3079]$, Hình~\ref{fig:ph_smooth}) ghi nhận mức tăng tốc ước lượng của Pohlig--Hellman đạt từ $4.82\times$ đến $1,624.96\times$ so với BSGS, cho thấy chỉ cần bậc nhóm con chứa các thừa số nguyên tố nhỏ là độ khó tính toán đã sụp đổ nhiều bậc độ lớn bất chấp chiều dài khóa danh nghĩa.
 
-Kiến trúc hai tiến trình độc lập của \textbf{System Demo 1} được minh họa ở Hình~\ref{fig:arch_demo_jwt}, tách biệt tiến trình máy khách/tấn công và hai máy chủ HTTP loopback:
-\begin{enumerate}
-    \item \textbf{Phiên bản Dễ tổn thương (cổng 8001):} Từ hai JWT hợp lệ của \texttt{alice} và \texttt{mallory} có cùng giá trị $r$, kẻ tấn công khôi phục được khóa riêng $d$ trong RAM (xác nhận $d \cdot G = Q$), tự ký token giả mạo \texttt{role="admin"} và nhận HTTP \textbf{200} từ \texttt{/admin/flag}.
-    \item \textbf{Bản vá và Kiểm thử lặp lại (cổng 8002):} Khi kích hoạt RFC 6979, xoay khóa (\texttt{kid} mới) và mã hóa keystore \texttt{TB5}, hai token mới có $r$ khác nhau (không khôi phục được khóa), token admin giả mạo từ khóa cũ bị từ chối HTTP \textbf{401}, và tài khoản người dùng thường bị chặn với HTTP \textbf{403}.
-    \item \textbf{Ma trận Kiểm thử Verifier \texttt{D5} (39 dòng = 13 lớp token $\times$ 3 bộ xác thực):} Phiên bản lỗi chỉ đạt \texttt{10/13} tiêu chí chính sách (để lọt token admin giả mạo từ khóa lộ, thiếu \texttt{kid}, và \texttt{kid} lạ), trong khi phiên bản đã vá và bộ xác thực tham chiếu chuẩn \texttt{cryptography} đạt \textbf{13/13}.
-    \item \textbf{Kiểm chứng quy mô $10^5$ chữ ký và Overhead (\texttt{D6}):} Ký $100{,}000$ thông điệp phân biệt bằng RFC 6979 + OpenSSL $k \cdot G$ cho \textbf{0 lần lặp $r$} với tốc độ trung bình $161.93\;\mu\text{s/chữ ký}$ ($161{,}925\;\text{ns}$) và thời gian quét phát hiện $341.25\;\text{ms}$. Trên cùng đường dẫn Python thuần, chi phí tính toán bổ sung (overhead) của RFC 6979 chỉ là $1.0008\times$ ($+0.08\%$: $10{,}356{,}104\;\text{ns}$ so với $10{,}347{,}372\;\text{ns}$).
-    \item \textbf{Đối chứng Lưu trữ \texttt{TB5}:} Chế độ lưu \texttt{plaintext} khiến khóa bị trích xuất ngay ($\texttt{key\_extracted}=1$) ngay cả khi bật RFC 6979; chuyển sang lưu mã hóa đưa $\texttt{key\_extracted}$ về \textbf{0} trên cả hai hệ thống demo.
-\end{enumerate}
+\begin{figure}[tbp]
+    \centering
+    \eccchart[\textwidth]{pohlig_hellman_smooth.png}{Mức tăng tốc Pohlig-Hellman}
+    \caption{Mức tăng tốc của thuật toán Pohlig--Hellman trên các đường cong bậc trơn}
+    \label{fig:ph_smooth}
+\end{figure}
 
-\begin{figure}[htbp]
+\section{Đánh giá Lỗi Nonce ECDSA và Hệ thống Minh họa JWT ES256}
+Trên tập dữ liệu 333 chữ ký ECDSA P-256 (\texttt{D3}, Hình~\ref{fig:d3_corpus}) phủ bốn chế độ lỗi \texttt{F1--F4}, nhóm ngẫu nhiên chuẩn và nhóm tất định RFC 6979, bộ phát hiện lặp $r$ đạt độ chính xác tuyệt đối ($\text{precision} = 1.000$, $\text{recall} = 1.000$, $F_1 = 1.000$ với $\text{TP}=94, \text{FP}=0, \text{FN}=0, \text{TN}=239$). Riêng nhóm 62 chữ ký dùng RFC 6979 ghi nhận 0 lần lặp $r$ trên các thông điệp phân biệt; hai chữ ký cố ý trùng nội dung ($e_1 = e_2$) rơi vào ca biên loại trừ nên không thể giải khóa riêng.
+
+\begin{figure}[tbp]
+    \centering
+    \eccchart[\textwidth]{d3_nonce_reuse_corpus.png}{Phân bố tập dữ liệu D3}
+    \caption{Phân bố chữ ký và tỷ lệ lặp thành phần $r$ trong tập dữ liệu \texttt{D3}}
+    \label{fig:d3_corpus}
+\end{figure}
+
+Kiến trúc hai tiến trình độc lập của hệ thống minh họa thứ nhất (Dịch vụ xác thực JWT ES256) được thể hiện tại Hình~\ref{fig:arch_demo_jwt}. Khi gửi yêu cầu tới phiên bản dễ tổn thương (cổng 8001), kẻ tấn công thu thập hai JWT hợp lệ của tài khoản \texttt{alice} và \texttt{mallory} có chung giá trị $r$, từ đó khôi phục hoàn toàn khóa bí mật $d$ trong bộ nhớ tạm (xác thực $d \cdot G = Q$), tự ký token giả mạo \texttt{role="admin"} và truy cập thành công tài nguyên bảo vệ với mã phản hồi HTTP \textbf{200}. Ngược lại, trên phiên bản đã vá (cổng 8002) kết hợp RFC 6979, xoay khóa (\texttt{kid} mới) và mã hóa keystore tại chỗ \texttt{TB5}, các token mới phát sinh đều có $r$ phân biệt (tấn công khôi phục thất bại), token giả mạo từ khóa cũ bị từ chối với HTTP \textbf{401} và tài khoản thường bị từ chối truy cập đặc quyền với HTTP \textbf{403}. Song song đó, phép đối chứng ma trận 39 phép thử bộ xác thực JWT (\texttt{D5}, 13 lớp token $\times$ 3 bộ xác thực, Hình~\ref{fig:d5_verifier}) chỉ ra phiên bản lỗi chỉ đáp ứng $10/13$ tiêu chí chính sách (để lọt token giả mạo khóa lộ, thiếu \texttt{kid} và \texttt{kid} không xác định), trong khi phiên bản đã vá và thư viện tham chiếu chuẩn \texttt{cryptography} đều đạt trọn vẹn $13/13$.
+
+\begin{figure}[tbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -704,7 +773,7 @@ Kiến trúc hai tiến trình độc lập của \textbf{System Demo 1} đượ
     \textbf{Strict Verifier} + \textbf{Keystore \texttt{Scrypt + AES-256-GCM}}
 };
 
-\draw[revarr] (5.40, 4.35) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=red!75!black, text width=3.1cm, align=center] {2 JWT trùng $r$\\$\to$ Token giả: HTTP 200} (8.80, 4.35);
+\draw[revarr] (5.40, 4.35) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=red!75!black, text width=3.1cm, align=center] {2 JWT trùng $r$\\ $\to$ Token giả: HTTP 200} (8.80, 4.35);
 \draw[okarr] (5.40, 1.25) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=teal!75!black, text width=3.1cm, align=center] {Khóa cũ: HTTP 401\\User thường: HTTP 403} (8.80, 1.25);
 \end{tikzpicture}%
 }
@@ -712,58 +781,56 @@ Kiến trúc hai tiến trình độc lập của \textbf{System Demo 1} đượ
 \label{fig:arch_demo_jwt}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d3_nonce_reuse_corpus.png}{Phân bố tập dữ liệu D3}
-        \caption{Phân bố chữ ký và lặp $r$ trong D3}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d5_jwt_verifier_matrix.png}{Ma trận JWT Verifier D5}
-        \caption{Ma trận đối chứng Verifier D5 (13 lớp token)}
-    \end{subfigure}
-    \caption{Kết quả thực nghiệm chữ ký ECDSA trên tập D3 và ma trận kiểm thử verifier D5}
-    \label{fig:d3_d5}
+    \eccchart[\textwidth]{d5_jwt_verifier_matrix.png}{Ma trận JWT Verifier D5}
+    \caption{Ma trận đối chứng bộ xác thực JWT \texttt{D5} (13 lớp token $\times$ 3 cấu hình)}
+    \label{fig:d5_verifier}
 \end{figure}
 
-\begin{figure}[htbp]
+Ở quy mô lớn trên tập \texttt{D6}, thử nghiệm ký $100,000$ thông điệp phân biệt bằng RFC 6979 kết hợp phép nhân OpenSSL $k \cdot G$ không phát sinh bất kỳ cặp trùng $r$ nào, đạt thông lượng trung bình $161.93\;\mu\text{s/chữ ký}$ ($161,925\;\text{ns}$) với thời gian quét phát hiện va chạm toàn bộ tập là $341.25\;\text{ms}$. Khi đo trên cùng đường dẫn Python thuần (Hình~\ref{fig:d6_rfc_overhead}), chi phí tính toán bổ sung của RFC 6979 chỉ ở mức $1.0008\times$ ($+0.08\%$: $10,356,104\;\text{ns}$ so với $10,347,372\;\text{ns}$). Ngoài ra, phép đối chứng lưu trữ khóa \texttt{TB5} (Hình~\ref{fig:d6_tb5}) xác nhận cấu hình lưu văn bản thuần vẫn cho phép trích xuất khóa ngay cả khi bật RFC 6979, còn cấu hình mã hóa chặn hoàn toàn việc trích xuất trực tiếp trên cả hai hệ thống minh họa (tổng hợp toàn diện tại Hình~\ref{fig:d6_summary}).
+
+\begin{figure}[tbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d6_rfc6979_overhead.png}{Chi phí RFC 6979 trong D6}
-        \caption{Chi phí tính toán bổ sung của RFC 6979 ($+0.084\%$)}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d6_07_key_storage_access_bool_as_0_1.png}{Đối chứng TB5}
-        \caption{Đối chứng lưu trữ khóa TB5 (\texttt{key\_extracted}: $1 \to 0$)}
-    \end{subfigure}
-    \caption{Đo lường chi phí hiệu năng của RFC 6979 và hiệu quả bảo vệ lưu trữ khóa TB5}
-    \label{fig:d6_rfc_tb5}
+    \eccchart[\textwidth]{d6_rfc6979_overhead.png}{Chi phí RFC 6979 trong D6}
+    \caption{Đo lường chi phí tính toán bổ sung của thuật toán RFC 6979 trên cùng đường dẫn ($+0.084\%$)}
+    \label{fig:d6_rfc_overhead}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
     \centering
-    \eccchart[0.86\textwidth]{d6_nonce_recovery_detail.png}{Ma trận tổng hợp chỉ số D6}
+    \eccchart[0.80\textwidth]{d6_07_key_storage_access_bool_as_0_1.png}{Đối chứng bảo vệ lưu trữ TB5}
+    \caption{Đối chứng hiệu quả bảo vệ lưu trữ khóa tại chỗ \texttt{TB5} giữa văn bản thuần và mã hóa}
+    \label{fig:d6_tb5}
+\end{figure}
+
+\begin{figure}[tbp]
+    \centering
+    \eccchart[0.76\textwidth]{d6_nonce_recovery_detail.png}{Ma trận tổng hợp chỉ số D6}
     \caption{Tổng hợp ma trận các chỉ số đo lường thực nghiệm trong tập dữ liệu \texttt{D6}}
     \label{fig:d6_summary}
 \end{figure}
 
-\section{Thực nghiệm Invalid-Curve và System Demo 2: Static-ECDH API (\texttt{DEMO64})}
-Trên ma trận kiểm tra điểm \texttt{D4} (360 dòng = 90 điểm thuộc 7 lớp $\times$ 4 cấu hình kiểm tra, $360/360$ khớp kỳ vọng):
-\begin{itemize}
-    \item \texttt{v0\_none} chấp nhận toàn bộ $63/63$ điểm không hợp lệ ($17/17$ sai đường cong, $9/9$ điểm trên twist, $5/5$ nhóm con bậc nhỏ, $5/5$ thuộc đường cong nhưng ngoài $\langle G\rangle$, $9/9$ điểm vô cực, $18/18$ ngoài miền tọa độ).
-    \item \texttt{v1\_oncurve} chặn được điểm sai đường cong nhưng vẫn để lọt $10/10$ điểm thuộc \texttt{small\_subgroup} và \texttt{on\_curve\_not\_in\_G}, chứng minh chỉ kiểm tra phương trình đường cong là chưa đủ khi $h > 1$.
-    \item \texttt{v2\_oncurve\_subgroup} từ chối $63/63$ điểm không hợp lệ với 4 mã lỗi phân biệt, còn \texttt{v2\_uniform\_response} từ chối $63/63$ bằng duy nhất một thông báo lỗi đồng nhất.
-\end{itemize}
+\section{Đánh giá Tấn công Đường cong Không hợp lệ và Hệ thống Minh họa Static-ECDH}
+Kết quả kiểm thử 360 phép đo trên 90 điểm chia làm 7 lớp và 4 cấu hình kiểm tra trong tập dữ liệu \texttt{D4} (Hình~\ref{fig:d4_corpus} và Hình~\ref{fig:d4_heatmap}) đạt tỷ lệ khớp kỳ vọng tuyệt đối $360/360$. Cụ thể, cấu hình \texttt{V0} không kiểm tra chấp nhận toàn bộ $63/63$ điểm bất hợp lệ ($17/17$ sai đường cong, $9/9$ điểm trên phần bù xoắn bậc hai, $5/5$ thuộc nhóm con nhỏ, $5/5$ thuộc đường cong nhưng ngoài $\langle G\rangle$, $9/9$ điểm vô cực và $18/18$ ngoài miền tọa độ). Cấu hình \texttt{V1} chỉ kiểm tra phương trình đường cong đã chặn được các điểm sai đường cong nhưng vẫn để lọt $10/10$ điểm thuộc nhóm con nhỏ và ngoài nhóm sinh $\langle G\rangle$, minh chứng rõ hạn chế khi đường cong có hệ số nhân bổ trợ $h > 1$. Trong khi đó, cả hai cấu hình \texttt{V2a} và \texttt{V2b} đều từ chối trọn vẹn $63/63$ điểm bất hợp lệ, trong đó \texttt{V2b} chuẩn hóa mọi trường hợp về duy nhất một thông báo lỗi đồng nhất.
 
-Kiến trúc hai tiến trình của \textbf{System Demo 2} trên đường cong nguyên tố 64 bit \texttt{DEMO64} được trình bày trong Hình~\ref{fig:arch_demo_ecdh}: với \textbf{10 truy vấn} invalid-curve tới phiên bản dễ tổn thương (cổng 8003), tích mô-đun CRT thu được $M = 18156735827524411745901$ (74 bit $\ge$ 64 bit), $\texttt{bits\_leaked} = 73.9429$, khôi phục trọn vẹn $d_{\text{recovered}}$ thỏa $d_{\text{recovered}} \cdot G = Q_{\text{pub}}$ (xác thực HTTP \textbf{200}), từ đó giải mã và giả mạo thành công phiên giao tiếp \textbf{AES-256-GCM} của Alice. Thử nghiệm oracle-only bổ sung trên 5 trường hợp ngẫu nhiên cũng khôi phục thành công $5/5$ ($100\%$). Khi chuyển sang phiên bản đã vá (cổng 8004) bật hàm kiểm tra điểm đầy đủ, toàn bộ \textbf{10/10} điểm lỗi bị từ chối với HTTP \textbf{400} ($\texttt{bits\_leaked} = 0.0$) và khóa cũ bị chặn với HTTP \textbf{403}.
+\begin{figure}[tbp]
+    \centering
+    \eccchart[\textwidth]{d4_corpus_overview.png}{Phân bố tập điểm kiểm thử D4}
+    \caption{Phân bố 7 lớp điểm kiểm thử và độ phủ CRT trong tập dữ liệu \texttt{D4}}
+    \label{fig:d4_corpus}
+\end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
+    \centering
+    \eccchart[\textwidth]{d4_validator_heatmap.png}{Heatmap validator D4}
+    \caption{Ma trận chấp nhận và từ chối theo 4 cấp độ kiểm tra trên \texttt{D4} (360 phép đo)}
+    \label{fig:d4_heatmap}
+\end{figure}
+
+Trên hệ thống minh họa thứ hai vận hành Static-ECDH với đường cong nguyên tố 64 bit \texttt{DEMO64} (Hình~\ref{fig:arch_demo_ecdh}), chỉ cần gửi \textbf{10 truy vấn} điểm đường cong không hợp lệ tới máy chủ dễ tổn thương (cổng 8003), tích mô-đun CRT thu được đạt $M = 18156735827524411745901$ (74 bit $\ge$ 64 bit), làm rò rỉ $73.9429$ bit thông tin (Hình~\ref{fig:crt_progress} và Hình~\ref{fig:ecdh_bits}) và khôi phục trọn vẹn khóa riêng tĩnh $d$ thỏa $d \cdot G = Q_{\text{pub}}$ (HTTP \textbf{200}), từ đó giải mã và giả mạo thành công thông điệp phiên \textbf{AES-256-GCM} của máy khách hợp lệ. Thử nghiệm bổ sung theo mô hình truy vấn thuần túy trên 5 cặp khóa ngẫu nhiên cũng đạt tỷ lệ khôi phục $5/5$ ($100\%$). Khi thực hiện lặp lại kịch bản trên phiên bản đã vá (cổng 8004) kích hoạt kiểm tra điểm đầy đủ, toàn bộ $10/10$ điểm lỗi bị từ chối với HTTP \textbf{400} ($0.0$ bit rò rỉ) và khóa khôi phục cũ bị vô hiệu hóa ở mức HTTP \textbf{403}.
+
+\begin{figure}[tbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -804,113 +871,87 @@ Kiến trúc hai tiến trình của \textbf{System Demo 2} trên đường cong
 \label{fig:arch_demo_ecdh}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d4_corpus_overview.png}{Phân bố tập điểm kiểm thử D4}
-        \caption{Phân bố 7 lớp điểm và độ phủ CRT trong D4}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d4_validator_heatmap.png}{Heatmap validator D4}
-        \caption{Ma trận chấp nhận/từ chối trên D4 (360 dòng)}
-    \end{subfigure}
-    \caption{Cấu trúc tập điểm kiểm thử D4 và ma trận đánh giá 4 cấp kiểm tra điểm}
-    \label{fig:d4_heatmap}
+    \eccchart[\textwidth]{crt_recovery_progress.png}{Tiến trình ghép nghiệm CRT}
+    \caption{Tiến trình hội tụ nghiệm thông qua định lý thặng dư Trung Hoa trên đường cong \texttt{DEMO64}}
+    \label{fig:crt_progress}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[tbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{crt_recovery_progress.png}{Tiến trình ghép nghiệm CRT}
-        \caption{Tiến trình hội tụ nghiệm qua CRT trên \texttt{DEMO64}}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \eccchart[\textwidth]{d6_01_ecdh_demo_recovery_bits.png}{Số bit rò rỉ ECDH DEMO64}
-        \caption{Số bit rò rỉ và thu hẹp không gian khóa (\texttt{DEMO64})}
-    \end{subfigure}
-    \caption{Quá trình khôi phục khóa tĩnh ECDH bằng CRT và mức độ sụp đổ bit bí mật}
-    \label{fig:d4_crt}
+    \eccchart[0.92\textwidth]{d6_01_ecdh_demo_recovery_bits.png}{Số bit rò rỉ ECDH DEMO64}
+    \caption{Số bit bí mật rò rỉ và thu hẹp không gian tìm kiếm khóa trên dịch vụ Static-ECDH (\texttt{DEMO64})}
+    \label{fig:ecdh_bits}
 \end{figure}
 
-\section{Đối chứng âm trên Đường cong Chuẩn (NIST P-256 và X25519)}
-Chạy bộ đối chứng âm với $\texttt{SEED}=20261208$ xác nhận toàn bộ các đường cong chuẩn không bị ảnh hưởng khi triển khai đúng:
-\begin{enumerate}
-    \item \textbf{Kiểm toán Domain Parameters:} \texttt{domain\_checker("P-256")} đạt \texttt{PASS} (12 \texttt{PASS}, 1 \texttt{INFO}); guardrail từ chối chạy tấn công lên P-256 (\texttt{PermissionError}).
-    \item \textbf{Ngoại suy Work Factor:} Ngay cả với cụm $10^{12}\;\text{ops/s}$, Pollard's Rho cần khoảng $1.351 \times 10^{19}$ năm ($9.793 \times 10^8$ lần tuổi vũ trụ) cho P-256 và $3.379 \times 10^{18}$ năm ($2.448 \times 10^8$ lần) cho X25519.
-    \item \textbf{RFC 6979 trên P-256:} Khớp $100\%$ vector kiểm thử RFC 6979 Phụ lục A.2.5; 200 chữ ký liên tiếp cho \texttt{0} cặp trùng $r$ và $\texttt{recovery}=\texttt{False}$.
-    \item \textbf{Validation ECDH chuẩn:} P-256 tuân thủ SP 800-56A Rev.3 chặn $4/4$ lớp điểm lỗi; X25519 khớp vector RFC 7748 \S\,6.1, xác nhận $\ell_1, \ell_2$ nguyên tố 253 bit và vô hiệu hóa toàn bộ $8/8$ điểm bậc thấp/không chính tắc về \texttt{ALL\_ZERO} (bị \texttt{cryptography} ném \texttt{ValueError}).
-\end{enumerate}
+\section{Thực nghiệm Đối chứng Âm trên Đường cong Chuẩn (NIST P-256 và X25519)}
+Để chứng minh các sự cố trên bắt nguồn từ sai sót cài đặt chứ không phải khiếm khuyết của đường cong chuẩn, bộ thí nghiệm đối chứng âm được thực thi ở bộ hạt giống $\texttt{20261208}$ với bốn kết quả nhất quán. Thứ nhất, phép kiểm toán 13 tiêu chí tham số miền trên NIST P-256 đáp ứng toàn bộ các ràng buộc nguyên tố, bậc nhóm con và kháng dị thường, đồng thời cơ chế bảo vệ ngăn chặn hoàn toàn mọi lời gọi khai thác trực tiếp lên đường cong chuẩn. Thứ hai, ngoại suy chi phí giải ECDLP với giả định cụm tính toán đạt tốc độ $10^{12}\;\text{phép toán/giây}$ cho thấy thuật toán Pollard's Rho cần xấp xỉ $1.351 \times 10^{19}$ năm ($9.793 \times 10^8$ lần tuổi vũ trụ) đối với P-256 và $3.379 \times 10^{18}$ năm ($2.448 \times 10^8$ lần) đối với X25519. Thứ ba, cài đặt RFC 6979 trên P-256 khớp $100\%$ vector chuẩn tại Phụ lục A.2.5 của RFC 6979 và không ghi nhận bất kỳ va chạm giá trị $r$ nào trong chuỗi 200 chữ ký liên tiếp. Thứ tư, kiểm tra khóa công khai trên P-256 theo NIST SP 800-56A Rev.3 từ chối trọn vẹn $4/4$ lớp điểm bất hợp lệ, còn X25519 khớp vector kiểm thử RFC 7748 \S\,6.1, xác nhận cặp số nguyên tố 253 bit $\ell_1, \ell_2$ và triệt tiêu toàn bộ $8/8$ điểm bậc thấp hoặc không chính tắc về khóa chung toàn byte \texttt{0x00} (bị thư viện \texttt{cryptography} từ chối hợp lệ).
 
-\section{Kho Bằng chứng 8 CVE ECC (\texttt{D7}) và Đối chứng Bản vá}
-Tập dữ liệu \texttt{D7} (8 dòng, 18 cột, ngày truy xuất \texttt{2026-12-11}) tách riêng phần mô tả gốc từ NVD/GHSA và phần phân tích sụp đổ \emph{work factor} cùng ánh xạ mô hình hóa trong lab như tổng hợp tại Bảng~\ref{tab:d7_cves}. Đặc biệt với \texttt{CVE-2026-26007}, kiểm chứng trực tiếp xác nhận phiên bản \texttt{cryptography 50.0.2} ($\ge 46.0.5$) đã loại bỏ hoàn toàn các lớp đường cong SECT nhị phân (\texttt{SECT*=[]}) và từ chối điểm off-curve trên P-256.
+\section{Phân tích Kho Bằng chứng CVE Thực tế và Đối chứng Bản vá}
+Tập dữ liệu bằng chứng thực tế \texttt{D7} (truy xuất ngày \texttt{2026-12-11}) tổng hợp 8 lỗ hổng CVE ECC tiêu biểu, tách bạch rõ mô tả gốc từ cơ sở dữ liệu NVD/GHSA với phần phân tích sụp đổ \emph{work factor} và mô phỏng đối chứng độc lập như trình bày tại Bảng~\ref{tab:d7_cves} và Hình~\ref{fig:d7_cve}. Đáng chú ý, đối với \texttt{CVE-2026-26007}, kiểm chứng trực tiếp xác nhận thư viện \texttt{cryptography 50.0.2} ($\ge 46.0.5$) đã loại bỏ toàn bộ các lớp đường cong SECT nhị phân và từ chối chính xác các điểm không thuộc đường cong trên NIST P-256.
 
-{\footnotesize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{P{2.3cm} P{2.4cm} P{2.6cm} P{2.0cm} P{5.0cm}}
-\caption{Ma trận 8 CVE ECC đã xác minh và ánh xạ mô hình hóa (\texttt{D7})}
-\label{tab:d7_cves} \\
+\begin{table}[htbp]
+\centering
+\caption{Ma trận 8 CVE ECC đã xác minh và ánh xạ mô hình hóa thực nghiệm (\texttt{D7})}
+\label{tab:d7_cves}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{P{2.25cm} P{2.2cm} P{2.3cm} P{2.15cm} L}
 \toprule
-\textbf{Mã CVE} & \textbf{Gói phần mềm} & \textbf{Affected $\to$ Fixed} & \textbf{CWE} & \textbf{Ánh xạ Lab \& Đối chứng} \\
+\textbf{Mã CVE} & \textbf{Gói phần mềm} & \textbf{Phiên bản lỗi $\to$ vá} & \textbf{CWE} & \textbf{Mô phỏng và Đối chứng thực nghiệm} \\
 \midrule
-\endfirsthead
-\toprule
-\textbf{Mã CVE} & \textbf{Gói phần mềm} & \textbf{Affected $\to$ Fixed} & \textbf{CWE} & \textbf{Ánh xạ Lab \& Đối chứng} \\
-\midrule
-\endhead
-\texttt{CVE-2015-7940}~\cite{ref8} & Bouncy Castle Java & $\le 1.50 \to 1.51$ & \texttt{CWE-310} / \texttt{CWE-200} & Mô hình hóa: Demo 2 \texttt{v0} vs \texttt{v2} + \texttt{D4} sai đường cong (17/17) \\
-\texttt{CVE-2016-9121}~\cite{ref9} & \texttt{go-jose} & $< 1.0.4 \to 1.0.4$ & \texttt{CWE-326} & Mô hình hóa: Demo 2 ECDH thiếu kiểm tra cùng đường cong \\
-\texttt{CVE-2019-9155}~\cite{ref10} & OpenPGP.js & $\le 4.2.0 \to 4.3.0$ & \texttt{CWE-327} & Mô hình hóa: Oracle phản hồi vs lỗi đồng nhất (\texttt{v2}) \\
-\texttt{CVE-2026-26007}~\cite{ref14} & \texttt{pyca/cryptography} & $\le 46.0.4 \to 46.0.5$ & \texttt{CWE-354} & Mô hình hóa + đối chứng bản vá: \texttt{D4} nhóm con nhỏ + \texttt{cryptography 50.0.2} \\
-\texttt{CVE-2024-31497}~\cite{ref11} & PuTTY & $0.68\text{--}0.80 \to 0.81$ & \texttt{CWE-331} / \texttt{CWE-340} & Mô hình hóa: Đối chiếu P-521 bias vs RFC 6979 \& xoay khóa \\
-\texttt{CVE-2024-1544}~\cite{ref13} & wolfSSL & $\le 5.6.4 \to 5.6.6$ & \texttt{CWE-203} & Chỉ phân tích: Rò rỉ nhánh điều khiển khi rút gọn mô-đun nonce \\
-\texttt{CVE-2024-13176}~\cite{ref12} & OpenSSL & $3.0\text{--}3.4.0 \to 3.0.16..3.4.1$ & \texttt{CWE-385} & Chỉ phân tích: Timing $\approx 300\;\text{ns}$ trong $k^{-1} \bmod n$ sau RFC 6979 \\
-\texttt{CVE-2026-33895}~\cite{ref15} & \texttt{node-forge} & $< 1.4.0 \to 1.4.0$ & \texttt{CWE-347} & Mô hình hóa: Đối chứng \texttt{D5} (ES256 \texttt{high-S} vs Ed25519 $S < L$) \\
+\texttt{CVE-2015-7940}~\cite{ref8} & Bouncy Castle Java & $\le 1.50 \to 1.51$ & \texttt{CWE-310} / \texttt{CWE-200} & Mô hình hóa ECDH thiếu kiểm tra (\texttt{V0} vs. \texttt{V2a}) và $17/17$ điểm sai đường cong (\texttt{D4}) \\
+\texttt{CVE-2016-9121}~\cite{ref9} & \texttt{go-jose} & $< 1.0.4 \to 1.0.4$ & \texttt{CWE-326} & Mô hình hóa dịch vụ Static-ECDH thiếu kiểm tra cùng đường cong \\
+\texttt{CVE-2019-9155}~\cite{ref10} & OpenPGP.js & $\le 4.2.0 \to 4.3.0$ & \texttt{CWE-327} & Đối chứng kênh oracle phản hồi chi tiết với thông báo đồng nhất (\texttt{V2b}) \\
+\texttt{CVE-2026-26007}~\cite{ref14} & \texttt{pyca/cryptography} & $\le 46.0.4 \to 46.0.5$ & \texttt{CWE-354} & Mô phỏng nhóm con bậc nhỏ (\texttt{D4}) và xác minh bản vá trên \texttt{cryptography 50.0.2} \\
+\texttt{CVE-2024-31497}~\cite{ref11} & PuTTY & $0.68\text{--}0.80 \to 0.81$ & \texttt{CWE-331} / \texttt{CWE-340} & Đối chiếu thiên lệch nonce 9 bit (P-521) với mô hình RFC 6979 và xoay khóa JWT \\
+\texttt{CVE-2024-1544}~\cite{ref13} & wolfSSL & $\le 5.6.4 \to 5.6.6$ & \texttt{CWE-203} & Phân tích lý thuyết: rò rỉ nhánh điều khiển khi rút gọn mô-đun nonce quy về HNP \\
+\texttt{CVE-2024-13176}~\cite{ref12} & OpenSSL & $3.0\text{--}3.4.0 \to 3.0.16..3.4.1$ & \texttt{CWE-385} & Phân tích lý thuyết: kênh kề thời gian $\approx 300\;\text{ns}$ trong $k^{-1} \bmod n$ sau RFC 6979 \\
+\texttt{CVE-2026-33895}~\cite{ref15} & \texttt{node-forge} & $< 1.4.0 \to 1.4.0$ & \texttt{CWE-347} & Đối chứng chuẩn hóa chữ ký trong \texttt{D5} (ES256 \texttt{high-S} vs. Ed25519 $S < L$) \\
 \bottomrule
-\end{longtable}
-}
+\end{tabularx}
+\end{table}
 
 \begin{figure}[htbp]
     \centering
-    \eccchart[0.88\textwidth]{d7_cve_evidence_overview.png}{Phân bổ kho bằng chứng 8 CVE ECC trong D7}
-    \caption{Phân bổ 8 CVE ECC trong D7 theo tầng lỗ hổng, nhóm cơ chế và mức độ mô hình hóa}
+    \eccchart[0.90\textwidth]{d7_cve_evidence_overview.png}{Phân bổ kho bằng chứng 8 CVE ECC trong D7}
+    \caption{Phân bổ 8 CVE ECC trong \texttt{D7} theo tầng lỗ hổng, nhóm cơ chế và mức độ mô hình hóa}
     \label{fig:d7_cve}
 \end{figure}
 
-% ==============================================================================
-% CHƯƠNG 5: RESIDUAL RISKS, DESIGN DECISIONS & MIGRATION
-% ==============================================================================
-\chapter{Rủi ro Tồn dư, Quyết định Thiết kế và Lộ trình Chuyển dịch}
+Theo Hình~\ref{fig:d7_cve}, bốn CVE thuộc nhóm kiểm tra điểm và oracle ECDH, ba CVE thuộc lỗi sinh hoặc bảo vệ nonce ECDSA, và một CVE liên quan chuẩn chữ ký biên EdDSA; trong đó sáu lỗ hổng đã được mô hình hóa trực tiếp (cùng kiểm định bản vá \texttt{cryptography 50.0.2}), còn hai CVE kênh kề thời gian và nhánh điều khiển (\texttt{CVE-2024-1544}, \texttt{CVE-2024-13176}) được phân tích lý thuyết quy về HNP làm cơ sở đánh giá rủi ro tồn dư ở Chương~5.
 
-\section{Rủi ro Tồn dư Sau Bản vá (Residual Risks)}
-Thực tế bảo mật cho thấy vá một lỗi logic mật mã không đồng nghĩa hệ thống miễn nhiễm trước mọi mối đe dọa:
+% ==============================================================================
+% CHƯƠNG 5: THẢO LUẬN VÀ LỘ TRÌNH CHUYỂN DỊCH
+% ==============================================================================
+\chapter{Thảo luận: Rủi ro Tồn dư, Giới hạn Thực nghiệm và Lộ trình Chuyển dịch}
+
+\section{Rủi ro Tồn dư Sau Bản vá}
+Kết quả thực nghiệm khẳng định rằng việc khắc phục một lỗi logic mật mã không đồng nghĩa hệ thống đạt trạng thái miễn nhiễm toàn diện trước mọi vectơ tấn công:
 \begin{enumerate}
-    \item \textbf{Kênh kề thời gian và Fault Injection (\texttt{TB6}):} Cài đặt số học ECC bằng Python thuần chưa constant-time; \texttt{CVE-2024-13176}~\cite{ref12} (nối tiếp lớp tấn công timing từ xa~\cite{ref17}) chứng minh ngay cả bước nghịch đảo mô-đun vẫn có thể rò rỉ $\approx 300\;\text{ns}$, còn tính tất định của RFC 6979 nhạy cảm với fault attack nếu cùng một thông điệp bị tiêm lỗi giữa hai lần ký. Cần sử dụng thư viện C/Assembly đã kiểm toán constant-time và kỹ thuật hedged RFC 6979 \S\,3.6.
-    \item \textbf{Thiếu Forward Secrecy (PFS) ở Static-ECDH và Phản hồi lỗi API:} Mô hình Demo 2 dùng khóa tĩnh cố định và bản vá dịch vụ ECDH còn trả thông báo lỗi chi tiết theo từng nguyên nhân, chưa giới hạn tốc độ truy vấn (rate limit). Hệ thống thực tế cần chuyển sang Ephemeral ECDHE kèm phản hồi lỗi đồng nhất.
-    \item \textbf{Quản trị vòng đời khóa, Cache JWKS và Rà soát biên logic:} Cần TTL cache JWKS ngắn hoặc cơ chế push-revocation khi xoay khóa; tách passphrase keystore \texttt{TB5} ra khỏi máy chủ (KMS/HSM); và lưu ý kiểm tra biên hết hạn JWT ($\texttt{exp} < \text{now}$) cũng như hành vi tự xoay khóa dự phòng khi nạp sai passphrase ở bản vá dịch vụ JWT.
+    \item \textbf{Kênh kề thời gian và Tiêm lỗi (\texttt{TB6}):} Cài đặt số học ECC bằng ngôn ngữ thông dịch bậc cao chưa bảo đảm tính \emph{constant-time}; trường hợp \texttt{CVE-2024-13176}~\cite{ref12} (nối tiếp nghiên cứu tấn công thời gian từ xa~\cite{ref17}) cho thấy ngay cả phép nghịch đảo mô-đun vẫn có thể rò rỉ xấp xỉ $300\;\text{ns}$, còn tính tất định của RFC 6979 nhạy cảm với tấn công tiêm lỗi nếu một thông điệp bị làm nhiễu giữa hai lần ký. Môi trường sản xuất cần sử dụng thư viện C/Assembly đã kiểm toán \emph{constant-time} cùng kỹ thuật \emph{hedged} RFC 6979 \S\,3.6.
+    \item \textbf{Thiếu tính bí mật chuyển tiếp (PFS) ở Static-ECDH và Phản hồi lỗi API:} Hệ thống minh họa ECDH sử dụng khóa tĩnh dài hạn và phiên bản vá vẫn trả mã lỗi phân biệt theo từng nguyên nhân kiểm tra cũng như chưa áp đặt giới hạn tốc độ truy vấn (\emph{rate limit}). Khi triển khai thực tế, cần chuyển sang thỏa thuận khóa tạm thời Ephemeral ECDHE kết hợp thông báo lỗi đồng nhất.
+    \item \textbf{Quản trị vòng đời khóa, Bộ nhớ đệm JWKS và Rà soát biên logic:} Việc thu hồi khóa bị lộ đòi hỏi thời gian sống (TTL) của bộ nhớ đệm JWKS đủ ngắn hoặc cơ chế đẩy thu hồi tức thời; cần tách bí mật giải mã keystore \texttt{TB5} khỏi máy chủ ứng dụng sang dịch vụ KMS/HSM; đồng thời rà soát chặt biên so sánh thời gian hết hạn JWT ($\texttt{exp} < \text{now}$) và tránh cơ chế tự xoay khóa dự phòng âm thầm khi nhập sai khóa bảo vệ.
 \end{enumerate}
 
-\section{Quyết định Thiết kế so với Proposal ban đầu}
-Trong quá trình hoàn thiện đồ án, nhóm thực hiện năm điều chỉnh thiết kế có chủ đích (đã được ghi nhận minh bạch nhằm đảm bảo tính an toàn và chuẩn mực Topic 14):
-\begin{itemize}
-    \item \textbf{HTTP Server thuần Python thay FastAPI + PyJWT:} Loại bỏ lớp trừu tượng ẩn cơ chế sinh nonce và kiểm tra điểm, giữ ranh giới giữa phiên bản dễ tổn thương và phiên bản đã vá rõ ràng.
-    \item \textbf{Demo 2 chạy trên \texttt{DEMO64} và thử nghiệm Nonce trên P-256:} Tuân thủ quy chuẩn an toàn không chạy tấn công lên đường cong chuẩn P-256, đồng thời tránh nhiễu va chạm $r$ tự nhiên của toy curve nhỏ khi đánh giá lặp nonce.
-    \item \textbf{Chuẩn hóa lược đồ \texttt{D1--D7} (\texttt{v1.3.0}):} Mở rộng bản nháp trong Proposal thành bộ lược đồ quan hệ khớp Topic 14 \S\,12, bổ sung thêm \texttt{D5} (ma trận bộ xác thực JWT) và \texttt{D7} (kho bằng chứng CVE).
-    \item \textbf{Phạm vi Smart's Attack và số lượng mẫu:} Dừng ở bước phát hiện đường cong dị thường $\#E = p$ (đúng phạm vi Cử nhân); cơ chế lưu trữ \texttt{TB5} cho khóa dịch vụ ECDH được kiểm chứng độc lập và ghi vào \texttt{D6}; tập \texttt{D3} tái lập tính chất thống kê ($F_1=1.000$) dựa trên nguồn ngẫu nhiên CSPRNG chuẩn hệ điều hành.
-    \item \textbf{Hồi quy OLS dùng $\ln(\text{subgroup\_n})$ chính xác:} Tránh sai số làm tròn của $n_{\text{bits}}\ln 2$, giữ độ chính xác định lượng cho cả BSGS, Pollard's Rho và Exhaustive Search.
-\end{itemize}
+\section{Thảo luận Phương pháp luận và Giới hạn Thực nghiệm}
+Trong phạm vi một đồ án môn học có kiểm soát biến số chặt chẽ, một số quyết định thiết kế đã được áp dụng có chủ đích kèm theo năm giới hạn thực nghiệm cụ thể sau:
+\begin{enumerate}
+    \item \textbf{Phạm vi thuật toán đường cong dị thường và tấn công dàn HNP:} Ở nhánh tham số miền yếu, bộ kiểm định tham số thực hiện phát hiện và loại bỏ đường cong dị thường ($\#E = p$) nhưng chưa cài đặt bộ giải nâng $p$-adic (thuật toán Smart) để khôi phục trực tiếp khóa trên lớp đường cong này. Tương tự, đối với nhóm lỗ hổng thiên lệch bit nonce như \texttt{CVE-2024-31497} và \texttt{CVE-2024-1544}, nghiên cứu dừng ở phân tích bất đẳng thức \emph{Hidden Number Problem} (HNP) và đối chứng cơ chế phòng vệ RFC 6979 mà chưa triển khai bộ giải quy giản dàn LLL/BKZ.
+    \item \textbf{Giới hạn cỡ khóa, cỡ mẫu thống kê và phần cứng đơn nút:} Tuân thủ ranh giới an toàn thí nghiệm, các thuật toán phá mã chỉ vận hành trên đường cong thử nghiệm ($\le 48$ bit cho chuẩn đối chiếu cơ sở và $64$ bit cho dịch vụ \texttt{DEMO64} cùng thực nghiệm chạy dài hạn). Phép đo Exhaustive Search chỉ thực hiện trên dải hẹp 16--18 bit ($n = 10$ mẫu), dẫn đến khoảng tin cậy 95\% của hệ số góc OLS còn rộng ($[0.0365,\; 2.0052]$, $R^2 = 0.4169$). Trong chạy dài hạn trên máy đơn nút, thuật toán Pollard's Rho phân tán giải thành công ngưỡng $64$ bit sau $6,627.43\;\text{s}$ nhưng chưa hội tụ ở ngưỡng $66$ bit sau $13.30 \times 10^9$ bước ($20,058.72\;\text{s}$). Ở mức dịch vụ HTTP trên \texttt{DEMO64}, thí nghiệm ghi nhận một kịch bản khai thác đầu cuối đầy đủ kết hợp năm lượt thử nghiệm oracle độc lập nhằm chứng minh tính khả thi chứ chưa mở rộng thành lưới lặp đa hạt giống quy mô lớn.
+    \item \textbf{Đặc tính thực thi của Python thuần và kênh kề vi kiến trúc:} Các mô-đun số học lõi viết bằng Python thuần nhằm minh bạch hóa từng bước phép toán, song đồng thời không đạt tính chất thời gian hằng (\emph{constant-time}) ở cấp độ thanh ghi hay bộ nhớ đệm. Do đó, các tấn công kênh kề định thời ở thang nano-giây như \texttt{CVE-2024-13176} ($\approx 300\;\text{ns}$) và tấn công tiêm lỗi vật lý lên quá trình sinh nonce tất định RFC 6979 chỉ được đánh giá ở tầng phân tích cơ chế và rủi ro tồn dư, chưa thực hiện đo đạc vi kiến trúc trên phần cứng thực.
+    \item \textbf{Cô lập kiến trúc dịch vụ mô phỏng và tái lập thống kê:} Hai dịch vụ minh họa dùng máy chủ HTTP đa luồng tiêu chuẩn cùng lớp xử lý JWS \texttt{R||S} trực tiếp để loại bỏ tầng trừu tượng ẩn cơ chế sinh nonce và kiểm tra điểm, qua đó lược giản các thành phần hạ tầng vận hành thực tế như \emph{reverse proxy}, giới hạn tốc độ truy vấn hay dịch vụ quản lý khóa tập trung KMS/HSM (mặc dù khả năng tương thích vẫn được đối chiếu chéo với \texttt{cryptography} trong \texttt{D5}). Ngoài ra, đối chứng lưu trữ \texttt{TB5} cho cặp khóa ECDH được chạy tách biệt để không pha tạp biến số với kịch bản kiểm tra điểm, và nhóm chữ ký ngẫu nhiên chuẩn trong \texttt{D3} sử dụng nguồn sinh ngẫu nhiên an toàn của hệ điều hành nên tái lập ở mức chỉ số phân loại ($F_1 = 1.000$) thay vì trùng khớp từng byte giữa các lần chạy.
+    \item \textbf{Phạm vi họ đường cong và chuyển dịch hậu lượng tử:} Thực nghiệm tấn công tập trung vào họ đường cong Short Weierstrass (NIST P-256 và các đường cong thử nghiệm) cùng đối chứng Montgomery trên X25519; đối với họ đường cong nhị phân SECT trong \texttt{CVE-2026-26007}, nghiên cứu mới kiểm chứng việc loại bỏ hoàn toàn các đường cong này trên phiên bản \texttt{cryptography 50.0.2} và mô phỏng cơ chế nhóm con nhỏ trên Weierstrass, chưa mở rộng thực nghiệm sang mật mã cặp ghép song tuyến hoặc đo hiệu năng thực tế các chuẩn hậu lượng tử ML-KEM/ML-DSA.
+\end{enumerate}
 
-\section{Lộ trình Nâng cấp và Chuyển dịch (Migration Roadmap)}
-Tương tự xu hướng dịch chuyển từ RSA sang ECC nhằm cải thiện kích thước khóa và hiệu năng, các hệ thống đang dùng ECC kiểu cũ cũng cần một lộ trình nâng cấp rõ ràng:
-\begin{table}[htbp]
+\section{Lộ trình Nâng cấp và Chuyển dịch An ninh ECC}
+Đối với các hệ thống vận hành thực tế, Bảng~\ref{tab:migration} hệ thống hóa khuyến nghị nâng cấp theo ba giai đoạn từ ngắn hạn đến dài hạn nhằm khắc phục đồng bộ các lỗ hổng triển khai hiện hữu và chuẩn bị cho kỷ nguyên hậu lượng tử.
+
+\begin{table}[tbp]
 \centering
-\caption{Lộ trình nâng cấp bảo mật ECC cho hệ thống thực tế}
+\caption{Lộ trình nâng cấp bảo mật ECC khuyến nghị cho hệ thống thực tế}
 \label{tab:migration}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -927,45 +968,21 @@ Dài hạn (Post-Quantum) & Chống mối đe dọa lượng tử (thuật toán
 \end{table}
 
 % ==============================================================================
-% CHƯƠNG 6: CONCLUSION, FINAL CHECKLIST & REFERENCES
+% CHƯƠNG 6: KẾT LUẬN
 % ==============================================================================
-\chapter{Kết luận, Kiểm duyệt Final Checklist và Tài liệu Tham khảo}
+\chapter{Kết luận}
 
-\section{Tổng kết}
-Đồ án đã xây dựng thành công một phòng thí nghiệm phân tích mật mã ECC thống nhất, tái lập được, chứng minh trực tiếp rằng \textbf{lỗi triển khai mới là nguyên nhân hàng đầu gây sụp đổ \emph{effective work factor} trong thực tế}. Trên P-256 ($W_{\text{eff}} \approx 2^{128}$), chỉ cần dùng tham số bậc trơn ($4.82\times\text{--}1{,}624.96\times$ speedup), tái sử dụng nonce (2 chữ ký JWT chiếm quyền \texttt{admin}), thiếu kiểm tra điểm (10 truy vấn \texttt{DEMO64} giải mã phiên AES-256-GCM) hay lưu khóa \texttt{plaintext} (\texttt{key\_extracted}=1), hệ thống sụp đổ tức thì. Khi áp dụng đầy đủ các biện pháp phòng thủ chuẩn hóa (RFC 6979, Key Rotation, SP 800-56A / RFC 7748 validation và Scrypt + AES-256-GCM keystore), đối chứng âm trên P-256 và X25519 xác nhận tính an toàn vững chắc của các đường cong chuẩn.
+\section{Tổng kết Kết quả Thực nghiệm theo Bốn Lớp Sụp đổ}
+Đồ án đã xây dựng thành công một môi trường thực nghiệm phân tích mật mã ECC khép kín và có khả năng tái lập cao (đóng gói hoàn chỉnh với quy trình kiểm định tự động 11 bước trên lược đồ dữ liệu chuẩn \texttt{D1--D7} và không lưu khóa bí mật xuống đĩa cứng). Tổng hợp kết quả thực nghiệm trên bốn lớp sụp đổ độ phức tạp an toàn cho thấy:
+\begin{enumerate}
+    \item \textbf{Lớp bài toán ECDLP tổng quát và tham số miền yếu:} Trên 225 phép đo thuộc tập \texttt{D2}, hồi quy log--log theo giá trị chính xác $\ln(n)$ xác nhận độ dốc tiệm cận lý thuyết $O(\sqrt{n})$ đối với BSGS ($0.4763$, $R^2 = 0.9898$) và Pollard's Rho ($0.4780$, $R^2 = 0.7923$). Trong chạy dài hạn song song, Pollard's Rho giải được khóa $64$ bit sau $4,386,140,928$ bước ($6,627.43\;\text{s}$) nhưng chưa hội tụ ở $66$ bit ($20,058.72\;\text{s}$), phản ánh rõ ranh giới chi phí thực tế khi kích thước khóa vượt ngưỡng $64$ bit. Ngược lại, trên 9 đường cong bậc trơn 16--32 bit, thuật toán Pohlig--Hellman làm sụp đổ hệ số góc xuống $0.1507$ và đạt mức tăng tốc từ $4.82\times$ tới $1,624.96\times$ so với BSGS.
+    \item \textbf{Lớp sinh nonce ECDSA và xác thực thông điệp JWT:} Bộ phát hiện lặp thành phần $r$ đạt độ chính xác tuyệt đối ($\text{precision} = \text{recall} = F_1 = 1.000$) trên tập 333 chữ ký \texttt{D3}. Trên hệ thống minh họa JWT \texttt{ES256}, chỉ cần hai chữ ký trùng nonce tại cổng \texttt{8001} là đủ để khôi phục trọn vẹn khóa bí mật $d$ và giả mạo quyền quản trị (HTTP \textbf{200}). Khi bật sinh nonce tất định RFC 6979 kết hợp xoay vòng khóa (\texttt{kid}) trên cổng \texttt{8002}, kiểm thử quy mô $100,000$ chữ ký P-256 ghi nhận $0$ cặp lặp $r$ với phụ phí hiệu năng chỉ $+0.08\%$ trên cùng đường dẫn Python thuần, đồng thời bộ xác thực chuẩn đáp ứng $13/13$ tiêu chí chính sách trong ma trận \texttt{D5} (so với $10/13$ ở bản lỗi).
+    \item \textbf{Lớp xác thực điểm công khai Static-ECDH:} Ma trận \texttt{D4} (360 phép đo) chứng minh kiểm tra nông chỉ theo phương trình đường cong (\texttt{V1}) vẫn bỏ lọt $10/10$ điểm thuộc nhóm con nhỏ và ngoài nhóm sinh $\langle G\rangle$. Khi bỏ qua kiểm tra trên dịch vụ Static-ECDH sử dụng đường cong nguyên tố 64 bit \texttt{DEMO64} (cổng \texttt{8003}), chỉ $10$ truy vấn đường cong không hợp lệ kết hợp ghép nghiệm CRT đã làm rò rỉ $73.9429$ bit thông tin, khôi phục trọn vẹn khóa tĩnh (khả năng khôi phục oracle đạt $5/5 = 100\%$) và giải mã phiên AES-256-GCM. Phiên bản vá tại cổng \texttt{8004} chặn đứng $10/10$ điểm bất hợp lệ với HTTP \textbf{400} ($0.0$ bit rò rỉ).
+    \item \textbf{Lớp lưu trữ khóa tại chỗ, đối chứng âm và bằng chứng CVE:} Đối chứng ranh giới \texttt{TB5} trên tập \texttt{D6} cho thấy lưu trữ văn bản thuần bị trích xuất khóa tức thì ngay cả khi đã vá thuật toán ký/ECDH, trong khi mã hóa \texttt{Scrypt + AES-256-GCM} ngăn chặn hoàn toàn. Song song đó, bộ đối chứng âm trên NIST P-256 và X25519 xác nhận độ an toàn vững chắc của các đường cong chuẩn (ngoại suy $> 10^{18}$ năm ở tốc độ $10^{12}\;\text{ops/s}$, khớp chuẩn RFC 6979 / RFC 7748, triệt tiêu $8/8$ điểm bậc thấp X25519), và tập bằng chứng \texttt{D7} liên kết chặt chẽ các cơ chế mô phỏng với 8 lỗ hổng CVE thực tế giai đoạn 2015--2026.
+\end{enumerate}
 
-\section{Bảng Tự kiểm duyệt Final Checklist (Topic 14 \S\,17)}
-Bảng~\ref{tab:checklist12} đối chiếu đủ 12/12 yêu cầu đầu ra của đề tài gốc Topic 14 ở bậc Cử nhân.
-
-{\small
-\setlength{\tabcolsep}{4.5pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{C{0.7cm} P{6.0cm} C{1.7cm} P{6.1cm}}
-\caption{Kiểm duyệt 12/12 tiêu chí Topic 14 \S\,17 Final Checklist}
-\label{tab:checklist12} \\
-\toprule
-\textbf{\#} & \textbf{Tiêu chí Final Checklist (\S\,17)} & \textbf{Trạng thái} & \textbf{Bằng chứng kiểm chứng} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{\#} & \textbf{Tiêu chí Final Checklist (\S\,17)} & \textbf{Trạng thái} & \textbf{Bằng chứng kiểm chứng} \\
-\midrule
-\endhead
-1 & Xác định rõ tài sản, trust boundaries và hàm mật mã & ĐẠT & Mô hình đe dọa (\texttt{A01--A25}, \texttt{TB1--TB11}) \\
-2 & Phân biệt brute force, generic ECDLP và work-factor collapse & ĐẠT & Báo cáo phân tích ECDLP \& Nonce Reuse \\
-3 & Không tuyên bố phá đường cong chuẩn từ thí nghiệm toy & ĐẠT & Bộ đối chứng âm (P-256, X25519) \& khóa bảo vệ \\
-4 & Phân tích unsafe-curve có order, $q_{\max}$ và cofactor & ĐẠT & Tập dữ liệu \texttt{D1} \& phân tích bậc trơn \\
-5 & Tách invalid-curve khỏi weak-curve; giải thích theo giao thức & ĐẠT & Báo cáo lý thuyết \& thực nghiệm Invalid-Curve \\
-6 & Phân tích toán học nonce reuse/bias gắn kịch bản hệ thống & ĐẠT & Phân tích toán học nonce \& System Demo 1 JWT \\
-7 & Tối thiểu 1 CVE được mô hình hóa đúng affected/fixed & ĐẠT & Kho bằng chứng \texttt{D7} (8 CVE) \& kiểm định bản vá \\
-8 & Kiểm thử verifier JWT/token bao gồm alg/key/canonical & ĐẠT & Ma trận \texttt{D5} (13 lớp token $\times$ 3 verifier) \\
-9 & Mọi thí nghiệm đủ baseline $\to$ evidence $\to$ mitigation $\to$ retest & ĐẠT & Demo 1 JWT, Demo 2 ECDH, Lưu trữ khóa \texttt{TB5} \\
-10 & Báo cáo cycles/query/sigs tái lập được & ĐẠT & Báo cáo chỉ số \texttt{D2}, \texttt{D6} \& quy trình tái lập 11 bước \\
-11 & Không dùng khóa production, ví công cộng hay đích trái phép & ĐẠT & Loopback guardrails, 0 bí mật trên đĩa, quy ước đạo đức \\
-12 & Đạt chuẩn Cử nhân và tài liệu hóa residual assumptions & ĐẠT & 3 nhánh kỹ thuật + \texttt{TB5}, 2 demo, 8 CVE \& rủi ro tồn dư \\
-\bottomrule
-\end{longtable}
-}
+\section{Ý nghĩa Kỹ thuật và Kết luận Tổng quát}
+Kết quả nghiên cứu khẳng định nguyên lý nền tảng về hệ số công việc hiệu dụng: $W_{\text{eff}} = \min\{ W_{\text{ECDLP}},\, W_{\text{curve}},\, W_{\text{nonce}},\, W_{\text{oracle}},\, W_{\text{side-channel}},\, W_{\text{fault}},\, W_{\text{verifier}} \}$. Trong thực tiễn kỹ thuật an toàn thông tin, việc lựa chọn một đường cong chuẩn có độ dài 256 bit như NIST P-256 chỉ bảo đảm ngưỡng đầu tiên $W_{\text{ECDLP}} \approx 2^{128}$, hoàn toàn không đủ bảo vệ hệ thống nếu tồn tại dù chỉ một sai sót đơn lẻ ở khâu tham số miền, sinh nonce, xác thực điểm đầu vào, quy tắc bộ xác thực hay lưu trữ khóa tại chỗ. Do đó, bảo đảm an ninh ECC trong hệ thống phần mềm đòi hỏi cách tiếp cận phòng vệ theo chiều sâu đồng bộ trên cả bốn trục: chuẩn hóa tham số miền (SP 800-186), sinh nonce tất định có kháng nhiễu hoặc chuẩn chữ ký hiện đại (RFC 6979 / Ed25519), xác thực khóa công khai toàn diện kèm phản hồi lỗi đồng nhất (SP 800-56A / RFC 7748), và cô lập bảo vệ khóa tại chỗ bằng mã hóa xác thực hoặc phần cứng chuyên dụng.
 
 % ==============================================================================
 % TÀI LIỆU THAM KHẢO
