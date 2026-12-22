@@ -239,11 +239,19 @@ Mọi bản ghi tuân thủ 6-tuple chuẩn $\langle \text{CVE}, \text{Gói}, \t
 7. Josefsson, Liusvaara. *RFC 8032*, 01/2017. https://www.rfc-editor.org/rfc/rfc8032
 8. SECG. *SEC 2 v2.0*, 2010. https://www.secg.org/sec2-v2.pdf
 
-**Học thuật**
+**Học thuật & Báo cáo Sự cố Chính thống**
 
-1. **Định dạng tham chiếu:** Sử dụng định dạng số thứ tự `[n]` tương ứng với danh mục tài liệu tại Mục 6, đính kèm ngày truy cập tài liệu (*retrieval date: 2026-10-18*).
-2. **Không sao chép nguyên văn (Paraphrasing):** Không sao chép các đoạn văn dài từ tiêu chuẩn. Tất cả nội dung phải được diễn đạt lại bằng ngôn ngữ phân tích kỹ thuật của nhóm, kèm theo số điều/mục cụ thể khi trích dẫn định lý hoặc công thức.
-3. **Cấu trúc tuyên bố lỗ hổng (Vulnerability Assertion):** Mọi phát biểu về một lỗ hổng bảo mật trong báo cáo bắt buộc phải cung cấp tối thiểu 6 trường thông tin chuẩn hóa:
-   $$\text{Tuple} = \langle \text{Mã CVE}, \text{Tên gói phần mềm}, \text{Phiên bản bị lỗi}, \text{Phiên bản đã vá}, \text{Phân loại CWE}, \text{Nguồn kiểm chứng} \rangle$$
+1. A. Antipa, D. Brown, A. Menezes, R. Struik, S. Vanstone. *Validation of Elliptic Curve Public Keys*. PKC 2003, LNCS 2567, pp. 211–223. https://doi.org/10.1007/3-540-36288-6_16 `[V]`
+2. B. B. Brumley, N. Tuveri. *Remote Timing Attacks are Still Practical*. ESORICS 2011, LNCS 6879, pp. 355–371. https://doi.org/10.1007/978-3-642-23822-2_20 `[V]`
+3. Y. Madhwal et al. *Chain Reactions: How Nonce Collisions in ECDSA Compromise Polygon MEV Searchers*. arXiv:2605.21498, 2026. https://arxiv.org/abs/2605.21498 `[V]`
+4. J. M. Pollard. *Monte Carlo Methods for Index Computation (mod p)*. Mathematics of Computation, 32(143), pp. 918–924, 1978. `[K]`
+5. S. C. Pohlig, M. E. Hellman. *An Improved Algorithm for Computing Logarithms over GF(p) and Its Cryptographic Significance*. IEEE Transactions on Information Theory, 24(1), pp. 106–110, 1978. `[K]`
+6. D. Shanks. *Class Number, a Theory of Factorization, and Genera*. Proc. Symp. Pure Math. 20, AMS, pp. 415–440, 1971. `[K]`
+7. M. Jones. *RFC 7515 (JWS), RFC 7517 (JWK), RFC 7518 (JWA), RFC 7519 (JWT)*. IETF, 2015. https://www.rfc-editor.org/info/rfc7515 `[V]`
+8. ACM. *ACM Code of Ethics and Professional Conduct* (2018) & *ISO/IEC 29147:2018*. https://www.acm.org/about-acm/acm-code-of-ethics-and-professional-conduct `[V]`
+9. Mozilla Bugzilla #2083449. *eMudhra: Private key compromise of Intermediate (8 khóa riêng P-384 từ key ceremony 30/04/2025)*. 2026. https://bugzilla.mozilla.org/show_bug.cgi?id=2083449 `[V]`
+10. Microsoft Security Response Center (MSRC). *Microsoft's response to compromised eMudhra certificate authority keys*. 26/10/2026. https://www.microsoft.com/en-us/msrc/blog/2026/10/microsoft-response-to-compromised-emudhra-certificate-authority-keys `[V]`
+
+*(Quy ước trích dẫn nội bộ: dùng `[n]` gắn ngày truy xuất, diễn đạt lại bằng ngôn ngữ phân tích kỹ thuật, và giữ đủ 6-tuple `⟨CVE, Gói, Affected, Fixed, CWE, Nguồn⟩` cho mọi tuyên bố lỗ hổng.)*
 
    

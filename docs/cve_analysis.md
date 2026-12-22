@@ -1,7 +1,7 @@
 # Báo cáo Phân tích Bằng chứng CVE ECC & Mô hình hóa Lab (`D7` / Checklist #7)
 
 > **Ngày truy xuất nguồn chuẩn (Retrieval Date):** `2026-12-11`  
-> **Dữ liệu gốc:** [`data/D7_cve_evidence.csv`](../data/D7_cve_evidence.csv) (schema [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.0`)  
+> **Dữ liệu gốc:** [`data/D7_cve_evidence.csv`](../data/D7_cve_evidence.csv) (schema [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.1`)  
 > **Script tạo & kiểm chứng:** [`cve-corpus/build_d7_corpus.py`](../cve-corpus/build_d7_corpus.py), [`cve-corpus/verify_cve_models.py`](../cve-corpus/verify_cve_models.py)
 
 ---

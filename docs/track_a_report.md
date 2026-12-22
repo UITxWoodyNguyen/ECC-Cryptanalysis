@@ -21,7 +21,7 @@ B --> C[3. Mitigation<br/><i>Biện pháp khắc phục</i>]
 C --> D[4. Identical Re-test<br/><i>Kiểm thử tái lập</i>]
 ```
 
-Tính tái lập được đảm bảo hoàn toàn thông qua schema dữ liệu $D1$--$D7$ (phiên bản v1.3.0), seed cố định và script tự xác thực `reproduce_all.py`.
+Tính tái lập được đảm bảo hoàn toàn thông qua schema dữ liệu $D1$--$D7$ (phiên bản v1.3.1), seed cố định và script tự xác thực `reproduce_all.py`.
 
 ---
 
@@ -130,7 +130,7 @@ Trong kiến trúc của dự án, công cụ `validation/domain_checker.py` th�
 
 Tập dữ liệu `D1` ([`data/D1_curves.csv`](../data/D1_curves.csv)) bao gồm **53 dòng và 29 cột** thuộc tính, đóng vai trò là corpus chuẩn lưu trữ các đường cong thử nghiệm (*toy curves*, `12–40 bit`), đường cong bậc trơn (*smooth-order curves*), nguồn điểm invalid-curve cho Track D và metadata đường cong chuẩn `256-bit` (`P-256`) phục vụ đối chứng âm — đi kèm tập bổ trợ [`data/D1_smooth_curves.csv`](../data/D1_smooth_curves.csv) (`9` đường cong trơn ở các kích thước `16, 24, 32 bit`) và [`data/smooth_curve_analysis.csv`](../data/smooth_curve_analysis.csv).
 
-Schema D1 tuân thủ [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.0`, đảm bảo tuyệt đối không lưu trữ khóa bí mật thật.
+Schema D1 tuân thủ [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.1`, đảm bảo tuyệt đối không lưu trữ khóa bí mật thật.
 
 | Tập Dữ Liệu | Quy Mô | Các Cột Chính Theo Schema |
 | :--- | :--- | :--- |

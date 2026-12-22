@@ -436,7 +436,7 @@ Thử lần lượt $j=1,2,\ldots$ và so sánh $[j]G$ với $Q$. Chi phí kỳ 
 $$Q-[i m]G=[j]G,$$
 
 - **Baby steps:** lưu bảng băm các điểm $[j]G$ với $0\le j<m$.
-- **Giant steps:** lần lượt tính $Q-[i](mG)$ và tra trong bảng. Khi trùng khớp, khôi phục $d=im+j$.
+- **Giant steps:** lần lượt tính $Q - [i]\,(mG)$ và tra trong bảng. Khi trùng khớp, khôi phục $d=im+j$.
 
 Độ phức tạp thời gian và bộ nhớ đều là $O(\sqrt n)$.
 

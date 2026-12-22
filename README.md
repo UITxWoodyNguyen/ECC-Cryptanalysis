@@ -13,7 +13,7 @@ Toàn bộ thí nghiệm được thiết kế theo mô hình **6 bước có ki
 - **O3:** Chứng minh và vá lỗi invalid-curve / small-subgroup trên dịch vụ ECDH khi thiếu kiểm tra điểm công khai (thu residue, ghép nghiệm CRT, kiểm tra chặt on-curve + subgroup + phản hồi đồng nhất).
 - **O4:** Chứng minh lưu trữ khóa là một trục bảo mật độc lập (TB5: `plaintext` bị lộ ngay cả khi đã vá nonce/validation → `protected` mã hóa + phân quyền chặn rò rỉ).
 - **O5:** Cung cấp đối chứng âm trên **P-256** (ECDSA/ECDH) và **X25519** (RFC 7748 clamping, twist primality, all-zero rejection) để khẳng định đường cong chuẩn không bị phá từ các thí nghiệm toy.
-- **O6:** Xây dựng pipeline thực nghiệm tái lập hoàn toàn bằng schema `D1–D7` ([schema_definition.json](data/schema_definition.json) `v1.3.0`), seed cố định, tự xác thực `d·G == Q`, và script tự kiểm chứng [reproduce_all.py](scripts/reproduce_all.py).
+- **O6:** Xây dựng pipeline thực nghiệm tái lập hoàn toàn bằng schema `D1–D7` ([schema_definition.json](data/schema_definition.json) `v1.3.1`), seed cố định, tự xác thực `d·G == Q`, và script tự kiểm chứng [reproduce_all.py](scripts/reproduce_all.py).
 
 ---
 
@@ -39,7 +39,7 @@ system-demos/
   jwt-es256/             Demo 1: JWT ES256 HTTP API (app.py, patched_app.py), CLI-demo & 4 notebooks
   ecdh-api/              Demo 2: ECDH DEMO64 HTTP API (app.py, patched_app.py) & 4 notebooks
 cve-corpus/              Builder & verifier cho D7 (build_d7_corpus.py, verify_cve_models.py, cve_verification_summary.json)
-data/                    Schema v1.3.0 (schema_definition.json), bộ dữ liệu chuẩn D1–D7 & kết quả overnight Rho
+data/                    Schema v1.3.1 (schema_definition.json), bộ dữ liệu chuẩn D1–D7 & kết quả overnight Rho
 scripts/                 reproduce_all.{py,sh}, compute_track_a_regression.py, corpus generators, 100k+TB5 runner, negative_control_test.ipynb, plot_all_charts.ipynb
 docs/                    Thiết kế thực nghiệm, threat model, references, báo cáo các track, demo script, ethics & docs/charts/*.png
 Dockerfile               Container Python 3.11 + libgmp-dev + JupyterLab chạy tách biệt môi trường lab
@@ -125,7 +125,7 @@ cd system-demos\ecdh-api
 
 ## Bộ dữ liệu `D1–D7` & Biểu đồ (`docs/charts/`)
 
-Mọi tập dữ liệu tuân thủ [schema_definition.json](data/schema_definition.json) (`v1.3.0`), không lưu khóa bí mật thật (`secret_d`, `d_recovered`, hay `ground_truth_k`) trên đĩa:
+Mọi tập dữ liệu tuân thủ [schema_definition.json](data/schema_definition.json) (`v1.3.1`), không lưu khóa bí mật thật (`secret_d`, `d_recovered`, hay `ground_truth_k`) trên đĩa:
 
 | Dataset | File CSV | Quy mô | Nội dung |
 | --- | --- | --- | --- |
@@ -137,17 +137,17 @@ Mọi tập dữ liệu tuân thủ [schema_definition.json](data/schema_definit
 | **D6** | [data/D6_timing.csv](data/D6_timing.csv) | 113 dòng × 17 cột | Chỉ số tổng hợp Track C & D (wall-time, RFC 6979 overhead, 100k scale, TB5 storage, ECDH recovery) |
 | **D7** | [data/D7_cve_evidence.csv](data/D7_cve_evidence.csv) | 8 dòng × 18 cột | Kho bằng chứng 8 CVE ECC đã xác minh (`retrieval_date: 2026-12-11`), tách bạch claim/analysis |
 
-Để tái tạo toàn bộ biểu đồ inline và xuất ảnh PNG (`dpi=200`) vào `docs/charts/`, mở và chạy toàn bộ [scripts/plot_all_charts.ipynb](scripts/plot_all_charts.ipynb). Các ảnh đã xuất trong `docs/charts/` gồm:
-- Track A/B: `ecdlp_bsgs.png`, `pohlig_hellman_smooth.png`, `d1_curves_overview.png`, `d2_ecdlp_benchmarks.png`, `d2_rho_overnight.png`.
-- Track C: `d3_nonce_reuse_corpus.png`, `d5_jwt_verifier_matrix.png`, `d6_metrics_summary.png`, `d6_nonce_recovery_detail.png`, `d6_rfc6979_overhead.png`.
-- Track D & CVE: `d4_corpus_overview.png`, `crt_recovery_progress.png`, `d4_validator_heatmap.png`, `d7_cve_evidence_overview.png`.
+Để tái tạo toàn bộ biểu đồ inline và xuất ảnh PNG (`dpi=200`) vào `docs/charts/`, mở và chạy toàn bộ [scripts/plot_all_charts.ipynb](scripts/plot_all_charts.ipynb). Hiện có **27 ảnh PNG** trong `docs/charts/` (đồng bộ 27/27 sang `report/charts/`, gồm 15 biểu đồ nhúng trong báo cáo):
+- Track A/B (5): `d1_curves_overview.png`, `ecdlp_bsgs.png`, `d2_ecdlp_benchmarks.png`, `d2_rho_overnight.png`, `pohlig_hellman_smooth.png`.
+- Track C / D5 / D6 (12): `d3_nonce_reuse_corpus.png`, `d5_jwt_verifier_matrix.png`, `d6_07_key_storage_access_bool_as_0_1.png`, `d6_08_nonce_recovery_count.png`, `d6_09_nonce_recovery_ms.png`, `d6_10_rfc6979_overhead_ms.png`, `d6_11_rfc6979_overhead_ratio.png`, `d6_12_rfc6979_scale_100k_count.png`, `d6_13_rfc6979_scale_100k_ms.png`, `d6_14_rfc6979_scale_100k_s.png`, `d6_nonce_recovery_detail.png`, `d6_rfc6979_overhead.png`.
+- Track D / ECDH / CVE (10): `d4_corpus_overview.png`, `crt_recovery_progress.png`, `d4_validator_heatmap.png`, `d6_01_ecdh_demo_recovery_bits.png`, `d6_02_ecdh_demo_recovery_cycles.png`, `d6_03_ecdh_demo_recovery_ms.png`, `d6_04_invalid_curve_query_count_bits.png`, `d6_05_invalid_curve_query_count_count.png`, `d6_06_invalid_curve_query_count_ms.png`, `d7_cve_evidence_overview.png`.
 
 ---
 
 ## Trạng thái hiện tại & Tài liệu tham khảo
 
-- **Đã hoàn tất & kiểm chứng:** Toàn bộ mã nguồn lõi (`curves/`, `signatures/`, `validation/`), 2 dịch vụ demo (`jwt-es256/`, `ecdh-api/`), 19/19 notebooks (`0` lỗi), `cve-corpus/`, bộ dữ liệu chuẩn `D1–D7`, bộ biểu đồ `docs/charts/*.png`, negative controls (`P-256`, `X25519`), và pipeline tự kiểm chứng `scripts/reproduce_all.py`.
-- **Đang hoàn thiện cho gói nộp cuối kỳ:** Các tài liệu tổng hợp ở lớp trình bày/vận hành (`docs/Final_Master_Report.md`, `docs/metrics_report.md`, `docs/residual_risk.md`, `docs/RUNBOOK.md`, `docs/checklist_audit.md`, `docs/track_d_phase1.md`, PDF/Slides).
+- **Đã hoàn tất & kiểm chứng:** Toàn bộ mã nguồn lõi (`curves/`, `signatures/`, `validation/`), 2 dịch vụ demo (`jwt-es256/`, `ecdh-api/`), 19/19 notebooks (`0` lỗi, `0` cell chưa chạy), `cve-corpus/`, bộ dữ liệu chuẩn `D1–D7` (`v1.3.1`), 27 biểu đồ `docs/charts/*.png` (đồng bộ `report/charts/`), negative controls (`P-256`, `X25519`), pipeline tự kiểm chứng `scripts/reproduce_all.py` (`11/11 PASS`), toàn bộ tài liệu tổng hợp/vận hành (`docs/Final_Master_Report.md`, `docs/metrics_report.md`, `docs/residual_risk.md`, `docs/RUNBOOK.md`, `docs/checklist_audit.md`, `docs/track_d_phase1.md`, `docs/demo_script.md`), nguồn LaTeX [report/report.tex](report/report.tex) và bản PDF đã biên dịch [docs/Final_Report_ECC.pdf](docs/Final_Report_ECC.pdf) (31 trang, ~2.9 MB).
+- **Còn chờ hoàn thiện riêng:** Slide thuyết trình [docs/Presentation_Slides.pptx](docs/Presentation_Slides.pptx).
 
 **Tài liệu kỹ thuật chính:**
 - Thiết kế & chuẩn: [docs/experimental_design.md](docs/experimental_design.md) · [docs/threat_model.md](docs/threat_model.md) · [docs/references.md](docs/references.md) · [docs/negative_controls.md](docs/negative_controls.md) · [docs/cve_analysis.md](docs/cve_analysis.md)
