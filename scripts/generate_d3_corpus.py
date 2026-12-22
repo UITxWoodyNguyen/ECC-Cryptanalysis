@@ -189,11 +189,15 @@ def main() -> None:
     if not qa_all_ok:
         raise SystemExit("QA THAT BAI -- khong ghi file. Kiem tra lai generator truoc khi chay lai.")
 
+    csv_rows = [
+        {**r, "repeated_r": "true" if r["repeated_r"] else "false"}
+        for r in all_rows
+    ]
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDNAMES)
         w.writeheader()
-        w.writerows(all_rows)
+        w.writerows(csv_rows)
 
     print(f"\nQA PASS. Da ghi {len(all_rows)} dong vao {OUT_PATH}")
 

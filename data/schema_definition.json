@@ -2,10 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://topic14-ecc.local/schema/data_schema_v1.1.json",
   "title": "Data Schema chuẩn — Topic 14: ECC Cryptanalysis (D1, D2, D3, D4, D5, D6, D7)",
-  "schema_version": "1.3.0",
+  "schema_version": "1.3.1",
   "description": "Schema chuẩn cho 7 tập dữ liệu (D1–D7) dùng chung giữa Track A (generic ECDLP search), Track C (nonce reuse) và Track D (invalid-curve / small-subgroup). Tham chiếu: docs/threat_model_draft.md, curves/math_notes.md, docs/experimental_design.md, docs/cve_analysis.md. Mỗi dataset lưu dưới dạng CSV (1 dòng = 1 object khớp row_schema). File này là nguồn chân lý (source of truth) cho tên cột, kiểu dữ liệu, ràng buộc trong từng dòng (row_schema, gồm cả ràng buộc chéo trường qua allOf) và các quy tắc kiểm tra liên bản ghi (validation_rules). Để kiểm tra: scripts/reproduce_all.py.",
 
   "changelog": [
+    {
+      "version": "1.3.1",
+      "changes": [
+        "Gỡ ràng buộc mâu thuẫn \"repeated_r\": {\"const\": false} với signer_version==\"rfc6979\" trong datasets.D3.row_schema.allOf để khớp quy tắc liên dòng D3-05 (Edge Case 5.1: ký lại cùng (key_id, msg_hash) dưới RFC 6979 tất định sinh cùng (r, s) nên repeated_r=true là hợp lệ; chỉ cấm trùng r khi msg_hash khác nhau)."
+      ]
+    },
     {
       "version": "1.3.0",
       "changes": [
@@ -555,7 +561,7 @@
           },
           {
             "if": { "properties": { "signer_version": { "const": "rfc6979" } }, "required": ["signer_version"] },
-            "then": { "properties": { "nonce_class": { "const": "deterministic" }, "repeated_r": { "const": false } } }
+            "then": { "properties": { "nonce_class": { "const": "deterministic" } } }
           }
         ]
       }
