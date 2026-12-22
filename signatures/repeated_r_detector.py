@@ -275,7 +275,7 @@ if __name__ == "__main__":
         with open(d3_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         for row in rows:
-            row["repeated_r"] = (row["repeated_r"] == "True")
+            row["repeated_r"] = (row["repeated_r"].strip().lower() == "true")
         metrics = evaluate_against_ground_truth(rows, group_by_key=True)
         print("  ", metrics)
         print(f"  precision={metrics.precision:.3f}, recall={metrics.recall:.3f} "

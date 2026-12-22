@@ -39,17 +39,51 @@ def _run_step(label: str, cmd: list[str]) -> None:
     print(f"[OK] {label} ({dt:.2f}s)")
 
 
+def _schema_types(prop: dict, defs: dict) -> set[str]:
+    if "$ref" in prop:
+        prop = defs[prop["$ref"].rsplit("/", 1)[-1]]
+    t = prop.get("type", ())
+    return {t} if isinstance(t, str) else set(t)
+
+
+def _coerce_csv_row(ds: str, row_idx: int, raw: dict[str, str], props: dict, defs: dict) -> dict:
+    obj: dict = {}
+    for col, val in raw.items():
+        if val == "":
+            obj[col] = None
+            continue
+        types = _schema_types(props[col], defs)
+        if "boolean" in types and "string" not in types:
+            assert val in ("true", "false"), f"{ds} row {row_idx}.{col} must be lowercase true/false, got {val!r}"
+            obj[col] = val == "true"
+        elif "integer" in types and "string" not in types:
+            obj[col] = int(val)
+        elif "number" in types and "string" not in types:
+            obj[col] = float(val)
+        elif types & {"array", "object"}:
+            obj[col] = json.loads(val)
+        else:
+            obj[col] = val
+    return obj
+
+
 def validate_all_datasets() -> None:
     print("\n=== [Schema & Secret Audit: D1–D7] ===")
     schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
     defs = schema["$defs"]
     placeholder_re = re.compile(r"\bTODO\b|\bTBD\b|cần xác minh", re.IGNORECASE)
+    seen_cves: set[str] = set()
+    modeled_cves = 0
+    d7_rows_count = 0
+    rfc_by_kr: dict[tuple[str, str], set[str]] = {}
+    rfc_by_km: dict[tuple[str, str], set[tuple[str, str]]] = {}
 
     for ds in ("D1", "D2", "D3", "D4", "D5", "D6", "D7"):
         defn = schema["datasets"][ds]
         path = ROOT_DIR / defn["file"]
         assert path.is_file() and path.stat().st_size > 0, f"{ds} missing or empty: {path}"
-        exp_cols = list(defn["row_schema"]["properties"].keys())
+        props = defn["row_schema"]["properties"]
+        exp_cols = list(props.keys())
         df = pd.read_csv(path, dtype=str, keep_default_na=False)
         act_cols = df.columns.tolist()
         assert act_cols == exp_cols, f"{ds} header mismatch: expected={exp_cols}, actual={act_cols}"
@@ -58,54 +92,35 @@ def validate_all_datasets() -> None:
                 assert forbidden not in act_cols, f"Forbidden secret column {forbidden} in {ds}"
             if "ground_truth_k" in act_cols:
                 assert (df["ground_truth_k"] == "").all(), f"{ds} must keep ground_truth_k empty on disk"
-        print(f"  [PASS] {ds:<3}: rows={len(df):<4} cols={len(act_cols):<3} file={defn['file']}")
 
-    # Full jsonschema row validation for D5 and D6
-    d5_val = jsonschema.Draft202012Validator({"$defs": defs, **schema["datasets"]["D5"]["row_schema"]})
-    with open(ROOT_DIR / schema["datasets"]["D5"]["file"], encoding="utf-8") as f:
-        for i, r in enumerate(csv.DictReader(f)):
-            obj = dict(r)
-            obj["seed"] = int(obj["seed"])
-            obj["signature_canonical"] = obj["signature_canonical"] == "true"
-            obj["matches_secure_policy"] = obj["matches_secure_policy"] == "true"
-            if obj["error_reason"] == "":
-                obj["error_reason"] = None
-            errs = list(d5_val.iter_errors(obj))
-            assert not errs, f"D5 row {i} schema error: {errs[0].message}"
+        validator = jsonschema.Draft202012Validator({"$defs": defs, **defn["row_schema"]})
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        for i, r in enumerate(rows):
+            obj = _coerce_csv_row(ds, i, r, props, defs)
+            if ds == "D7":
+                for k, v in obj.items():
+                    if v is not None:
+                        assert not placeholder_re.search(str(v)), f"D7-02 error: forbidden placeholder in row {i}.{k}"
+                assert obj["cve_id"] not in seen_cves, f"D7-01 duplicate cve_id={obj['cve_id']}"
+                seen_cves.add(obj["cve_id"])
+                if obj["reproduced_or_modeled"] in ("modeled_in_lab", "modeled_and_patched_ref_verified"):
+                    modeled_cves += 1
+            elif ds == "D3" and obj.get("signer_version") == "rfc6979":
+                rfc_by_kr.setdefault((obj["key_id"], obj["r"]), set()).add(obj["msg_hash"])
+                rfc_by_km.setdefault((obj["key_id"], obj["msg_hash"]), set()).add((obj["r"], obj["s"]))
+            errs = list(validator.iter_errors(obj))
+            assert not errs, f"{ds} row {i} schema error: {errs[0].message}"
+        if ds == "D7":
+            d7_rows_count = len(rows)
+        print(f"  [PASS] {ds:<3}: rows={len(rows):<4} cols={len(act_cols):<3} file={defn['file']}")
 
-    d6_val = jsonschema.Draft202012Validator({"$defs": defs, **schema["datasets"]["D6"]["row_schema"]})
-    with open(ROOT_DIR / schema["datasets"]["D6"]["file"], encoding="utf-8") as f:
-        for i, r in enumerate(csv.DictReader(f)):
-            obj = dict(r)
-            obj["value"] = float(obj["value"])
-            for k in ("trial", "seed"):
-                obj[k] = int(obj[k]) if obj.get(k, "") != "" else None
-            for k in ("ref_id", "notes", "component_version"):
-                if obj.get(k) == "":
-                    obj[k] = None
-            errs = list(d6_val.iter_errors(obj))
-            assert not errs, f"D6 row {i} schema error: {errs[0].message}"
-
-    d7_val = jsonschema.Draft202012Validator({"$defs": defs, **schema["datasets"]["D7"]["row_schema"]})
-    seen_cves: set[str] = set()
-    modeled_cves = 0
-    with open(ROOT_DIR / schema["datasets"]["D7"]["file"], encoding="utf-8") as f:
-        d7_rows = list(csv.DictReader(f))
-    for i, r in enumerate(d7_rows):
-        obj = dict(r)
-        if obj.get("ghsa_id") == "":
-            obj["ghsa_id"] = None
-        for k, v in obj.items():
-            if v is not None:
-                assert not placeholder_re.search(str(v)), f"D7-02 error: forbidden placeholder in row {i}.{k}"
-        assert obj["cve_id"] not in seen_cves, f"D7-01 duplicate cve_id={obj['cve_id']}"
-        seen_cves.add(obj["cve_id"])
-        errs = list(d7_val.iter_errors(obj))
-        assert not errs, f"D7 row {i} schema error: {errs[0].message}"
-        if obj["reproduced_or_modeled"] in ("modeled_in_lab", "modeled_and_patched_ref_verified"):
-            modeled_cves += 1
-    assert len(d7_rows) >= 4 and modeled_cves >= 2, f"D7-03 failed: rows={len(d7_rows)}, modeled={modeled_cves}"
-    print("  [PASS] Full jsonschema row checks passed for D5, D6 & D7 (0 errors).")
+    for (kid, r_val), msgs in rfc_by_kr.items():
+        assert len(msgs) == 1, f"D3-05 failed: rfc6979 distinct msg_hash shared r for key_id={kid}, r={r_val}"
+    for (kid, mh), rs_set in rfc_by_km.items():
+        assert len(rs_set) == 1, f"D3-05 failed: rfc6979 non-deterministic (r, s) for key_id={kid}, msg_hash={mh}"
+    assert d7_rows_count >= 4 and modeled_cves >= 2, f"D7-03 failed: rows={d7_rows_count}, modeled={modeled_cves}"
+    print("  [PASS] Full jsonschema row checks passed for D1–D7 (0 errors) + D3-05 verified.")
 
     reg_path = ROOT_DIR / "data" / "D2_track_a_regression_summary.csv"
     assert reg_path.is_file() and reg_path.stat().st_size > 0, f"Track A regression summary missing: {reg_path}"
