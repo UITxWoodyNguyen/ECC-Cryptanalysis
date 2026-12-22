@@ -1,6 +1,6 @@
 # Báo cáo Tổng hợp Chỉ số Thực nghiệm & Thống kê (`D1–D7`)
 
-> **Phạm vi & Nguyên tắc (`AGENTS.md` §2):** Mọi chỉ số, dải bit, kích thước mẫu, hệ số góc hồi quy và trạng thái kiểm chứng dưới đây được trích nguyên trạng từ bộ dữ liệu [`data/`](../data/) (schema [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.0`) và [`cve-corpus/cve_verification_summary.json`](../cve-corpus/cve_verification_summary.json).
+> **Phạm vi & Nguyên tắc (`AGENTS.md` §2):** Mọi chỉ số, dải bit, kích thước mẫu, hệ số góc hồi quy và trạng thái kiểm chứng dưới đây được trích nguyên trạng từ bộ dữ liệu [`data/`](../data/) (schema [`data/schema_definition.json`](../data/schema_definition.json) `v1.3.1`) và [`cve-corpus/cve_verification_summary.json`](../cve-corpus/cve_verification_summary.json).
 
 ---
 

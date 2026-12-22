@@ -37,7 +37,7 @@ Các thành phần được kiểm tra:
 | `validation/strict_validator.py` | Định nghĩa `v0_none`, `v1_oncurve`, `v2_oncurve_subgroup` và `v2_uniform_response`. |
 | `system-demos/ecdh-api/app.py`, `patched_app.py` | Hai cấu hình ECDH lab dùng làm baseline và đối chứng đã vá. |
 
-Schema v1.3.0 (`D1–D7`) coi D1 là nguồn curve và D4 là ma trận `point_id × validator_version`. D4 mang ground truth (`point_class`, `on_curve`, `point_order`, `subgroup_class`), kết quả thực tế/kỳ vọng, `match`, `oracle_type`, seed và `git_commit`. Schema yêu cầu khóa ngoại curve hợp lệ, đủ validator cho từng point trong run, cùng nhất quán giữa `match` và ma trận kỳ vọng. D6 hiện đã có metric Track D; phần dưới phân biệt dữ liệu đã ghi với độ bao phủ thực nghiệm còn thiếu.
+Schema v1.3.1 (`D1–D7`) coi D1 là nguồn curve và D4 là ma trận `point_id × validator_version`. D4 mang ground truth (`point_class`, `on_curve`, `point_order`, `subgroup_class`), kết quả thực tế/kỳ vọng, `match`, `oracle_type`, seed và `git_commit`. Schema yêu cầu khóa ngoại curve hợp lệ, đủ validator cho từng point trong run, cùng nhất quán giữa `match` và ma trận kỳ vọng. D6 hiện đã có metric Track D; phần dưới phân biệt dữ liệu đã ghi với độ bao phủ thực nghiệm còn thiếu.
 
 `generalized_crt` trong `crt_solver.py` hợp nhất cả các modulus không nguyên tố cùng nhau nếu các ràng buộc tương thích; trường hợp mâu thuẫn bị từ chối. Khi modulus tổng hợp chưa đủ để định danh ứng viên, module có đường hoàn tất bằng BSGS và kiểm chứng kết quả với public key. API helper cũ `recover_secret_via_crt` trong `subgroup_ecdlp.py` chọn riêng các modulus đôi một nguyên tố cùng nhau; không nên nhầm lẫn giới hạn đó với CRT tổng quát trong `crt_solver.py`.
 
@@ -114,7 +114,7 @@ Tóm lại, **đã có Track D D6 data nhưng chưa có trial-level `results/tra
 ## 9. Đối chiếu kỹ thuật các tham chiếu hệ thống và dữ liệu
 
 1. **Kiểm tra tính toàn vẹn dữ liệu và hợp đồng schema**
-   - [schema_definition.json](../data/schema_definition.json) (phiên bản `1.3.0`) quy định cấu trúc cho 7 tập dữ liệu `D1–D7` cùng khối `validation_rules` (các quy tắc `GEN-01..03`, `D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`, `D7-01..03`).
+   - [schema_definition.json](../data/schema_definition.json) (phiên bản `1.3.1`) quy định cấu trúc cho 7 tập dữ liệu `D1–D7` cùng khối `validation_rules` (các quy tắc `GEN-01..03`, `D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`, `D7-01..03`).
    - Phần mô tả đầu schema dẫn tới [reproduce_all.py](../scripts/reproduce_all.py), trong khi khối `validation_rules` ghi công cụ thực thi là `scripts/validate_datasets.py` (tệp này không có trong repository).
    - Hàm `validate_all_datasets` trong [reproduce_all.py](../scripts/reproduce_all.py) kiểm tra sự tồn tại, thứ tự cột khớp `row_schema.properties` cho `D1–D7`, kiểm tra không có cột bí mật (`secret_d`, `private_d`, `d_recovered`) hoặc `ground_truth_k` khác rỗng trên đĩa cho `D3`, `D5`, `D6`, `D7`, và chạy `jsonschema.Draft202012Validator` từng dòng cho `D5`, `D6`, `D7` (kèm `D7-01`..`D7-03`).
    - Các kiểm tra `jsonschema` từng dòng cho `D1–D4`, kiểm tra khóa chính/khóa ngoại liên bảng (`GEN-01`, `GEN-02`) và các quy tắc ràng buộc toán học/ma trận (`D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`) chưa được triển khai trong `validate_all_datasets`.
@@ -132,7 +132,7 @@ Tóm lại, **đã có Track D D6 data nhưng chưa có trial-level `results/tra
    - Khi ghi bản ghi CSV qua `ground_truth_rows`, trường `seed` được gán bằng `abs(hash(run_id)) % (2**31)`. Do `hash()` trong Python thay đổi theo `PYTHONHASHSEED` giữa các tiến trình và không tham gia vào quá trình sinh khóa hay thông điệp, giá trị `seed` này không tái lập được cùng tập chữ ký D3.
 
 5. **Tài liệu mô tả Track D và cấu trúc dữ liệu**
-   - [README.md](../README.md) mô tả cấu trúc các thành phần Track D (`validation/`, `system-demos/ecdh-api/`, `D4`/`D6`), hướng dẫn chạy Demo 2 ECDH trên `DEMO64` và danh mục dữ liệu `D1–D7` theo `schema_definition.json` `v1.3.0`.
+   - [README.md](../README.md) mô tả cấu trúc các thành phần Track D (`validation/`, `system-demos/ecdh-api/`, `D4`/`D6`), hướng dẫn chạy Demo 2 ECDH trên `DEMO64` và danh mục dữ liệu `D1–D7` theo `schema_definition.json` `v1.3.1`.
 
 6. **Kiểm tra biên thời hạn `exp` của JWT**
    - Cả [app.py](../system-demos/jwt-es256/app.py) và [patched_app.py](../system-demos/jwt-es256/patched_app.py) đều kiểm tra hết hạn token bằng biểu thức `int(payload["exp"]) < int(...)`.

@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Topic 14 – ECC Cryptanalysis · Track A, C, D**
-> Tài liệu tổng hợp và giải thích kết quả thực thi thực tế của [negative_control_test.ipynb](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/scripts/negative_control_test.ipynb) (Git commit `b7113661c977`, `SEED = 20261208`).
+> Tài liệu tổng hợp và giải thích kết quả thực thi thực tế của [negative_control_test.ipynb](../scripts/negative_control_test.ipynb) (Git commit `b7113661c977`, `SEED = 20261208`).
 > Toàn bộ bảng số liệu và biểu đồ $\log_{10}$ (Cell 6) được sinh và nhúng trực tiếp (inline) ngay trong notebook; quá trình chạy **không** xuất file CSV/PNG rời và **không** lưu bất kỳ khóa bí mật nào xuống đĩa theo quy chuẩn `docs/experimental_design.md` §1.5.
 
 ---
@@ -35,7 +35,7 @@ Thay vì dừng ở việc tấn công các tham số toy cố ý yếu, bộ đ
 - **Crypto backend:** `OpenSSL 4.0.3 29 Sep 2026`
 
 ### 1.2 Kiểm tra 14 dependency trong `requirements.txt` (`PASS`)
-Tất cả 14 thư viện trong [requirements.txt](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/requirements.txt) đều thỏa mãn ràng buộc phiên bản và import thành công trong môi trường `.venv`:
+Tất cả 14 thư viện trong [requirements.txt](../requirements.txt) đều thỏa mãn ràng buộc phiên bản và import thành công trong môi trường `.venv`:
 
 | Package | Installed | Requirement |
 |---|---|---|
@@ -68,7 +68,7 @@ Tất cả 14 thư viện trong [requirements.txt](file:///d:/UIT/NT219/ECC-Cryp
 ## 2. Kiểm toán Domain Parameters NIST P-256 & Guardrail §1.5 (Cell 4)
 
 ### 2.1 Báo cáo `validation/domain_checker.py` cho `P-256` (`overall = PASS`)
-`check_domain_parameters("P-256")` trong [domain_checker.py](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/validation/domain_checker.py) thực thi 13 kiểm tra và đạt **`overall = PASS`** (12 `[PASS]`, 1 `[INFO]`):
+`check_domain_parameters("P-256")` trong [domain_checker.py](../validation/domain_checker.py) thực thi 13 kiểm tra và đạt **`overall = PASS`** (12 `[PASS]`, 1 `[INFO]`):
 
 | Kiểm tra | Trạng thái | Kết quả quan sát |
 |---|---|---|
@@ -103,7 +103,7 @@ $$\text{ops}_\rho = \sqrt{\frac{\pi n}{2}}$$
 với quy đổi `SECONDS_PER_YEAR = 365.25 * 24 * 3600` và `UNIVERSE_AGE_YEARS = 1.38e10`.
 
 ### 3.1 Tốc độ phép toán đo trên máy cục bộ
-- **Python Pollard's Rho median throughput** (tính từ [D2_ecdlp_benchmarks.csv](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/data/D2_ecdlp_benchmarks.csv)): `521,983 group_ops/s` (`5.220e+05`)
+- **Python Pollard's Rho median throughput** (tính từ [D2_ecdlp_benchmarks.csv](../data/D2_ecdlp_benchmarks.csv)): `521,983 group_ops/s` (`5.220e+05`)
 - **OpenSSL P-256 scalar-mult throughput** (`measure(..., repeat=15, warmup=3)`): `4,941 scalar_muls/s` (`4.941e+03`)
 - **OpenSSL X25519 exchange throughput** (`measure(..., repeat=30, warmup=5)`): `7,223 exchanges/s` (`7.223e+03`)
 - **Mốc cụm tính toán giả định đối chiếu:** `1.000e+12 ops/s`
@@ -124,7 +124,7 @@ Ngay cả với cụm giả định $10^{12}$ phép toán/giây, thời gian k�
 
 ## 4. Track C Negative Control — ECDSA P-256 + RFC 6979 (Cell 8)
 
-Kiểm chứng bản vá sinh nonce tất định [rfc6979_signer.py](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/signatures/rfc6979_signer.py) trên đường cong **P-256 / SHA-256**:
+Kiểm chứng bản vá sinh nonce tất định [rfc6979_signer.py](../signatures/rfc6979_signer.py) trên đường cong **P-256 / SHA-256**:
 
 1. **Known-Answer Test (KAT) chuẩn RFC 6979 Phụ lục A.2.5 (`b"sample"`):**
    `BaseECDSASigner` sử dụng `RFC6979NonceStrategy()` khớp tuyệt đối cả ba giá trị chuẩn `(k, r, s)` (`PASS`).
@@ -132,7 +132,7 @@ Kiểm chứng bản vá sinh nonce tất định [rfc6979_signer.py](file:///d:
    Khóa lab tạm (`key_id = LAB-negctrl-p256-20261208`) được sinh trong RAM từ `PCG64(20261208)` (không ghi ra đĩa) và ký 200 thông điệp phân biệt `negctrl-p256|seed=20261208|idx={i}`:
    - **200/200** chữ ký đều hợp lệ qua cả `BaseECDSASigner.verify()` lẫn verifier độc lập `cryptography` (`ec.SECP256R1` + `ec.ECDSA(hashes.SHA256())`).
    - Số cặp trùng `r`: **`repeated_r = 0`** (`distinct_r = 200`).
-   - Bộ tấn công [nonce_reuse_attacker.py](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/signatures/nonce_reuse_attacker.py) (`recover_private_key()`) trả về **`recovery_success = False`**.
+   - Bộ tấn công [nonce_reuse_attacker.py](../signatures/nonce_reuse_attacker.py) (`recover_private_key()`) trả về **`recovery_success = False`**.
 3. **Ca biên idempotence (cùng thông điệp):**
    Ký `b"identical-negctrl-msg"` hai lần cho ra hai chữ ký trùng hệt `(r, s)` đúng theo tính tất định của RFC 6979, và `recover_private_key()` trả về **`recovery_success = False`** (do $H_1 = H_2 \Rightarrow s_1 = s_2$, không cho phép giải phương trình khôi phục $d$).
 
@@ -141,7 +141,7 @@ Kiểm chứng bản vá sinh nonce tất định [rfc6979_signer.py](file:///d:
 ## 5. Track D Negative Control — P-256 SP 800-56A & X25519 RFC 7748 (Cell 10 & 12)
 
 ### 5.1 NIST P-256 (Weierstrass, $h = 1$) theo SP 800-56A Rev. 3 (Cell 10)
-So sánh trực tiếp hàm `validate_public_key(pt, order=P256.q)` trong [ecc.py](file:///d:/UIT/NT219/ECC-Cryptanalysis/ECC-Cryptanalysis/curves/ecc.py) với `cryptography` (`ec.SECP256R1` + `ec.ECDH()`) trên khóa hợp lệ và 4 lớp điểm tấn công (trong đó điểm invalid-curve được tạo tất định trên $E'(a_{\text{P256}}, b' = b + 1 \bmod p)$):
+So sánh trực tiếp hàm `validate_public_key(pt, order=P256.q)` trong [ecc.py](../curves/ecc.py) với `cryptography` (`ec.SECP256R1` + `ec.ECDH()`) trên khóa hợp lệ và 4 lớp điểm tấn công (trong đó điểm invalid-curve được tạo tất định trên $E'(a_{\text{P256}}, b' = b + 1 \bmod p)$):
 
 | Lớp điểm (P-256) | `validate_public_key` | `cryptography ECDH` | Kỳ vọng |
 |---|---|---|---|

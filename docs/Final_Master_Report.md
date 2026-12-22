@@ -55,7 +55,7 @@ Các tài liệu giáo khoa thường nhấn mạnh độ khó $O(\sqrt{n})$ c�
 | **O3** | Chứng minh & vá lỗi Invalid-Curve / Small-Subgroup trên dịch vụ ECDH | `D4` (`360` dòng, `7` lớp điểm $\times$ `4` cấu hình kiểm tra), Bộ giải CRT, Demo 2 `DEMO64` (`10` truy vấn $\to$ giải mã AES-256-GCM $\to$ retest chặn `10/10`) |
 | **O4** | Chứng minh lưu trữ khóa (`TB5`) là một trục bảo mật độc lập | Đối chứng lưu trữ khóa rõ (trích xuất được khóa) $\to$ `Scrypt + AES-256-GCM` (chặn trích xuất khóa) trên cả 2 demo trong `D6` |
 | **O5** | Cung cấp đối chứng âm trên đường cong chuẩn P-256 và X25519 | Thực thi đối chứng âm trên P-256 và X25519 (vector kiểm chuẩn RFC, kiểm tra $8/8$ điểm bậc thấp cho kết quả toàn 0, ngoại suy $>10^{15}$ năm) |
-| **O6** | Xây dựng quy trình tái lập tự động & kho bằng chứng CVE ECC | Lược đồ `v1.3.0` (`D1–D7`), `D7` (`8` CVE xác minh), quy trình tái lập tự động 11 bước (đạt toàn bộ 11/11 bước kiểm định), môi trường container tái lập |
+| **O6** | Xây dựng quy trình tái lập tự động & kho bằng chứng CVE ECC | Lược đồ `v1.3.1` (`D1–D7`), `D7` (`8` CVE xác minh), quy trình tái lập tự động 11 bước (đạt toàn bộ 11/11 bước kiểm định), môi trường container tái lập |
 
 ### 1.4 Phạm vi & Ranh giới Đạo đức Thực nghiệm
 
@@ -109,7 +109,7 @@ Trong Static-Ephemeral ECDH, server giữ khóa tĩnh $(d, Q = dG)$ và nhận k
 
 ### 2.6 Kiến trúc Giải pháp Đề xuất (`Shared Core + 3 Nhánh Phân tích + D1–D7`)
 
-Hệ thống sử dụng một lõi số học dùng chung cho 3 nhánh nghiên cứu song song: **(1) Phân tích ECDLP tổng quát & Tham số miền yếu**, **(2) Phân tích Lỗi Nonce ECDSA, Ma trận Verifier (`D5`) & Lưu trữ khóa (`TB5`)**, và **(3) Phân tích Invalid-Curve / Small-Subgroup trên ECDH**, kết nối qua lược đồ **`D1–D7` (`v1.3.0`)**. Quy trình triển khai theo 5 giai đoạn tuần tự (Lõi dùng chung $\to$ Cơ chế tấn công & phòng vệ $\to$ Đường cong thử nghiệm có kiểm soát $\to$ Hai hệ thống demo JWT + ECDH $\to$ Đánh giá & Báo cáo) và tuân thủ chu trình kiểm soát: **Bản dễ tổn thương $\to$ Bằng chứng định lượng $\to$ Khắc phục $\to$ Kiểm thử lặp lại trên cùng tham số**, kèm đối chứng âm xuyên suốt trên P-256 và X25519.
+Hệ thống sử dụng một lõi số học dùng chung cho 3 nhánh nghiên cứu song song: **(1) Phân tích ECDLP tổng quát & Tham số miền yếu**, **(2) Phân tích Lỗi Nonce ECDSA, Ma trận Verifier (`D5`) & Lưu trữ khóa (`TB5`)**, và **(3) Phân tích Invalid-Curve / Small-Subgroup trên ECDH**, kết nối qua lược đồ **`D1–D7` (`v1.3.1`)**. Quy trình triển khai theo 5 giai đoạn tuần tự (Lõi dùng chung $\to$ Cơ chế tấn công & phòng vệ $\to$ Đường cong thử nghiệm có kiểm soát $\to$ Hai hệ thống demo JWT + ECDH $\to$ Đánh giá & Báo cáo) và tuân thủ chu trình kiểm soát: **Bản dễ tổn thương $\to$ Bằng chứng định lượng $\to$ Khắc phục $\to$ Kiểm thử lặp lại trên cùng tham số**, kèm đối chứng âm xuyên suốt trên P-256 và X25519.
 
 Để bảo đảm tính khách quan trước khi hợp nhất dữ liệu, nhóm áp dụng **đối chứng chéo theo vòng tròn** chỉ từ seed và mã nguồn (mỗi thành viên tái lập độc lập kết quả của một nhánh khác cùng phép tự xác thực `d·G == Q`) và 5 điểm giao tiếp kỹ thuật giữa các mô-đun dùng chung (tái sử dụng Pohlig–Hellman/CRT, kiểm định tham số miền, đối chứng toy curve, và quản lý lưu trữ khóa `TB5`).
 
@@ -131,7 +131,7 @@ flowchart TB
     end
 
     subgraph T3["Tầng 3: Dữ liệu Thống nhất, Đối chứng Âm & Tái lập"]
-        DS["Hệ dữ liệu D1–D7 (v1.3.0) & Kho 8 CVE ECC"]
+        DS["Hệ dữ liệu D1–D7 (v1.3.1) & Kho 8 CVE ECC"]
         NC["Đối chứng Âm: NIST P-256 & X25519<br/>(Tách lỗi triển khai khỏi bản thân đường cong)"]
         RP["Quy trình Kiểm định & Tái lập Tự động 11 bước<br/>(Xác thực d·G == Q, JSON Schema, 0 bí mật trên đĩa)"]
     end
