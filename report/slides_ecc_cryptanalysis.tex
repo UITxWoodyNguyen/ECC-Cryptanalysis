@@ -87,7 +87,7 @@
 \inappendixfalse
 \newcount\mainframenum
 \mainframenum=0
-\newcommand{\savedmainframes}{22}
+\newcommand{\savedmainframes}{25}
 \makeatletter
 \let\origappendix\appendix
 \renewcommand{\appendix}{%
@@ -472,69 +472,62 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 7: THỰC NGHIỆM D1–D2: OLS & ĐƯỜNG CONG BẬC TRƠN
+% SLIDE 7: THỰC NGHIỆM D1–D2: OLS & ĐƯỜNG CONG BẬC TRƠN (FULL-WIDTH HERO CHART)
 % ==============================================================================
 \begin{frame}{Thực nghiệm \code{D1–D2}: Hồi quy OLS \& Sụp đổ Đường cong Bậc trơn}
-  \begin{columns}[c]
-    \column{0.55\textwidth}
-      \begin{center}
-        \eccchartcard{0.96\textwidth}{d2_ecdlp_benchmarks.png}\\[3pt]
-        {\footnotesize\textcolor{neutral}{225 phép đo trên 53 đường cong (\code{D1}); hồi quy log--log theo $\ln(n)$ chính xác.}}
-      \end{center}
-    \column{0.42\textwidth}
-      \vspace{2pt}
-      \begin{center}
+  \centering
+  \eccchartcard[height=4.05cm]{0.95\textwidth}{d2_ecdlp_benchmarks.png}\par
+  \vspace{5pt}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      {\footnotesize
+      \setlength{\tabcolsep}{4.5pt}
+      \renewcommand{\arraystretch}{1.08}
+      \begin{tabular}{@{}l r r r l@{}}
+        \toprule
+        \textbf{Thuật toán} & \textbf{$n$} & \textbf{Slope} & \textbf{$R^2$} & \textbf{Kỳ vọng} \\
+        \midrule
+        \pos{BSGS} & 90 & \textbf{0.4763} & 0.9898 & $0.5$ \\
+        \pos{Pollard's Rho} & 60 & \textbf{0.4780} & 0.7923 & $0.5$ \\
+        Exhaustive & 10 & 1.0208 & 0.4169 & $1.0$ \\
+        \con{Pohlig--Hellman} & 65 & \con{0.1507} & 0.9589 & theo $q_{\max}$ \\
+        \bottomrule
+      \end{tabular}}
+    \column{0.45\textwidth}
+      \begin{exampleblock}{Đường cong bậc trơn (9 curve · 16–32 bit)}
         \footnotesize
-        \setlength{\tabcolsep}{3.5pt}
-        \renewcommand{\arraystretch}{1.22}
-        \begin{tabular}{@{}l r r r@{}}
-          \toprule
-          \textbf{Thuật toán} & \textbf{$n$} & \textbf{Slope} & \textbf{$R^2$} \\
-          \midrule
-          \pos{BSGS} & 90 & \textbf{0.4763} & 0.9898 \\
-          \pos{Pollard's Rho} & 60 & \textbf{0.4780} & 0.7923 \\
-          Exhaustive & 10 & 1.0208 & 0.4169 \\
-          \con{Pohlig--Hellman} & 65 & \con{0.1507} & 0.9589 \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-      \vspace{4pt}
-      \begin{exampleblock}{Đường cong bậc trơn (9 curve)}
-        \footnotesize
-        \begin{itemize}
-          \item Dải 16, 24, 32 bit ($q_{\max}\!\in\![5, 3079]$)
-          \item Tăng tốc \con{$4.82\times$ -- $1{,}624.96\times$} so với BSGS
-          \item Độ dài danh nghĩa không bù được $q_{\max}$ nhỏ
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item $q_{\max}\!\in\![5, 3079]$: tăng tốc \con{$4.82\times$ -- $1{,}624.96\times$}
+          \item 225 phép đo (\code{D1}: 53 curve), OLS theo $\ln(n)$
         \end{itemize}
       \end{exampleblock}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 8: POLLARD'S RHO DÀI HẠN 48–66 BIT
+% SLIDE 8: POLLARD'S RHO DÀI HẠN 48–66 BIT (FULL-WIDTH PANORAMIC CHART)
 % ==============================================================================
-\begin{frame}{Pollard's Rho Dài hạn (48--66 bit) \& Kiểm định Tham số Miền}
-  \begin{columns}[c]
-    \column{0.56\textwidth}
-      \begin{center}
-        \eccchartcard{0.96\textwidth}{d2_rho_overnight.png}\\[3pt]
-        {\footnotesize\textcolor{neutral}{4 worker · Distinguished Points · Tổng ngân sách chạy $9.991$ giờ.}}
-      \end{center}
-    \column{0.41\textwidth}
-      \begin{block}{Ngưỡng 64-bit vs. 66-bit}
+\begin{frame}{Pollard's Rho Dài hạn (48–66 bit) \& Kiểm định Tham số Miền}
+  \centering
+  \eccchartcard[height=3.95cm]{0.97\textwidth}{d2_rho_overnight.png}\par
+  \vspace{6pt}
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+      \begin{block}{Ngưỡng 64-bit vs. 66-bit (9.991 giờ · 4 workers)}
         \footnotesize
-        \begin{itemize}
-          \item \HL{48--64 bit (9/10):} Khôi phục thành công
-          \item \textbf{64-bit:} $4.39\!\times\!10^9$ bước · $6{,}627.43\,\text{s}$
-          \item \con{66-bit (âm tính):} $1.33\!\times\!10^{10}$ bước · $20{,}058.72\,\text{s}$ chưa hội tụ
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \HL{48–64 bit (9/10):} giải thành công ($6{,}627.43\,\text{s}$)
+          \item \con{66-bit (âm tính):} $1.33\!\times\!10^{10}$ bước · $20{,}058.72\,\text{s}$
         \end{itemize}
       \end{block}
-      \vspace{4pt}
-      \small\textbf{Phòng vệ (NIST SP 800-186):}
-      \begin{itemize}\footnotesize
-        \item Bộ kiểm định \textbf{13 tiêu chí}: nguyên tố Miller--Rabin 40 vòng ($>80$ bit)
-        \item Kháng dị thường ($\#E \neq p$), bậc nhúng $k > 50$, chỉ dùng curve chuẩn
-      \end{itemize}
+    \column{0.48\textwidth}
+      \begin{exampleblock}{Phòng vệ tham số (NIST SP 800-186)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item \textbf{13 tiêu chí:} Miller--Rabin 40 vòng ($>80$ bit)
+          \item Kháng dị thường $\#E \neq p$, bậc nhúng $k > 50$
+        \end{itemize}
+      \end{exampleblock}
   \end{columns}
 \end{frame}
 
@@ -578,7 +571,47 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 11: SYSTEM DEMO 1 — JWT ES256 (:8001 vs :8002)
+% SLIDE 11: KIẾN TRÚC CLIENT–SERVER & CẤU HÌNH MÁY CHỦ DEMO 1 (JWT ES256)
+% ==============================================================================
+\begin{frame}{Kiến trúc Client--Server \& Cấu hình Máy chủ Demo 1 (JWT ES256)}
+  \centering
+  \resizebox{0.95\textwidth}{!}{%
+  \begin{tikzpicture}[
+    cli/.style={draw=cryptoNavy!85,thick,rounded corners=3pt,fill=cryptoTint,text width=4.25cm,minimum height=1.75cm,align=left,font=\footnotesize\linespread{1.06}\selectfont,inner sep=4.5pt},
+    srvv/.style={draw=negative!85!black,thick,rounded corners=3pt,fill=negative!10,text width=5.95cm,minimum height=0.80cm,align=left,font=\footnotesize\linespread{1.04}\selectfont,inner sep=4pt},
+    srvp/.style={draw=positive,thick,rounded corners=3pt,fill=positive!8,text width=5.95cm,minimum height=0.80cm,align=left,font=\footnotesize\linespread{1.04}\selectfont,inner sep=4pt},
+    arrv/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,negative!85!black},
+    arrp/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,positive}
+  ]
+    \node[cli] (cli1) at (0,0) {\centerline{\textbf{\color{cryptoNavy}Client Độc lập (\code{127.0.0.1})}}\vspace{2pt}
+      1. HTTP Client (Bearer JWT)\\
+      2. Tách $(r,s)$, giải $k,d$ (RAM)\\
+      3. Ký giả \code{admin} \& Re-test};
+    \node[srvv, right=4.7cm of cli1, yshift=0.52cm] (s8001) {\con{Server Lỗi (:8001)} · \code{ThreadingHTTPServer}\\5 endpoints · Nonce cố định · bỏ \code{kid}};
+    \node[srvp, right=4.7cm of cli1, yshift=-0.52cm] (s8002) {\pos{Server Đã vá (:8002)} · \code{ThreadingHTTPServer}\\7 endpoints · RFC 6979 + Low-S · \code{TB5}};
+    \draw[arrv] ([yshift=0.52cm]cli1.east) -- node[above=1pt,font=\footnotesize,text=negative!85!black]{\code{POST /login}, \code{GET /admin/flag}} node[below=1pt,font=\footnotesize\bfseries,text=negative!85!black]{Trùng $r$ $\to$ giả mạo HTTP 200} (s8001.west);
+    \draw[arrp] ([yshift=-0.52cm]cli1.east) -- node[above=1pt,font=\footnotesize,text=positive]{\code{POST /login}, \code{GET /admin/flag}} node[below=1pt,font=\footnotesize\bfseries,text=positive]{$r$ riêng · cũ: 401 · user: 403} (s8002.west);
+  \end{tikzpicture}%
+  }
+  \par\vspace{8pt}
+  {\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{0.99\textwidth}{@{}P{2.6cm} L L@{}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{\con{Máy chủ Lỗi (:8001)}} & \textbf{\pos{Máy chủ Đã vá (:8002)}} \\
+    \midrule
+    Hạ tầng \& Miền & \code{ThreadingHTTPServer} \code{:8001}; P-256 (\code{ES256} 64B) & \code{ThreadingHTTPServer} \code{:8002}; P-256 + \textbf{Low-S} \\
+    Khóa \& Vòng đời & \code{Random(2026)}; 1 khóa tĩnh (\code{kid} cố định) & CSPRNG; TTL \code{3600s}, ân hạn \code{900s}, \code{kid} động \\
+    Nonce $k$ & \con{Cố định} \code{fixed\_nonce\_k} cho mọi token & \HL{RFC 6979} (\code{HMAC-SHA256}) + $s \le \lfloor n/2\rfloor$ \\
+    REST Endpoints & 5: \code{/health}, \code{/jwks}, \code{/login}, \code{/verify}, \code{/flag} & 7: + \code{/rotate-key}, \code{/revoke-key} (\code{compare\_digest}) \\
+    Verifier \& \code{TB5} & \con{Bỏ qua \code{kid}}; \code{{-}{-}keystore} tùy chọn & \HL{Bắt buộc \code{kid}}, $Q\!\in\!E$; \code{{-}{-}keystore-dir} mã hóa \\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: SYSTEM DEMO 1 — JWT ES256 (:8001 vs :8002)
 % ==============================================================================
 \begin{frame}{System Demo 1: Khai thác \& Vá Dịch vụ JWT ES256 (\code{:8001} vs \code{:8002})}
   \begin{columns}[T]
@@ -597,28 +630,43 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 12: HIỆU NĂNG RFC 6979 & BẢO VỆ LƯU TRỮ KHÓA TB5
+% SLIDE 13: HIỆU NĂNG RFC 6979 (FULL-WIDTH HERO CHART)
 % ==============================================================================
-\begin{frame}{Hiệu năng RFC 6979 \& Bảo mật Lưu trữ Khóa tại chỗ (\code{TB5}, \code{D6})}
-  \begin{columns}[T]
-    \column{0.485\textwidth}
-      \begin{center}
-        \tikz\node[draw=cryptoNavy!18,line width=0.5pt,fill=white,rounded corners=4pt,inner sep=3.5pt,minimum width=0.98\linewidth,minimum height=4.35cm]{%
-          \includegraphics[width=0.93\linewidth,height=4.0cm,keepaspectratio]{d6_rfc6979_overhead.png}%
-        };\\[6pt]
+\begin{frame}{Hiệu năng \& Độ tin cậy RFC 6979 trên $100{,}000$ Chữ ký (\code{D6})}
+  \centering
+  \eccchartcard[height=4.80cm]{0.95\textwidth}{d6_rfc6979_overhead.png}\par
+  \vspace{8pt}
+  \begin{tikzpicture}
+    \node[fill=cryptoTint,draw=positive!55,line width=0.55pt,rounded corners=4pt,inner xsep=10pt,inner ysep=6pt,font=\footnotesize] at (0,0) {%
+      \HL{+0.084\%} phụ trội ($1.0008\times$)
+      \quad·\quad \pos{0 / 100{,}000} trùng $r$
+      \quad·\quad \textbf{$161.93\,\mu\text{s}$/sig} OpenSSL (quét $341.25\,\text{ms}$)
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14: BẢO MẬT LƯU TRỮ KHÓA TẠI CHỖ TB5 (LARGE CHART + CALLOUTS)
+% ==============================================================================
+\begin{frame}{Bảo mật Lưu trữ Khóa tại chỗ: Trục Độc lập \code{TB5} (\code{D6})}
+  \begin{columns}[c]
+    \column{0.62\textwidth}
+      \centering
+      \eccchartcard[height=5.20cm]{0.97\textwidth}{d6_07_key_storage_access_bool_as_0_1.png}
+    \column{0.35\textwidth}
+      \begin{alertblock}{Lỗ hổng Keystore Plaintext}
         \footnotesize
-        \HL{Chi phí RFC 6979:} $1.0008\times$ (\textbf{$+0.084\%$})\\
-        {\textcolor{neutral}{100k chữ ký OpenSSL: $161.93\,\mu\text{s}$/sig · quét $341.25\,\text{ms}$}}
-      \end{center}
-    \column{0.485\textwidth}
-      \begin{center}
-        \tikz\node[draw=cryptoNavy!18,line width=0.5pt,fill=white,rounded corners=4pt,inner sep=3.5pt,minimum width=0.98\linewidth,minimum height=4.35cm]{%
-          \includegraphics[width=0.93\linewidth,height=4.0cm,keepaspectratio]{d6_07_key_storage_access_bool_as_0_1.png}%
-        };\\[6pt]
+        Dù đã bật RFC 6979 hay kiểm tra điểm đầy đủ, khóa lưu văn bản thuần vẫn bị trích xuất trực tiếp \textbf{(1.00)}.
+      \end{alertblock}
+      \vspace{8pt}
+      \begin{exampleblock}{Khắc phục ở ranh giới \code{TB5}}
         \footnotesize
-        \con{Trục độc lập \code{TB5}:} Keystore \code{plaintext} vẫn lộ khóa\\
-        \pos{Khắc phục:} \code{Scrypt}($2^{15},8,1$) + \code{AES-256-GCM} chặn 100\%
-      \end{center}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \code{Scrypt}($N\!=\!2^{15}, r\!=\!8, p\!=\!1$) + \code{AES-256-GCM}
+          \item Ràng buộc AAD \& siết quyền tệp
+          \item Kết quả: \HL{chặn 100\% (0.00)} trên cả Demo 1 \& Demo 2
+        \end{itemize}
+      \end{exampleblock}
   \end{columns}
 \end{frame}
 
@@ -628,45 +676,70 @@
 \sectiondivider{3}{Invalid-Curve trên ECDH \& Demo 2 (DEMO64)}{Khai thác tính chất $\lambda$ bỏ qua $b$, ghép nghiệm CRT và xác thực điểm theo NIST SP 800-56A}{\sectag{D4 · 360 phép đo}\;\sectag{DEMO64 :8003/:8004}\;\sectag{CRT}\;\sectag{SP 800-56A}}
 
 % ==============================================================================
-% SLIDE 14: CƠ CHẾ INVALID-CURVE & MA TRẬN D4
+% SLIDE 16: CƠ CHẾ INVALID-CURVE & MA TRẬN D4 (FULL-WIDTH HERO CHART)
 % ==============================================================================
 \begin{frame}{Cơ chế Invalid-Curve, Small-Subgroup \& Ma trận \code{D4}}\label{slide:invalid}
   \small
-  Do $\lambda$ không dùng $b$: gửi $P_i \in E'(a, b'_i)$ bậc nhỏ $r_i$ $\xrightarrow{\text{oracle}}$ tìm $d \bmod r_i$ $\xrightarrow{\text{CRT}}$ khôi phục $d$ khi $\operatorname{lcm}(r_i) \ge n$.
-  \vspace{4pt}
-  \begin{columns}[c]
-    \column{0.56\textwidth}
-      \begin{center}
-        \eccchartcard{0.96\textwidth}{d4_validator_heatmap.png}\\[2pt]
-        {\footnotesize\textcolor{neutral}{360 phép đo (\code{D4}): 90 điểm $\times$ 7 lớp $\times$ 4 cấu hình kiểm tra (khớp 360/360).}}
-      \end{center}
-    \column{0.41\textwidth}
-      \vspace{2pt}
-      \begin{center}
-        \footnotesize
-        \setlength{\tabcolsep}{4pt}
-        \renewcommand{\arraystretch}{1.26}
-        \begin{tabular}{@{}l c l@{}}
-          \toprule
-          \textbf{Cấp độ} & \textbf{Lọt lỗi} & \textbf{Hành vi chính} \\
-          \midrule
-          \con{\code{V0}} & \con{63/63} & Không kiểm tra đầu vào \\
-          \con{\code{V1}} & \con{10/10} & Chỉ check $E$; lọt nhóm con \\
-          \pos{\code{V2a}} & \HL{0/63} & Check đủ + lỗi phân biệt \\
-          \pos{\code{V2b}} & \HL{0/63} & Check đủ + lỗi đồng nhất \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-      \vspace{4pt}
-      \begin{itemize}\footnotesize
-        \item \textbf{Partial Validation:} $P\!\neq\!\mathcal{O},\; x,y\!\in\![0,p),\; P\!\in\!E$
-        \item \textbf{Full Validation:} bổ sung $n\cdot P = \mathcal{O}$ (bắt buộc khi $h>1$)
-      \end{itemize}
-  \end{columns}
+  Do $\lambda$ bỏ qua $b$: gửi $P_i \in E'(a, b'_i)$ bậc nhỏ $r_i$ $\xrightarrow{\text{oracle}}$ $d \bmod r_i$ $\xrightarrow{\text{CRT}}$ $d$ khi $\operatorname{lcm}(r_i) \ge n$.
+  \par\vspace{4pt}
+  \centering
+  \eccchartcard[height=4.20cm]{0.95\textwidth}{d4_validator_heatmap.png}\par
+  \vspace{5pt}
+  {\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabularx}{0.99\textwidth}{@{}P{2.55cm} P{2.25cm} L P{3.65cm}@{}}
+    \toprule
+    \textbf{Cấp (360 phép)} & \textbf{Lọt lỗi} & \textbf{Kiểm tra áp dụng} & \textbf{Phản hồi} \\
+    \midrule
+    \con{\code{V0}} / \con{\code{V1}} & \con{63/63} / \con{10/10} & Không kiểm / Chỉ check $E$ ($h\!>\!1$) & Phân biệt \\
+    \pos{\code{V2a}} / \pos{\code{V2b}} & \HL{0/63} / \HL{0/63} & $x,y\!\in\![0,p)$, $P\!\in\!E$, $\neq\!\mathcal{O}$, $nP\!=\!\mathcal{O}$ & Phân biệt / \textbf{Đồng nhất} \\
+    \bottomrule
+  \end{tabularx}}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 15: SYSTEM DEMO 2 — STATIC-ECDH DEMO64 (:8003 vs :8004)
+% SLIDE 16: KIẾN TRÚC CLIENT–SERVER & CẤU HÌNH MÁY CHỦ DEMO 2 (STATIC-ECDH)
+% ==============================================================================
+\begin{frame}{Kiến trúc Client--Server \& Cấu hình Máy chủ Demo 2 (Static-ECDH)}
+  \centering
+  \resizebox{0.95\textwidth}{!}{%
+  \begin{tikzpicture}[
+    cli/.style={draw=cryptoNavy!85,thick,rounded corners=3pt,fill=cryptoTint,text width=4.25cm,minimum height=1.75cm,align=left,font=\footnotesize\linespread{1.06}\selectfont,inner sep=4.5pt},
+    srvv/.style={draw=negative!85!black,thick,rounded corners=3pt,fill=negative!10,text width=5.95cm,minimum height=0.80cm,align=left,font=\footnotesize\linespread{1.04}\selectfont,inner sep=4pt},
+    srvp/.style={draw=positive,thick,rounded corners=3pt,fill=positive!8,text width=5.95cm,minimum height=0.80cm,align=left,font=\footnotesize\linespread{1.04}\selectfont,inner sep=4pt},
+    arrv/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,negative!85!black},
+    arrp/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,positive}
+  ]
+    \node[cli] (cli2) at (0,0) {\centerline{\textbf{\color{cryptoNavy}Client Độc lập (\code{127.0.0.1})}}\vspace{2pt}
+      1. \code{GET /params}, \code{POST (x,y)}\\
+      2. 10 điểm $E'(a,b'_i)$ \& BSGS\\
+      3. Ghép CRT, AES-GCM \& Re-test};
+    \node[srvv, right=4.7cm of cli2, yshift=0.52cm] (s8003) {\con{Server Lỗi (:8003)} · \code{ThreadingHTTPServer}\\\code{DEMO64} · tắt check điểm · lộ $S$ thô};
+    \node[srvp, right=4.7cm of cli2, yshift=-0.52cm] (s8004) {\pos{Server Đã vá (:8004)} · \code{ThreadingHTTPServer}\\Strict Validator 4 bước · ẩn $S$ thô};
+    \draw[arrv] ([yshift=0.52cm]cli2.east) -- node[above=1pt,font=\footnotesize,text=negative!85!black]{\code{POST /ecdh/exchange} (10 $P_i$)} node[below=1pt,font=\footnotesize\bfseries,text=negative!85!black]{Rò 73.94 bit · \code{verify}: HTTP 200} (s8003.west);
+    \draw[arrp] ([yshift=-0.52cm]cli2.east) -- node[above=1pt,font=\footnotesize,text=positive]{\code{POST /ecdh/exchange} (10 $P_i$)} node[below=1pt,font=\footnotesize\bfseries,text=positive]{Chặn 10/10: 400 · khóa cũ: 403} (s8004.west);
+  \end{tikzpicture}%
+  }
+  \par\vspace{8pt}
+  {\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{0.99\textwidth}{@{}P{2.6cm} L L@{}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{\con{Máy chủ Lỗi (:8003)}} & \textbf{\pos{Máy chủ Đã vá (:8004)}} \\
+    \midrule
+    Hạ tầng \& Miền & \code{ThreadingHTTPServer} \code{:8003}; \code{DEMO64} (\code{{-}{-}p256}) & \code{ThreadingHTTPServer} \code{:8004}; \code{DEMO64} (\code{{-}{-}p256}) \\
+    Điểm $G$ \& Khóa & $G$ mẫu không kiểm thuộc $E$; \code{Random(2026)} & \code{find\_generator()} + kiểm $G$; CSPRNG \\
+    Kiểm tra điểm & \con{Tắt} (\code{DISABLED\_VULNERABLE}); nhân $S=d\cdot P$ & \HL{4 bước}: $[0,p)$, $P\!\in\!E$, $\neq\!\mathcal{O}$, $nP\!=\!\mathcal{O}$; $S\!\neq\!\mathcal{O}$ \\
+    KDF \& Phản hồi & \code{SHA-256("sx:sy")}+HMAC; \con{lộ $S$ thô} (\code{{-}{-}oracle-only}) & Cùng KDF/MAC; \HL{ẩn $S$ thô}, chỉ trả MAC \\
+    Endpoints \& Mã & 4 endpoints: điểm lỗi \code{200}; lộ \code{recovered\_d} & 4 (+ đếm lỗi): điểm lỗi \code{400}, khóa cũ \code{403} \\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 17: SYSTEM DEMO 2 — STATIC-ECDH DEMO64 (:8003 vs :8004)
 % ==============================================================================
 \begin{frame}{System Demo 2: Khai thác \& Vá Static-ECDH (\code{DEMO64}, \code{:8003} vs \code{:8004})}
   \begin{columns}[T]
@@ -838,10 +911,11 @@
     };
 
     \node[anchor=south,font=\footnotesize] at ($(current page.south)+(0,0.65)$) {%
-      \hyperlink{slide:backup1}{\beamerbutton{Phụ lục 1: Rho \& Low-S}}\hspace{6pt}%
-      \hyperlink{slide:backup2}{\beamerbutton{Phụ lục 2: D5 \& 11/11 PASS}}\hspace{6pt}%
-      \hyperlink{slide:backup3}{\beamerbutton{Phụ lục 3: D7 \& AES-GCM}}\hspace{6pt}%
-      \hyperlink{slide:backup4}{\beamerbutton{Phụ lục 4: Giới hạn}}
+      \hyperlink{slide:backup1}{\beamerbutton{1: Rho \& Low-S}}\hspace{5pt}%
+      \hyperlink{slide:backup2}{\beamerbutton{2: Ma trận D5}}\hspace{5pt}%
+      \hyperlink{slide:backup3}{\beamerbutton{3: Phân bổ D7}}\hspace{5pt}%
+      \hyperlink{slide:backup_term}{\beamerbutton{4: AES-GCM \& 11/11}}\hspace{5pt}%
+      \hyperlink{slide:backup4}{\beamerbutton{5: Giới hạn}}
     };
   \end{tikzpicture}
 \end{frame}
@@ -871,12 +945,13 @@
       {\color{cryptoNavy!80}\small Chi tiết thuật toán Pollard's Rho \& ca biên Low-S, ma trận kiểm thử \code{D5},\\
       bằng chứng \code{D7} / AES-256-GCM và 5 giới hạn thực nghiệm}
     };
-    % 4 nút nhảy nhanh
+    % 5 nút nhảy nhanh
     \node[anchor=south,font=\footnotesize] at ($(current page.south)+(0,1.15)$) {%
-      \hyperlink{slide:backup1}{\beamerbutton{Backup 1: Rho \& Low-S}}\hspace{6pt}%
-      \hyperlink{slide:backup2}{\beamerbutton{Backup 2: D5 \& 11/11 PASS}}\hspace{6pt}%
-      \hyperlink{slide:backup3}{\beamerbutton{Backup 3: D7 \& AES-GCM}}\hspace{6pt}%
-      \hyperlink{slide:backup4}{\beamerbutton{Backup 4: Giới hạn}}
+      \hyperlink{slide:backup1}{\beamerbutton{1: Rho \& Low-S}}\hspace{5pt}%
+      \hyperlink{slide:backup2}{\beamerbutton{2: Ma trận D5}}\hspace{5pt}%
+      \hyperlink{slide:backup3}{\beamerbutton{3: Phân bổ D7}}\hspace{5pt}%
+      \hyperlink{slide:backup_term}{\beamerbutton{4: AES-GCM \& 11/11}}\hspace{5pt}%
+      \hyperlink{slide:backup4}{\beamerbutton{5: Giới hạn}}
     };
     \node[anchor=south,font=\footnotesize,text=neutral] at ($(current page.south)+(0,0.42)$)
       {ĐHQG-HCM · UIT · NT219.R11.ANTT · Nhóm Thành -- Tuấn -- Kiệt};
@@ -914,52 +989,45 @@
   \noindent\hyperlink{slide:ecdlp}{\beamerbutton{Về Slide ECDLP}} \quad \hyperlink{slide:nonce}{\beamerbutton{Về Slide Nonce}}
 \end{frame}
 
-% --- BACKUP 2: MA TRẬN D5 & REPRODUCE_ALL 11/11 ---
-\begin{frame}{Backup 2: Ma trận JWT Verifier (\code{D5}) \& Kiểm định 11/11 Bước}\label{slide:backup2}
-  \begin{columns}[T]
-    \column{0.485\textwidth}
-      \begin{center}
-        \tikz\node[draw=cryptoNavy!18,line width=0.5pt,fill=white,rounded corners=4pt,inner sep=3.5pt,minimum width=0.98\linewidth,minimum height=4.25cm]{%
-          \includegraphics[width=0.93\linewidth,height=3.95cm,keepaspectratio]{d5_jwt_verifier_matrix.png}%
-        };\\[5pt]
-        {\footnotesize\textcolor{neutral}{13 lớp token $\times$ 3 bộ xác thực (lỗi 10/13; vá \& \code{cryptography} 13/13).}}
-      \end{center}
-    \column{0.485\textwidth}
-      \begin{center}
-        \tikz\node[draw=cryptoNavy!45,line width=0.5pt,fill=black,rounded corners=2pt,inner sep=2pt,minimum width=0.98\linewidth,minimum height=4.25cm]{%
-          \includegraphics[width=0.95\linewidth,height=4.05cm,keepaspectratio]{06_reproduce_all_pass.png}%
-        };\\[5pt]
-        {\footnotesize\textcolor{neutral}{11/11 PASS · JSON Schema \code{D1–D7 (v1.3.1)} · quy tắc \code{D3-05}.}}
-      \end{center}
-  \end{columns}
-  \vspace{6pt}
-  \begin{center}\hyperlink{slide:motivation}{\beamerbutton{Về Slide Động lực}}\end{center}
+% --- BACKUP 2: MA TRẬN D5 (FULL-WIDTH HERO CHART) ---
+\begin{frame}{Backup 2: Ma trận Bộ xác thực JWT Verifier (\code{D5}, 39 phép đo)}\label{slide:backup2}
+  \centering
+  \eccchartcard[height=4.85cm]{0.95\textwidth}{d5_jwt_verifier_matrix.png}\par
+  \vspace{8pt}
+  {\footnotesize
+    13 lớp token $\times$ 3 cấu hình: \con{Bản lỗi 10/13} (lọt khóa lộ, thiếu \code{kid}, \code{kid} lạ) $\;\longrightarrow\;$ \HL{Bản vá \& \code{cryptography} 13/13}
+    \quad \hyperlink{slide:motivation}{\beamerbutton{Về Slide Động lực}}
+  }
 \end{frame}
 
-% --- BACKUP 3: PHÂN BỔ D7 & GIẢI MÃ PHIÊN AES-256-GCM ---
-\begin{frame}{Backup 3: Phân bổ Kho 8 CVE (\code{D7}) \& Giải mã AES-256-GCM}\label{slide:backup3}
-  \begin{columns}[T]
-    \column{0.485\textwidth}
-      \begin{center}
-        \tikz\node[draw=cryptoNavy!18,line width=0.5pt,fill=white,rounded corners=4pt,inner sep=3.5pt,minimum width=0.98\linewidth,minimum height=4.25cm]{%
-          \includegraphics[width=0.93\linewidth,height=3.95cm,keepaspectratio]{d7_cve_evidence_overview.png}%
-        };\\[5pt]
-        {\footnotesize\textcolor{neutral}{4 CVE ECDH/oracle · 3 CVE nonce ECDSA · 1 CVE biên EdDSA.}}
-      \end{center}
-    \column{0.485\textwidth}
-      \begin{center}
-        \tikz\node[draw=cryptoNavy!45,line width=0.5pt,fill=black,rounded corners=2pt,inner sep=2pt,minimum width=0.98\linewidth,minimum height=4.25cm]{%
-          \includegraphics[width=0.95\linewidth,height=4.05cm,keepaspectratio]{04_demo2_ecdh_decrypt_aes.png}%
-        };\\[5pt]
-        {\footnotesize\textcolor{neutral}{Demo 2 (:8003): xác minh khóa HTTP 200, giải mã AES-256-GCM.}}
-      \end{center}
-  \end{columns}
+% --- BACKUP 3: PHÂN BỔ D7 (FULL-WIDTH PANORAMIC CHART) ---
+\begin{frame}{Backup 3: Phân bổ Kho 8 CVE ECC Thực tế (\code{D7}, 2015–2026)}\label{slide:backup3}
+  \centering
+  \eccchartcard[height=4.40cm]{0.97\textwidth}{d7_cve_evidence_overview.png}\par
+  \vspace{8pt}
+  {\footnotesize
+    4 CVE ECDH/oracle · 3 CVE nonce ECDSA · 1 CVE biên EdDSA \quad|\quad \textbf{6 mô phỏng trực tiếp} + 2 lý thuyết HNP/kênh kề
+  }\par
   \vspace{6pt}
-  \begin{center}\hyperlink{slide:cve}{\beamerbutton{Về Slide Kho CVE}} \quad \hyperlink{slide:invalid}{\beamerbutton{Về Slide Invalid-Curve}}\end{center}
+  \hyperlink{slide:cve}{\beamerbutton{Về Slide Kho CVE}} \quad \hyperlink{slide:backup_term}{\beamerbutton{Xem AES-GCM \& 11/11}}
 \end{frame}
 
-% --- BACKUP 4: GIỚI HẠN THỰC NGHIỆM ---
-\begin{frame}{Backup 4: 5 Giới hạn Thực nghiệm (Minh bạch Khoa học)}\label{slide:backup4}
+% --- BACKUP 4: MINH CHỨNG AES-256-GCM & KIỂM ĐỊNH 11/11 ---
+\begin{frame}{Backup 4: Giải mã Phiên AES-256-GCM \& Kiểm định 11/11 Bước}\label{slide:backup_term}
+  \begin{columns}[T]
+    \column{0.485\textwidth}
+      \statuspill{negative!70}{negative!14}{\con{Demo 2 (:8003)} — Giải mã AES-256-GCM}\\[4pt]
+      \centering\eccscreenh{\textwidth}{4.55cm}{04_demo2_ecdh_decrypt_aes.png}
+    \column{0.485\textwidth}
+      \statuspill{positive!70}{positive!12}{\pos{Tái lập 11/11} — Schema \code{D1–D7 (v1.3.1)} · \code{D3-05}}\\[4pt]
+      \centering\eccscreenh{\textwidth}{4.55cm}{06_reproduce_all_pass.png}
+  \end{columns}
+  \vspace{6pt}
+  \begin{center}\hyperlink{slide:invalid}{\beamerbutton{Về Slide Invalid-Curve}} \quad \hyperlink{slide:motivation}{\beamerbutton{Về Slide Mở đầu}}\end{center}
+\end{frame}
+
+% --- BACKUP 5: GIỚI HẠN THỰC NGHIỆM ---
+\begin{frame}{Backup 5: 5 Giới hạn Thực nghiệm (Minh bạch Khoa học)}\label{slide:backup4}
   \vspace{4pt}
   \begin{center}
     \footnotesize
