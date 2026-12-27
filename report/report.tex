@@ -38,9 +38,9 @@
 % GIÃN DÒNG VÀ ĐỊNH DẠNG ĐOẠN VĂN
 % ==============================================================================
 \usepackage{setspace}
-\setstretch{1.15}
+\setstretch{1.18}
 \setlength{\parindent}{1cm}
-\setlength{\parskip}{0.15em}
+\setlength{\parskip}{0.26em}
 \raggedbottom
 \widowpenalty=10000
 \clubpenalty=10000
@@ -59,9 +59,9 @@
 \setlength{\@fpbot}{0pt plus 1fil}
 \makeatother
 
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \AtBeginDocument{%
     \setlength{\abovedisplayskip}{6pt}%
     \setlength{\belowdisplayskip}{6pt}%
@@ -73,7 +73,7 @@
 % DANH SÁCH (ENUMITEM) THEO CHUẨN TEMPLATE UIT
 % ==============================================================================
 \usepackage{enumitem}
-\setlist{itemsep=0.08em, topsep=0.15em, parsep=0em, partopsep=0em}
+\setlist{itemsep=0.14em, topsep=0.22em, parsep=0em, partopsep=0em}
 \setlist[itemize]{label=-}
 
 % ==============================================================================
@@ -129,7 +129,7 @@
     labelfont=bf,
     labelsep=period,
     justification=centering,
-    skip=4pt
+    skip=5pt
 }
 \setlength{\LTpre}{6pt}
 \setlength{\LTpost}{6pt}
@@ -347,7 +347,7 @@ Các tài liệu hàn lâm về mật mã thường trình bày cận độ ph�
 \section{Mục tiêu và Đóng góp Chính}
 Nghiên cứu này hướng tới xây dựng một phòng thí nghiệm phân tích mật mã ECC khép kín và có khả năng tái lập cao, giải quyết sáu mục tiêu trọng tâm được tổng hợp trong Bảng~\ref{tab:objectives}.
 
-\begin{table}[tbp]
+\begin{table}[H]
 \centering
 \caption{Mục tiêu nghiên cứu và kết quả thực nghiệm đạt được}
 \label{tab:objectives}
@@ -760,9 +760,9 @@ Phân tích bổ sung trên 9 đường cong bậc trơn 16, 24 và 32 bit ($q_{
 
 Bảng tổng hợp kết quả hồi quy OLS, mức tăng tốc Pohlig--Hellman trên 9 đường cong bậc trơn và tiến trình chạy dài hạn Pollard's Rho 48--66 bit trích trực tiếp từ dữ liệu thực nghiệm được ghi nhận tại Hình~\ref{fig:scr_track_a}.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
-    \eccscreen[0.76\textwidth]{09_track_a_smooth_overnight.png}{Tổng hợp OLS, Pohlig-Hellman và Rho 48-66 bit}
+    \eccscreen[0.72\textwidth]{09_track_a_smooth_overnight.png}{Tổng hợp OLS, Pohlig-Hellman và Rho 48-66 bit}
     \caption[Tổng hợp hồi quy OLS, Pohlig--Hellman và Pollard's Rho 48--66 bit]{Ảnh chụp cửa sổ thực thi tổng hợp hồi quy OLS, tăng tốc Pohlig--Hellman và Pollard's Rho 48--66 bit}
     \label{fig:scr_track_a}
 \end{figure}
@@ -787,48 +787,90 @@ Kết quả chạy kiểm thử tự động bộ phát hiện lặp $r$, xác m
     \label{fig:scr_track_c_tests}
 \end{figure}
 
-Kiến trúc hai tiến trình độc lập của hệ thống minh họa thứ nhất (Dịch vụ xác thực JWT ES256) được thể hiện tại Hình~\ref{fig:arch_demo_jwt}. Khi gửi yêu cầu tới phiên bản dễ tổn thương (cổng 8001), kẻ tấn công thu thập hai JWT hợp lệ của tài khoản \texttt{alice} và \texttt{mallory} có chung giá trị $r$, từ đó khôi phục hoàn toàn khóa bí mật $d$ trong bộ nhớ tạm (xác thực $d \cdot G = Q$), tự ký token giả mạo \texttt{role="admin"} và truy cập thành công tài nguyên bảo vệ với mã phản hồi HTTP \textbf{200}. Ngược lại, trên phiên bản đã vá (cổng 8002) kết hợp RFC 6979, xoay khóa (\texttt{kid} mới) và mã hóa keystore tại chỗ \texttt{TB5}, các token mới phát sinh đều có $r$ phân biệt (tấn công khôi phục thất bại), token giả mạo từ khóa cũ bị từ chối với HTTP \textbf{401} và tài khoản thường bị từ chối truy cập đặc quyền với HTTP \textbf{403}. Song song đó, phép đối chứng ma trận 39 phép thử bộ xác thực JWT (\texttt{D5}, 13 lớp token $\times$ 3 bộ xác thực, Hình~\ref{fig:d5_verifier}) chỉ ra phiên bản lỗi chỉ đáp ứng $10/13$ tiêu chí chính sách (để lọt token giả mạo khóa lộ, thiếu \texttt{kid} và \texttt{kid} không xác định), trong khi phiên bản đã vá và thư viện tham chiếu chuẩn \texttt{cryptography} đều đạt trọn vẹn $13/13$.
+Kiến trúc Client--Server hai tiến trình độc lập của hệ thống minh họa thứ nhất (Dịch vụ xác thực JWT ES256) được thể hiện tại Hình~\ref{fig:arch_demo_jwt}, còn chi tiết cấu hình kỹ thuật và bảo mật giữa hai máy chủ cổng \texttt{8001} và \texttt{8002} được đối chiếu tại Bảng~\ref{tab:demo1_server_cfg}. Khi gửi yêu cầu tới phiên bản dễ tổn thương (cổng 8001), kẻ tấn công thu thập hai JWT hợp lệ của tài khoản \texttt{alice} và \texttt{mallory} có chung giá trị $r$, từ đó khôi phục hoàn toàn khóa bí mật $d$ trong bộ nhớ tạm (xác thực $d \cdot G = Q$), tự ký token giả mạo \texttt{role="admin"} và truy cập thành công tài nguyên bảo vệ với mã phản hồi HTTP \textbf{200}. Ngược lại, trên phiên bản đã vá (cổng 8002) kết hợp RFC 6979, xoay khóa (\texttt{kid} mới) và mã hóa keystore tại chỗ \texttt{TB5}, các token mới phát sinh đều có $r$ phân biệt (tấn công khôi phục thất bại), token giả mạo từ khóa cũ bị từ chối với HTTP \textbf{401} và tài khoản thường bị từ chối truy cập đặc quyền với HTTP \textbf{403}. Song song đó, phép đối chứng ma trận 39 phép thử bộ xác thực JWT (\texttt{D5}, 13 lớp token $\times$ 3 bộ xác thực, Hình~\ref{fig:d5_verifier}) chỉ ra phiên bản lỗi chỉ đáp ứng $10/13$ tiêu chí chính sách (để lọt token giả mạo khóa lộ, thiếu \texttt{kid} và \texttt{kid} không xác định), trong khi phiên bản đã vá và thư viện tham chiếu chuẩn \texttt{cryptography} đều đạt trọn vẹn $13/13$.
 
 \begin{figure}[tbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    cli/.style={draw=orange!80!black, thick, rounded corners=4pt, fill=orange!8, align=center, font=\footnotesize\linespread{1.08}\selectfont, inner sep=6pt, minimum width=5.4cm},
-    vuln/.style={draw=red!75!black, thick, rounded corners=4pt, fill=red!6, align=center, font=\footnotesize\linespread{1.08}\selectfont, inner sep=6pt, minimum width=7.2cm},
-    patch/.style={draw=teal!70!black, thick, rounded corners=4pt, fill=teal!8, align=center, font=\footnotesize\linespread{1.08}\selectfont, inner sep=6pt, minimum width=7.2cm},
-    revarr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, red!70!black},
-    okarr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, teal!70!black}
+    hdr/.style={font=\footnotesize\bfseries, align=center, inner sep=3pt},
+    cmod/.style={draw=orange!80!black, thick, rounded corners=3pt, fill=white, align=center, font=\scriptsize\linespread{1.10}\selectfont, inner sep=5pt, text width=4.3cm, minimum height=1.35cm},
+    vuln/.style={draw=red!75!black, thick, rounded corners=4pt, fill=red!6, align=left, font=\scriptsize\linespread{1.15}\selectfont, inner sep=7pt, text width=7.55cm},
+    patch/.style={draw=teal!70!black, thick, rounded corners=4pt, fill=teal!7, align=left, font=\scriptsize\linespread{1.15}\selectfont, inner sep=7pt, text width=7.55cm},
+    zone_c/.style={draw=orange!75!black, dashed, thick, rounded corners=6pt, fill=orange!4, inner sep=7pt},
+    zone_s/.style={draw=uitblue!65, dashed, thick, rounded corners=6pt, fill=uitblue!2, inner sep=7pt},
+    proto/.style={draw=uitblue!60, rounded corners=3pt, fill=uitblue!6, font=\scriptsize\bfseries, text=uitblue, align=center, inner xsep=7pt, inner ysep=4pt},
+    reqarr/.style={-{Stealth[length=2.1mm]}, thick, red!72!black},
+    resarr/.style={{Stealth[length=2.1mm]}-, thick, red!55!black, dashed},
+    okreq/.style={-{Stealth[length=2.1mm]}, thick, teal!72!black},
+    okres/.style={{Stealth[length=2.1mm]}-, thick, teal!55!black, dashed},
+    iarr/.style={-{Stealth[length=1.9mm]}, semithick, orange!80!black}
 ]
-\node[cli, text width=4.9cm, minimum height=5.4cm] (client) at (2.70, 2.80) {
-    \textbf{Tiến trình Client / Attacker}\\[0.25cm]
-    1. Đăng nhập lấy 2 JWT (\texttt{alice}, \texttt{mallory})\\[0.12cm]
-    2. Phát hiện chung $r = x(kG) \bmod n$\\[0.12cm]
-    3. Giải $k, d$ trong RAM ($d \cdot G = Q$)\\[0.12cm]
-    4. Ký token giả mạo \texttt{role="admin"}\\[0.12cm]
-    5. \emph{Identical Re-test} trên cổng 8002
-};
+% --- Tầng Client (relative positioning) ---
+\node[cmod] (c2) at (0, 0) {\textbf{2. Phân tích \& Khôi phục RAM}\\Tách $(r, s)$ từ 2 JWT trùng $r$\\Giải $k, d$ ($d \cdot G = Q$; 0 bí mật ghi đĩa)};
+\node[cmod, above=0.45cm of c2] (c1) {\textbf{1. HTTP Client (Loopback)}\\Gửi \texttt{POST}/\texttt{GET} kèm Bearer JWT\\chỉ tới \texttt{127.0.0.1} (:8001 / :8002)};
+\node[cmod, below=0.45cm of c2] (c3) {\textbf{3. Giả mạo \& Identical Re-test}\\Tự ký JWT \texttt{role="admin"}\\Chạy đối chứng cùng kịch bản trên \texttt{:8002}};
+\node[hdr, text=orange!80!black, above=0.28cm of c1] (chdr) {Tầng Client (Tiến trình Độc lập)};
+\draw[iarr] (c1.south) -- (c2.north);
+\draw[iarr] (c2.south) -- (c3.north);
+\begin{scope}[on background layer]
+    \node[zone_c, fit=(chdr)(c1)(c2)(c3)] (zclient) {};
+\end{scope}
 
-\node[vuln, text width=6.7cm, minimum height=2.25cm] (srv_v) at (12.40, 4.35) {
-    \textbf{Máy chủ Dễ tổn thương (Loopback \texttt{:8001})}\\[0.12cm]
-    Endpoints: \texttt{/auth/login}, \texttt{/jwks}, \texttt{/admin/flag}\\
-    Ký P-256 dùng \textbf{nonce cố định}, bỏ kiểm tra \texttt{kid},\\
-    cho phép lưu keystore dạng \texttt{plaintext} (\texttt{TB5})
+% --- Tầng Server (cách Client 5.6cm để chừa hành lang mũi tên rộng rãi) ---
+\node[vuln, right=5.6cm of c2, yshift=1.80cm] (srv_v) {%
+    \centerline{\textbf{\color{red!75!black}Máy chủ Dễ tổn thương (\texttt{127.0.0.1:8001})}}\vspace{3pt}
+    \textbf{Hạ tầng:} \texttt{ThreadingHTTPServer} · 5 endpoints (\texttt{/health}, \texttt{/jwks}, \texttt{/auth/login}, \texttt{/auth/verify}, \texttt{/admin/flag})\\
+    \textbf{Lõi ký:} P-256 · \textbf{Nonce cố định $k$} · không Low-S · \texttt{kid} tĩnh\\
+    \textbf{Verifier \& Lưu trữ:} Bỏ qua \texttt{kid} · keystore tùy chọn (\texttt{plaintext}/\texttt{encrypted})
 };
-
-\node[patch, text width=6.7cm, minimum height=2.25cm] (srv_p) at (12.40, 1.25) {
-    \textbf{Máy chủ Đã vá (Loopback \texttt{:8002})}\\[0.12cm]
-    Endpoints: \texttt{/auth/login}, \texttt{/jwks}, \texttt{/admin/flag}\\
-    Bật \textbf{RFC 6979} (Low-S) + \textbf{Xoay khóa \texttt{kid}} +\\
-    \textbf{Strict Verifier} + \textbf{Keystore \texttt{Scrypt + AES-256-GCM}}
+\node[patch, below=0.95cm of srv_v] (srv_p) {%
+    \centerline{\textbf{\color{teal!70!black}Máy chủ Đã vá (\texttt{127.0.0.1:8002})}}\vspace{3pt}
+    \textbf{Hạ tầng:} \texttt{ThreadingHTTPServer} · 7 endpoints (+ \texttt{/admin/rotate-key}, \texttt{/admin/revoke-key})\\
+    \textbf{Lõi ký:} P-256 · \textbf{RFC 6979} (\texttt{HMAC-SHA256}) + Low-S · TTL \texttt{3600s} / ân hạn \texttt{900s}\\
+    \textbf{Verifier \& Lưu trữ:} Bắt buộc \texttt{kid} hợp lệ + \textbf{\texttt{Scrypt + AES-256-GCM} (\texttt{TB5})}
 };
+\node[hdr, text=uitblue, above=0.28cm of srv_v] (shdr) {Tầng Server (Hai Máy chủ HTTP Đa luồng)};
+\begin{scope}[on background layer]
+    \node[zone_s, fit=(shdr)(srv_v)(srv_p)] (zsrv) {};
+\end{scope}
 
-\draw[revarr] (5.40, 4.35) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=red!75!black, text width=3.1cm, align=center] {2 JWT trùng $r$\\ $\to$ Token giả: HTTP 200} (8.80, 4.35);
-\draw[okarr] (5.40, 1.25) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=teal!75!black, text width=3.1cm, align=center] {Khóa cũ: HTTP 401\\User thường: HTTP 403} (8.80, 1.25);
+% --- Hành lang giao tiếp HTTP/1.1 (nằm hoàn toàn trong khoảng trống 5.6cm) ---
+\coordinate (gap_mid) at ($ (zclient.east)!0.5!(zsrv.west) $);
+\node[proto] (mid) at (gap_mid |- {$ (srv_v.south)!0.5!(srv_p.north) $}) {HTTP/1.1 JSON · Bearer\\(\texttt{127.0.0.1})};
+
+\draw[reqarr] ([yshift=0.38cm]zclient.east |- srv_v.west) -- node[above=2pt, font=\scriptsize, text=red!75!black, align=center] {\texttt{POST /auth/login}\\\texttt{GET /admin/flag}} ([yshift=0.38cm]srv_v.west);
+\draw[resarr] ([yshift=-0.38cm]zclient.east |- srv_v.west) -- node[below=2pt, font=\scriptsize\bfseries, text=red!75!black, align=center] {2 JWT trùng $r$\\token giả: HTTP 200} ([yshift=-0.38cm]srv_v.west);
+
+\draw[okreq] ([yshift=0.38cm]zclient.east |- srv_p.west) -- node[above=2pt, font=\scriptsize, text=teal!75!black, align=center] {\texttt{POST /auth/login}\\\texttt{GET /admin/flag}} ([yshift=0.38cm]srv_p.west);
+\draw[okres] ([yshift=-0.38cm]zclient.east |- srv_p.west) -- node[below=2pt, font=\scriptsize\bfseries, text=teal!75!black, align=center] {$r$ phân biệt · khóa cũ: 401\\user thường: 403} ([yshift=-0.38cm]srv_p.west);
 \end{tikzpicture}%
 }
-\caption{Kiến trúc 2 tiến trình của System Demo 1 (Dịch vụ Xác thực JWT ES256)}
+\caption[Kiến trúc Client--Server của System Demo 1 (JWT ES256)]{Kiến trúc Client--Server hai tiến trình của System Demo 1 (Dịch vụ Xác thực JWT \texttt{ES256})}
 \label{fig:arch_demo_jwt}
 \end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Chi tiết cấu hình hai máy chủ HTTP của System Demo 1 (Dịch vụ JWT \texttt{ES256})}
+\label{tab:demo1_server_cfg}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}P{2.8cm} L L@{}}
+\toprule
+\textbf{Thành phần cấu hình} & \textbf{Máy chủ Dễ tổn thương (\texttt{:8001})} & \textbf{Máy chủ Đã vá (\texttt{:8002})} \\
+\midrule
+Hạ tầng mạng \& Đa luồng & \texttt{ThreadingHTTPServer}, bind \texttt{127.0.0.1:8001}, HTTP/1.1 JSON (\texttt{application/json; charset=utf-8}), tắt log mặc định & \texttt{ThreadingHTTPServer}, bind \texttt{127.0.0.1:8002}, HTTP/1.1 JSON (\texttt{application/json; charset=utf-8}), tắt log mặc định \\
+Đường cong \& Chữ ký & NIST P-256 (\texttt{secp256r1}, FIPS 186-5); JWS \texttt{ES256} 64 byte (\texttt{r||s} big-endian), băm SHA-256 rút gọn theo bit bậc $n$ & Cùng tham số P-256 và định dạng JWS \texttt{ES256} 64 byte; bổ sung chuẩn hóa \textbf{Low-S} ($s \le \lfloor n/2 \rfloor$) \\
+Sinh khóa \& Vòng đời & \texttt{random.Random(seed=2026)}, 1 khóa tĩnh (\texttt{kid="jwt-es256-signing-key"}), không xoay hay thu hồi khóa & CSPRNG \texttt{secrets.randbelow} ($d \in [2, n-2]$); 3 trạng thái (\texttt{active}, \texttt{verify\_only}, \texttt{revoked}); TTL \texttt{3600 s}, ân hạn \texttt{900 s}; \texttt{kid} động \\
+Sinh Nonce $k$ & \textbf{Cố định} 1 giá trị \texttt{fixed\_nonce\_k} tái sử dụng cho mọi token; không chuẩn hóa Low-S & Tất định theo \textbf{RFC 6979} (\texttt{HMAC-DRBG} SHA-256 từ $d$ và $H(m)$); không tái dùng $k$ giữa các thông điệp khác nhau \\
+Điểm cuối REST API & 5 endpoints: \texttt{GET /health}, \texttt{/jwks}, \texttt{/admin/flag}; \texttt{POST /auth/login} (chỉ cấp \texttt{role="user"}, TTL \texttt{3600 s}, \texttt{jti}), \texttt{/auth/verify} & Giữ đủ 5 endpoints + bổ sung \texttt{POST /admin/rotate-key}, \texttt{/admin/revoke-key} bảo vệ bằng \texttt{X-Admin-Rotation-Token} (24 byte URL-safe, so sánh \texttt{hmac.compare\_digest}) \\
+Chính sách Verifier & Kiểm 3 phần JWT, \texttt{alg="ES256"}, chữ ký và \texttt{exp}; \textbf{bỏ qua \texttt{kid}}, không kiểm tra trạng thái thu hồi & Bắt buộc \texttt{alg="ES256"} và \texttt{kid} tồn tại/chưa thu hồi; kiểm tra điểm công khai $Q \neq \mathcal{O}, Q \in E$; kiểm chữ ký và \texttt{exp} \\
+Lưu trữ khóa (\texttt{TB5}) & Tùy chọn tệp đơn (\texttt{{-}{-}keystore}) ở chế độ \texttt{plaintext} hoặc \texttt{encrypted} & Thư mục keystore (\texttt{{-}{-}keystore-dir}), lưu từng khóa \texttt{<kid>.json}, \textbf{bắt buộc mã hóa \texttt{Scrypt + AES-256-GCM}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 Minh chứng thực thi trực tiếp kịch bản tấn công trên cổng \texttt{8001} (chiếm quyền \texttt{admin}, HTTP \textbf{200}) và kịch bản kiểm thử lặp lại sau vá trên cổng \texttt{8002} (khóa cũ HTTP \textbf{401}, người dùng thường HTTP \textbf{403}) lần lượt được trình bày tại Hình~\ref{fig:scr_demo1_attack} và Hình~\ref{fig:scr_demo1_retest}.
 
@@ -903,84 +945,125 @@ Kết quả kiểm thử 360 phép đo trên 90 điểm chia làm 7 lớp và 4 
     \label{fig:d4_heatmap}
 \end{figure}
 
-Trên hệ thống minh họa thứ hai vận hành Static-ECDH với đường cong nguyên tố 64 bit \texttt{DEMO64} (Hình~\ref{fig:arch_demo_ecdh}), chỉ cần gửi \textbf{10 truy vấn} điểm đường cong không hợp lệ tới máy chủ dễ tổn thương (cổng 8003), tích mô-đun CRT thu được đạt $M = 18156735827524411745901$ (74 bit $\ge$ 64 bit), làm rò rỉ $73.9429$ bit thông tin (Hình~\ref{fig:crt_progress} và Hình~\ref{fig:ecdh_bits}) và khôi phục trọn vẹn khóa riêng tĩnh $d$ thỏa $d \cdot G = Q_{\text{pub}}$ (HTTP \textbf{200}), từ đó giải mã và giả mạo thành công thông điệp phiên \textbf{AES-256-GCM} của máy khách hợp lệ. Thử nghiệm bổ sung theo mô hình truy vấn thuần túy trên 5 cặp khóa ngẫu nhiên cũng đạt tỷ lệ khôi phục $5/5$ ($100\%$). Khi thực hiện lặp lại kịch bản trên phiên bản đã vá (cổng 8004) kích hoạt kiểm tra điểm đầy đủ, toàn bộ $10/10$ điểm lỗi bị từ chối với HTTP \textbf{400} ($0.0$ bit rò rỉ) và khóa khôi phục cũ bị vô hiệu hóa ở mức HTTP \textbf{403}.
+Trên hệ thống minh họa thứ hai vận hành Static-ECDH theo mô hình Client--Server với đường cong nguyên tố 64 bit \texttt{DEMO64} (Hình~\ref{fig:arch_demo_ecdh}; chi tiết cấu hình hai máy chủ đối chiếu tại Bảng~\ref{tab:demo2_server_cfg}), chỉ cần gửi \textbf{10 truy vấn} điểm đường cong không hợp lệ tới máy chủ dễ tổn thương (cổng 8003), tích mô-đun CRT thu được đạt $M = 18156735827524411745901$ (74 bit $\ge$ 64 bit), làm rò rỉ $73.9429$ bit thông tin (Hình~\ref{fig:crt_progress} và Hình~\ref{fig:ecdh_bits}) và khôi phục trọn vẹn khóa riêng tĩnh $d$ thỏa $d \cdot G = Q_{\text{pub}}$ (HTTP \textbf{200}), từ đó giải mã và giả mạo thành công thông điệp phiên \textbf{AES-256-GCM} của máy khách hợp lệ. Thử nghiệm bổ sung theo mô hình truy vấn thuần túy trên 5 cặp khóa ngẫu nhiên cũng đạt tỷ lệ khôi phục $5/5$ ($100\%$). Khi thực hiện lặp lại kịch bản trên phiên bản đã vá (cổng 8004) kích hoạt kiểm tra điểm đầy đủ, toàn bộ $10/10$ điểm lỗi bị từ chối với HTTP \textbf{400} ($0.0$ bit rò rỉ) và khóa khôi phục cũ bị vô hiệu hóa ở mức HTTP \textbf{403}.
 
 \begin{figure}[tbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    cli/.style={draw=orange!80!black, thick, rounded corners=4pt, fill=orange!8, align=center, font=\footnotesize\linespread{1.08}\selectfont, inner sep=6pt, minimum width=5.4cm},
-    vuln/.style={draw=red!75!black, thick, rounded corners=4pt, fill=red!6, align=center, font=\footnotesize\linespread{1.08}\selectfont, inner sep=6pt, minimum width=7.2cm},
-    patch/.style={draw=teal!70!black, thick, rounded corners=4pt, fill=teal!8, align=center, font=\footnotesize\linespread{1.08}\selectfont, inner sep=6pt, minimum width=7.2cm},
-    revarr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, red!70!black},
-    okarr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, teal!70!black}
+    hdr/.style={font=\footnotesize\bfseries, align=center, inner sep=3pt},
+    cmod/.style={draw=orange!80!black, thick, rounded corners=3pt, fill=white, align=center, font=\scriptsize\linespread{1.10}\selectfont, inner sep=5pt, text width=4.3cm, minimum height=1.35cm},
+    vuln/.style={draw=red!75!black, thick, rounded corners=4pt, fill=red!6, align=left, font=\scriptsize\linespread{1.15}\selectfont, inner sep=7pt, text width=7.55cm},
+    patch/.style={draw=teal!70!black, thick, rounded corners=4pt, fill=teal!7, align=left, font=\scriptsize\linespread{1.15}\selectfont, inner sep=7pt, text width=7.55cm},
+    zone_c/.style={draw=orange!75!black, dashed, thick, rounded corners=6pt, fill=orange!4, inner sep=7pt},
+    zone_s/.style={draw=uitblue!65, dashed, thick, rounded corners=6pt, fill=uitblue!2, inner sep=7pt},
+    proto/.style={draw=uitblue!60, rounded corners=3pt, fill=uitblue!6, font=\scriptsize\bfseries, text=uitblue, align=center, inner xsep=7pt, inner ysep=4pt},
+    reqarr/.style={-{Stealth[length=2.1mm]}, thick, red!72!black},
+    resarr/.style={{Stealth[length=2.1mm]}-, thick, red!55!black, dashed},
+    okreq/.style={-{Stealth[length=2.1mm]}, thick, teal!72!black},
+    okres/.style={{Stealth[length=2.1mm]}-, thick, teal!55!black, dashed},
+    iarr/.style={-{Stealth[length=1.9mm]}, semithick, orange!80!black}
 ]
-\node[cli, text width=4.9cm, minimum height=5.4cm] (client2) at (2.70, 2.80) {
-    \textbf{Tiến trình Client / Attacker}\\[0.25cm]
-    1. Lấy tham số \texttt{DEMO64} qua \texttt{/params}\\[0.12cm]
-    2. Gửi 10 điểm $P_i \in E'(a, b'_i)$ bậc nhỏ $r_i$\\[0.12cm]
-    3. Giải ECDLP nhóm con tìm $d \bmod r_i$\\[0.12cm]
-    4. Ghép \textbf{CRT tổng quát} $\implies$ $d \cdot G = Q$\\[0.12cm]
-    5. Giải mã phiên \textbf{AES-256-GCM} \& Re-test
-};
+% --- Tầng Client (relative positioning) ---
+\node[cmod] (d2) at (0, 0) {\textbf{2. Sinh Invalid-Curve \& BSGS}\\Tạo 10 điểm $P_i \in E'(a, b'_i)$ bậc nhỏ $r_i$\\Giải ECDLP nhóm con tìm $d \bmod r_i$};
+\node[cmod, above=0.45cm of d2] (d1) {\textbf{1. HTTP Client (Loopback)}\\Lấy tham số qua \texttt{GET /params}\\Gửi tọa độ $(x, y)$ tới \texttt{127.0.0.1}};
+\node[cmod, below=0.45cm of d2] (d3) {\textbf{3. Ghép CRT \& Giải mã phiên}\\Hợp nhất CRT tổng quát ($d \cdot G = Q$)\\Giải mã \textbf{AES-256-GCM} \& Re-test \texttt{:8004}};
+\node[hdr, text=orange!80!black, above=0.28cm of d1] (chdr2) {Tầng Client (Tiến trình Độc lập)};
+\draw[iarr] (d1.south) -- (d2.north);
+\draw[iarr] (d2.south) -- (d3.north);
+\begin{scope}[on background layer]
+    \node[zone_c, fit=(chdr2)(d1)(d2)(d3)] (zclient2) {};
+\end{scope}
 
-\node[vuln, text width=6.7cm, minimum height=2.25cm] (srv2_v) at (12.40, 4.35) {
-    \textbf{Máy chủ Dễ tổn thương (Loopback \texttt{:8003})}\\[0.12cm]
-    Endpoints: \texttt{/health}, \texttt{/params},\\
-    \texttt{/ecdh/exchange}, \texttt{/ecdh/verify-secret}\\
-    \textbf{Tắt kiểm tra điểm}, nhân thẳng $S = d \cdot P_{\text{client}}$ trên $E$
+% --- Tầng Server (cách Client 5.6cm để chừa hành lang mũi tên rộng rãi) ---
+\node[vuln, right=5.6cm of d2, yshift=1.80cm] (srv2_v) {%
+    \centerline{\textbf{\color{red!75!black}Máy chủ Dễ tổn thương (\texttt{127.0.0.1:8003})}}\vspace{3pt}
+    \textbf{Hạ tầng:} \texttt{ThreadingHTTPServer} · 4 endpoints (\texttt{/health}, \texttt{/params}, \texttt{/ecdh/exchange}, \texttt{/ecdh/verify-secret})\\
+    \textbf{Miền \& Kiểm tra:} \texttt{DEMO64} (64-bit) · \textbf{Tắt kiểm tra điểm}, nhân thẳng $S = d \cdot P_{\text{client}}$\\
+    \textbf{Phản hồi:} KDF \texttt{SHA-256("sx:sy")} + \texttt{HMAC-SHA256}; mặc định lộ tọa độ $S$ thô
 };
-
-\node[patch, text width=6.7cm, minimum height=2.25cm] (srv2_p) at (12.40, 1.25) {
-    \textbf{Máy chủ Đã vá (Loopback \texttt{:8004})}\\[0.12cm]
-    Endpoints: \texttt{/health}, \texttt{/params},\\
-    \texttt{/ecdh/exchange}, \texttt{/ecdh/verify-secret}\\
-    Bật \textbf{Strict Point Validator} ($x,y \in [0,p)$, on-curve, $\neq \mathcal{O}$, $nP = \mathcal{O}$)
+\node[patch, below=0.95cm of srv2_v] (srv2_p) {%
+    \centerline{\textbf{\color{teal!70!black}Máy chủ Đã vá (\texttt{127.0.0.1:8004})}}\vspace{3pt}
+    \textbf{Hạ tầng:} \texttt{ThreadingHTTPServer} · 4 endpoints (+ bộ đếm \texttt{invalid\_points\_rejected})\\
+    \textbf{Kiểm tra điểm:} \textbf{Strict Validator 4 bước} ($x,y \in [0,p)$, $P \in E$, $P \neq \mathcal{O}$, $nP = \mathcal{O}$) + kiểm $G, S$\\
+    \textbf{Phản hồi:} \textbf{Ẩn tọa độ $S$ thô}; chỉ trả \texttt{handshake\_mac} \& tiền tố khóa phiên
 };
+\node[hdr, text=uitblue, above=0.28cm of srv2_v] (shdr2) {Tầng Server (Hai Máy chủ HTTP Đa luồng)};
+\begin{scope}[on background layer]
+    \node[zone_s, fit=(shdr2)(srv2_v)(srv2_p)] (zsrv2) {};
+\end{scope}
 
-\draw[revarr] (5.40, 4.35) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=red!75!black, text width=3.1cm, align=center] {10 truy vấn $\to$ rò rỉ 73.94 bit\\Xác minh khóa: HTTP 200} (8.80, 4.35);
-\draw[okarr] (5.40, 1.25) -- node[above=2pt, font=\scriptsize\bfseries\linespread{1.05}\selectfont, text=teal!75!black, text width=3.1cm, align=center] {Chặn 10/10 điểm lỗi: HTTP 400\\Khóa cũ: HTTP 403} (8.80, 1.25);
+% --- Hành lang giao tiếp HTTP/1.1 ---
+\coordinate (gap_mid2) at ($ (zclient2.east)!0.5!(zsrv2.west) $);
+\node[proto] (mid2) at (gap_mid2 |- {$ (srv2_v.south)!0.5!(srv2_p.north) $}) {HTTP/1.1 JSON · $(x, y)$\\(\texttt{127.0.0.1})};
+
+\draw[reqarr] ([yshift=0.38cm]zclient2.east |- srv2_v.west) -- node[above=2pt, font=\scriptsize, text=red!75!black, align=center] {\texttt{POST /ecdh/exchange}\\(10 điểm $P_i \in E'$)} ([yshift=0.38cm]srv2_v.west);
+\draw[resarr] ([yshift=-0.38cm]zclient2.east |- srv2_v.west) -- node[below=2pt, font=\scriptsize\bfseries, text=red!75!black, align=center] {Rò 73.94 bit\\\texttt{verify-secret}: HTTP 200} ([yshift=-0.38cm]srv2_v.west);
+
+\draw[okreq] ([yshift=0.38cm]zclient2.east |- srv2_p.west) -- node[above=2pt, font=\scriptsize, text=teal!75!black, align=center] {\texttt{POST /ecdh/exchange}\\(10 điểm $P_i \in E'$)} ([yshift=0.38cm]srv2_p.west);
+\draw[okres] ([yshift=-0.38cm]zclient2.east |- srv2_p.west) -- node[below=2pt, font=\scriptsize\bfseries, text=teal!75!black, align=center] {Chặn 10/10: HTTP 400\\khóa cũ: HTTP 403} ([yshift=-0.38cm]srv2_p.west);
 \end{tikzpicture}%
 }
-\caption{Kiến trúc 2 tiến trình của System Demo 2 (Dịch vụ Static-ECDH API trên \texttt{DEMO64})}
+\caption[Kiến trúc Client--Server của System Demo 2 (Static-ECDH)]{Kiến trúc Client--Server hai tiến trình của System Demo 2 (Dịch vụ Static-ECDH API trên \texttt{DEMO64})}
 \label{fig:arch_demo_ecdh}
 \end{figure}
 
+\begin{table}[htbp]
+\centering
+\caption{Chi tiết cấu hình hai máy chủ HTTP của System Demo 2 (Dịch vụ Static-ECDH API)}
+\label{tab:demo2_server_cfg}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}P{2.8cm} L L@{}}
+\toprule
+\textbf{Thành phần cấu hình} & \textbf{Máy chủ Dễ tổn thương (\texttt{:8003})} & \textbf{Máy chủ Đã vá (\texttt{:8004})} \\
+\midrule
+Hạ tầng mạng \& Đa luồng & \texttt{ThreadingHTTPServer}, bind \texttt{127.0.0.1:8003}, HTTP/1.1 JSON (\texttt{application/json; charset=utf-8}), tắt log mặc định & \texttt{ThreadingHTTPServer}, bind \texttt{127.0.0.1:8004}, HTTP/1.1 JSON (\texttt{application/json; charset=utf-8}), tắt log mặc định \\
+Đường cong \& Tham số & Mặc định \texttt{DEMO64}: $p = 18446744073709551557$, $a = 2$, $b = 3$, bậc nguyên tố $n = 18446744071562067969$ (tùy chọn \texttt{{-}{-}p256}) & Cùng tham số \texttt{DEMO64} (hoặc tùy chọn \texttt{{-}{-}p256}); bảo đảm kháng Pohlig--Hellman trên đường cong $E$ gốc \\
+Điểm sinh $G$ \& Khóa tĩnh $d$ & Nạp tọa độ $G$ cố định mẫu không tự kiểm thuộc $E$; sinh khóa $d$ bằng \texttt{random.Random(seed=2026)} & Tự động gọi \texttt{find\_generator()} nếu $G$ mẫu không thuộc $E$; xác thực $G$ đủ 4 bước lúc khởi động; sinh $d \in [2, n-2]$ bằng CSPRNG \texttt{secrets.randbelow} \\
+Kiểm tra điểm (\texttt{/ecdh/exchange}) & \textbf{Tắt hoàn toàn} (\texttt{DISABLED\_VULNERABLE}); lấy $x, y \bmod p$ rồi nhân trực tiếp $S = d \cdot P_{\text{client}}$ trên $E$ & \textbf{Bật kiểm tra 4 bước} (\texttt{STRICT\_ON\_CURVE\_AND\_SUBGROUP\_ENABLED}): $0 \le x,y < p$, $P \in E$, $P \neq \mathcal{O}$, $nP = \mathcal{O}$; chặn nếu $S = \mathcal{O}$ và đếm \texttt{invalid\_points\_rejected} \\
+KDF \& Phản hồi JSON & \texttt{SHA-256("sx:sy")} (hoặc \texttt{"INFINITY"}) + \texttt{HMAC-SHA256}; mặc định \textbf{lộ tọa độ thô} \texttt{shared\_point} (có cờ \texttt{{-}{-}oracle-only}) & Cùng KDF/MAC nhưng \textbf{ẩn hoàn toàn tọa độ $S$ thô}; trả \texttt{client\_point\_on\_curve: true}, \texttt{subgroup\_verified: true} hoặc \texttt{HTTP 400 REJECTED} \\
+Điểm cuối REST API & 4 endpoints: \texttt{GET /health}, \texttt{/params}; \texttt{POST /ecdh/exchange} (\texttt{200}), \texttt{/ecdh/verify-secret} (\texttt{200} khớp $d$, \texttt{403} sai) & Giữ đủ 4 endpoints: \texttt{POST /ecdh/exchange} trả \texttt{400} cho điểm bất hợp lệ; \texttt{/ecdh/verify-secret} trả \texttt{200}/\texttt{403} không lộ lại \texttt{recovered\_d} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 Ảnh chụp màn hình quá trình thu thập 10 đồng dư đường cong không hợp lệ để ghép nghiệm CRT (Hình~\ref{fig:scr_demo2_attack}), giải mã và giả mạo phiên \textbf{AES-256-GCM} trên cổng \texttt{8003} (Hình~\ref{fig:scr_demo2_decrypt}) minh chứng đầy đủ chuỗi khai thác đầu cuối.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
-    \eccscreen[0.78\textwidth]{03_demo2_ecdh_attack_crt.png}{Thực thi tấn công ECDH DEMO64 và ghép CRT}
+    \eccscreen[0.74\textwidth]{03_demo2_ecdh_attack_crt.png}{Thực thi tấn công ECDH DEMO64 và ghép CRT}
     \caption[Thu thập 10 đồng dư và ghép CRT trên DEMO64 (cổng 8003)]{Ảnh chụp thực thi thu thập 10 đồng dư và ghép nghiệm CRT trên \texttt{DEMO64} (cổng \texttt{8003})}
     \label{fig:scr_demo2_attack}
 \end{figure}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
-    \eccscreen[0.88\textwidth]{04_demo2_ecdh_decrypt_aes.png}{Giải mã và giả mạo phiên AES-256-GCM trên ECDH DEMO64}
+    \eccscreen[0.84\textwidth]{04_demo2_ecdh_decrypt_aes.png}{Giải mã và giả mạo phiên AES-256-GCM trên ECDH DEMO64}
     \caption[Xác minh khóa riêng, giải mã và giả mạo phiên AES-256-GCM]{Ảnh chụp xác minh khóa riêng (HTTP \textbf{200}), giải mã và giả mạo gói tin phiên \textbf{AES-256-GCM}}
     \label{fig:scr_demo2_decrypt}
 \end{figure}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
-    \eccchart[\textwidth]{crt_recovery_progress.png}{Tiến trình ghép nghiệm CRT}
+    \eccchart[0.94\textwidth]{crt_recovery_progress.png}{Tiến trình ghép nghiệm CRT}
     \caption{Tiến trình hội tụ nghiệm thông qua định lý thặng dư Trung Hoa trên đường cong \texttt{DEMO64}}
     \label{fig:crt_progress}
 \end{figure}
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
-    \eccchart[0.92\textwidth]{d6_01_ecdh_demo_recovery_bits.png}{Số bit rò rỉ ECDH DEMO64}
+    \eccchart[0.82\textwidth]{d6_01_ecdh_demo_recovery_bits.png}{Số bit rò rỉ ECDH DEMO64}
     \caption{Số bit bí mật rò rỉ và thu hẹp không gian tìm kiếm khóa trên dịch vụ Static-ECDH (\texttt{DEMO64})}
     \label{fig:ecdh_bits}
 \end{figure}
 
 Kết quả kiểm thử lặp lại đối chứng trên phiên bản Static-ECDH đã vá (cổng \texttt{8004}) xác nhận toàn bộ $10/10$ điểm lỗi bị từ chối (HTTP \textbf{400}), kiểm tra nhóm con nhỏ khớp hoàn toàn và khóa khôi phục cũ bị vô hiệu hóa ở mức HTTP \textbf{403} (Hình~\ref{fig:scr_demo2_retest}).
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
     \centering
-    \eccscreen[0.72\textwidth]{05_demo2_ecdh_retest.png}{Kết quả kiểm thử lặp lại ECDH đã vá trên cổng 8004}
+    \eccscreen[0.68\textwidth]{05_demo2_ecdh_retest.png}{Kết quả kiểm thử lặp lại ECDH đã vá trên cổng 8004}
     \caption[Kiểm thử lặp lại Static-ECDH đã vá (cổng 8004)]{Kết quả kiểm thử lặp lại trên dịch vụ Static-ECDH đã vá (cổng \texttt{8004}: $10/10$ HTTP \textbf{400}, khóa cũ \textbf{403})}
     \label{fig:scr_demo2_retest}
 \end{figure}
@@ -989,9 +1072,9 @@ Kết quả kiểm thử lặp lại đối chứng trên phiên bản Static-EC
 \section{Thực nghiệm Đối chứng Âm trên Đường cong Chuẩn (NIST P-256 và X25519)}
 Để chứng minh các sự cố trên bắt nguồn từ sai sót cài đặt chứ không phải khiếm khuyết của đường cong chuẩn, bộ thí nghiệm đối chứng âm được thực thi ở bộ hạt giống $\texttt{20261208}$ với bốn kết quả nhất quán. Thứ nhất, phép kiểm toán 13 tiêu chí tham số miền trên NIST P-256 đáp ứng toàn bộ các ràng buộc nguyên tố, bậc nhóm con và kháng dị thường, đồng thời cơ chế bảo vệ ngăn chặn hoàn toàn mọi lời gọi khai thác trực tiếp lên đường cong chuẩn. Thứ hai, ngoại suy chi phí giải ECDLP với giả định cụm tính toán đạt tốc độ $10^{12}\;\text{phép toán/giây}$ cho thấy thuật toán Pollard's Rho cần xấp xỉ $1.351 \times 10^{19}$ năm ($9.793 \times 10^8$ lần tuổi vũ trụ) đối với P-256 và $3.379 \times 10^{18}$ năm ($2.448 \times 10^8$ lần) đối với X25519. Thứ ba, cài đặt RFC 6979 trên P-256 khớp $100\%$ vector chuẩn tại Phụ lục A.2.5 của RFC 6979 và không ghi nhận bất kỳ va chạm giá trị $r$ nào trong chuỗi 200 chữ ký liên tiếp. Thứ tư, kiểm tra khóa công khai trên P-256 theo NIST SP 800-56A Rev.3 từ chối trọn vẹn $4/4$ lớp điểm bất hợp lệ, còn X25519 khớp vector kiểm thử RFC 7748 \S\,6.1, xác nhận cặp số nguyên tố 253 bit $\ell_1, \ell_2$ và triệt tiêu toàn bộ $8/8$ điểm bậc thấp hoặc không chính tắc về khóa chung toàn byte \texttt{0x00} (bị thư viện \texttt{cryptography} từ chối hợp lệ), như tổng hợp tại Hình~\ref{fig:scr_neg_ctrl}.
 
-\begin{figure}[tbp]
+\begin{figure}[H]
     \centering
-    \eccscreen[0.80\textwidth]{10_negative_controls_p256_x25519.png}{Kết quả đối chứng âm trên P-256 và X25519}
+    \eccscreen[0.78\textwidth]{10_negative_controls_p256_x25519.png}{Kết quả đối chứng âm trên P-256 và X25519}
     \caption[Đối chứng âm trên NIST P-256 và X25519 (RFC 7748)]{Kết quả kiểm nghiệm đối chứng âm trên NIST P-256 (RFC 6979, SP 800-56A) và X25519 (RFC 7748)}
     \label{fig:scr_neg_ctrl}
 \end{figure}
@@ -1025,7 +1108,7 @@ Tập dữ liệu bằng chứng thực tế \texttt{D7} (truy xuất ngày \tex
 
 \begin{figure}[htbp]
     \centering
-    \eccchart[0.82\textwidth]{d7_cve_evidence_overview.png}{Phân bổ kho bằng chứng 8 CVE ECC trong D7}
+    \eccchart[0.88\textwidth]{d7_cve_evidence_overview.png}{Phân bổ kho bằng chứng 8 CVE ECC trong D7}
     \caption{Phân bổ 8 CVE ECC trong \texttt{D7} theo tầng lỗ hổng, nhóm cơ chế và mức độ mô hình hóa}
     \label{fig:d7_cve}
 \end{figure}
@@ -1036,7 +1119,7 @@ Cuối cùng, quy trình kiểm chứng tự động toàn bộ mã nguồn lõi
 
 \begin{figure}[htbp]
     \centering
-    \eccscreen[0.64\textwidth]{06_reproduce_all_pass.png}{Kết quả chạy quy trình kiểm chứng tự động 11/11 PASS}
+    \eccscreen[0.62\textwidth]{06_reproduce_all_pass.png}{Kết quả chạy quy trình kiểm chứng tự động 11/11 PASS}
     \caption[Kiểm chứng tự động 11/11 bước và lược đồ D1--D7 (v1.3.1)]{Kết quả chạy quy trình tái lập và kiểm chứng tự động 11/11 bước kèm xác thực lược đồ \texttt{D1--D7} (\texttt{v1.3.1})}
     \label{fig:scr_reproduce_all}
 \end{figure}
@@ -1067,7 +1150,7 @@ Trong phạm vi một đồ án môn học có kiểm soát biến số chặt c
 \section{Lộ trình Nâng cấp và Chuyển dịch An ninh ECC}
 Đối với các hệ thống vận hành thực tế, Bảng~\ref{tab:migration} hệ thống hóa khuyến nghị nâng cấp theo ba giai đoạn từ ngắn hạn đến dài hạn nhằm khắc phục đồng bộ các lỗ hổng triển khai hiện hữu và chuẩn bị cho kỷ nguyên hậu lượng tử.
 
-\begin{table}[tbp]
+\begin{table}[H]
 \centering
 \caption{Lộ trình nâng cấp bảo mật ECC khuyến nghị cho hệ thống thực tế}
 \label{tab:migration}
