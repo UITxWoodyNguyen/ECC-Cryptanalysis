@@ -115,17 +115,15 @@ Tóm lại, **đã có Track D D6 data nhưng chưa có trial-level `results/tra
 
 1. **Kiểm tra tính toàn vẹn dữ liệu và hợp đồng schema**
    - [schema_definition.json](../data/schema_definition.json) (phiên bản `1.3.1`) quy định cấu trúc cho 7 tập dữ liệu `D1–D7` cùng khối `validation_rules` (các quy tắc `GEN-01..03`, `D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`, `D7-01..03`).
-   - Phần mô tả đầu schema dẫn tới [reproduce_all.py](../scripts/reproduce_all.py), trong khi khối `validation_rules` ghi công cụ thực thi là `scripts/validate_datasets.py` (tệp này không có trong repository).
-   - Hàm `validate_all_datasets` trong [reproduce_all.py](../scripts/reproduce_all.py) kiểm tra sự tồn tại, thứ tự cột khớp `row_schema.properties` cho `D1–D7`, kiểm tra không có cột bí mật (`secret_d`, `private_d`, `d_recovered`) hoặc `ground_truth_k` khác rỗng trên đĩa cho `D3`, `D5`, `D6`, `D7`, và chạy `jsonschema.Draft202012Validator` từng dòng cho `D5`, `D6`, `D7` (kèm `D7-01`..`D7-03`).
-   - Các kiểm tra `jsonschema` từng dòng cho `D1–D4`, kiểm tra khóa chính/khóa ngoại liên bảng (`GEN-01`, `GEN-02`) và các quy tắc ràng buộc toán học/ma trận (`D1-01..10`, `D2-01..04`, `D3-01..06`, `D4-01..06`, `D6-01..03`) chưa được triển khai trong `validate_all_datasets`.
+   - Phần mô tả đầu schema và khối `validation_rules` đều dẫn tới [reproduce_all.py](../scripts/reproduce_all.py).
+   - Hàm `validate_all_datasets` trong [reproduce_all.py](../scripts/reproduce_all.py) kiểm tra sự tồn tại, thứ tự cột khớp `row_schema.properties` cho `D1–D7`, kiểm tra không có cột bí mật (`secret_d`, `private_d`, `d_recovered`) hoặc `ground_truth_k` khác rỗng trên đĩa cho `D3`, `D5`, `D6`, `D7`, và chạy `jsonschema.Draft202012Validator` từng dòng kèm quy tắc liên bản ghi (`D3-05`, `D7-01..03`) trên toàn bộ **`D1–D7`**.
 
 2. **Nạp khóa từ keystore khi khởi động dịch vụ JWT ES256**
    - Trong [patched_app.py](../system-demos/jwt-es256/patched_app.py), `_load_existing_keystore` duyệt các tệp `*.json` trong `keystore_dir` và gọi `load_private_key(fp, passphrase=self.keystore_passphrase)` bên trong khối `try ... except Exception: continue`.
    - Khi passphrase không khớp hoặc tệp khóa bị hỏng, ngoại lệ bị bỏ qua; nếu không nạp được khóa nào (`self._active_kid is None`), dịch vụ gọi `self.rotate_key(secret_d=initial_secret_d)` để tạo khóa mới thay vì báo lỗi khởi động, khiến các token ký bằng khóa cũ không còn xác thực được.
 
 3. **Dữ liệu `wall_time_ns` của `rfc6979_overhead` trong D6 và biểu đồ**
-   - [D6_timing.csv](../data/D6_timing.csv) (114 dòng, gồm tiêu đề) chứa cả các dòng lịch sử chưa hiệu chỉnh hệ số đơn vị cho `rfc6979_overhead` / `wall_time_ns` (`10,347.37`–`19,026.36 ns`, nhân `ms/sig` với `1000` thay vì `10^6`) lẫn các dòng đã hiệu chỉnh (`10,347,372 ns` cho `random_ok_corrected_ns` và `10,356,104 ns` cho `rfc6979_corrected_ns`, gắn nhãn `corrected_wall_time_ns` trong `notes`).
-   - Trong [plot_all_charts.ipynb](../scripts/plot_all_charts.ipynb), phần tổng hợp biểu đồ D6, bảng thống kê chi tiết và biểu đồ `d6_rfc6979_overhead.png` đều lọc loại bỏ các dòng `rfc6979_overhead` / `wall_time_ns` không chứa `corrected_wall_time_ns` trong `notes`.
+   - [D6_timing.csv](../data/D6_timing.csv) đã được làm sạch còn **57 dòng dữ liệu** (`1` lần chạy nhất quán duy nhất cho mỗi thí nghiệm): loại bỏ 6 dòng lỗi hệ số `×1000` và các bản ghi lịch sử trùng lặp (`rfc6979_overhead` giữ duy nhất 4 dòng đã hiệu chỉnh ở `97e5c59`: `10,347,372 ns` vs `10,356,104 ns`, `1.0008×`; `ecdh_demo_recovery`/`invalid_curve_query_count` cập nhật theo lần chạy **`DEMO64` nguyên tố 64-bit**).
 
 4. **Trường `seed` và khả năng tái lập corpus D3**
    - Trong [generate_d3_corpus.py](../scripts/generate_d3_corpus.py), `collect_run` sinh khóa bí mật `d_true` bằng `secrets.randbelow(2 ** 256)` và sinh nonce/chữ ký không phụ thuộc vào giá trị `seed` được ghi lại.

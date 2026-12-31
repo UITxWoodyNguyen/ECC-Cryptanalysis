@@ -21,7 +21,7 @@ Hệ thống giữ kiến trúc tách biệt **Server API (Loopback HTTP)** và 
 - **Lỗ hổng gốc trong [app.py](../system-demos/jwt-es256/app.py):**
   1. `VulnerableJWTES256Service.sign_es256_raw()` dùng chung **một giá trị `fixed_nonce_k`** cho mọi lần ký token (`/auth/login`).
   2. `verify_jwt()` chỉ kiểm tra `alg == "ES256"`, chữ ký `r, s` và `exp`, **bỏ qua kiểm tra `kid`**.
-- **Bằng chứng thu thập ([collected_tokens.json](../system-demos/jwt-es256/collected_tokens.json) & [attack_evidence.json](../system-demos/jwt-es256/CLI-demo/artifacts/attack_evidence.json)):**
+- **Bằng chứng thu thập ([collected_tokens.json](../system-demos/jwt-es256/collected_tokens.json) & `system-demos/jwt-es256/CLI-demo/artifacts/attack_evidence.json` *(cục bộ, gitignored)*):**
   - Từ 2 JWT của `alice` và `mallory`, hai thành phần `r` trùng khít (`45007991771160465399815027242781520863888777863911291601794406315176982294070`).
   - `recover_private_key()` khôi phục khóa ký trong RAM (không lưu `d` xuống file), xác nhận `d · G == Q` (`key_verified_against_jwks = true`).
   - Ký JWT giả chứa claim `role="admin"` gửi tới `/admin/flag` $\implies$ HTTP **`200`**, `status = "ADMIN_ACCESS_GRANTED"`, `flag = "FLAG{ECDSA_FIXED_NONCE_FORGES_JWT_ES256}"`.
@@ -35,7 +35,7 @@ Bản vá [patched_app.py](../system-demos/jwt-es256/patched_app.py) triển kha
 2. **Key Rotation & Thu hồi khóa cũ (`kid`):** Khởi tạo `active_kid` mới, gỡ `kid` cũ (`jwt-es256-signing-key`) khỏi `/jwks` và từ chối xác thực khóa cũ.
 3. **Encrypted Keystore TB5:** Lưu khóa qua [key_storage.py](../signatures/key_storage.py) với `mode="encrypted"` (`Scrypt + AES-256-GCM` + ACL file nghiêm ngặt).
 
-**Kết quả Identical Re-test ([test_retest.ipynb](../system-demos/jwt-es256/test_retest.ipynb) & [retest_evidence.json](../system-demos/jwt-es256/CLI-demo/artifacts/retest_evidence.json)):**
+**Kết quả Identical Re-test ([test_retest.ipynb](../system-demos/jwt-es256/test_retest.ipynb) & `system-demos/jwt-es256/CLI-demo/artifacts/retest_evidence.json` *(cục bộ, gitignored)*):**
 - Hai token mới (`retest-alice`, `retest-bob`) có `r` khác nhau (`new_r_values_distinct = true`), `recover_private_key()` trả về `False` (`new_key_recovery_success = false`).
 - Token admin ký bằng khóa cũ bị từ chối với HTTP **`401`** (`old_kid_absent_from_jwks = true`).
 - Token user mới bị chặn quyền admin với HTTP **`403`** (`new_user_admin_http_status = 403`).
@@ -58,6 +58,6 @@ Thực nghiệm kiểm chứng tính độc lập giữa **Secure Communication 
 
 ## 5. Giới hạn & Rủi ro Tồn dư (Residual Risks)
 
-1. **TB6 (Side-channel & Fault Attacks):** `app.py` và `patched_app.py` dùng phép nhân điểm Python thuần từ `curves/ecc.py`, chưa constant-time ở tầng vi kiến trúc; hệ thống thực tế cần thư viện constant-time đã kiểm toán (như OpenSSL/BoringSSL qua `cryptography`) và bảo vệ fault injection (ví dụ hedged RFC 6979 §3.6).
+1. **TB6 (Side-channel & Fault Attacks):** `app.py` và `patched_app.py` dùng lõi số học `curves/ecc.py` (riêng phép nhân `k · G` với điểm sinh chuẩn P-256 được ủy quyền sang backend OpenSSL C qua `cryptography`, phần còn lại là Python thuần), chưa constant-time toàn trình ở tầng vi kiến trúc; ngoài ra chuẩn hóa Low-S áp dụng lúc ký và `keystore_dir` mặc định `None` (in-memory trừ khi truyền `--keystore-dir`). Hệ thống thực tế cần thư viện constant-time đã kiểm toán và bảo vệ fault injection (ví dụ hedged RFC 6979 §3.6).
 2. **Quản trị vòng đời khóa & Cache JWKS:** Khi thu hồi khóa khẩn cấp (`revoke_key`), mọi Resource Server cache `/jwks` phải đặt TTL ngắn hoặc hỗ trợ đẩy sự kiện revocation ngay lập tức.
 3. **Passphrase quản lý bên ngoài keystore:** An toàn của `protected_storage` phụ thuộc vào việc **không lưu passphrase cùng tệp keystore** (cần truyền từ biến môi trường, secrets manager hoặc HSM/KMS).

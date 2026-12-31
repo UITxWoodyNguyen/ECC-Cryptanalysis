@@ -1,60 +1,4 @@
 metric_id,track,experiment,phase,metric_name,value,unit,ref_dataset,ref_id,subject_id,trial,seed,component_version,host_id,git_commit,timestamp,notes
-m-e516fa1e3d,C,nonce_recovery,vulnerable,recovery_time_ms,754.07,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1005
-m-df64458126,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1005
-m-149531b361,C,nonce_recovery,vulnerable,recovery_time_ms,4448.27,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1020
-m-58e49e089c,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1020
-m-6fed072bd9,C,nonce_recovery,vulnerable,recovery_time_ms,3898.17,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1050
-m-b0e6db9b96,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,seed=1050
-m-53dd78fac1,C,nonce_recovery,vulnerable,recovery_time_ms,7555.77,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"seed_space_bits=2,seed=2002"
-m-ae7c39c688,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"seed_space_bits=2,seed=2002"
-m-2ebd28f653,C,nonce_recovery,vulnerable,recovery_time_ms,2757.09,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"seed_space_bits=4,seed=2004"
-m-23fe8eb629,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"seed_space_bits=4,seed=2004"
-m-e71eebd135,C,nonce_recovery,vulnerable,recovery_time_ms,2529.54,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"seed_space_bits=8,seed=2008"
-m-6d2b33bf6a,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"seed_space_bits=8,seed=2008"
-m-0dd3058c48,C,nonce_recovery,vulnerable,recovery_time_ms,750.1,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"rho=0.1,seed=3010"
-m-7826ef8920,C,nonce_recovery,vulnerable,sigs_to_first_repeat,5.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"rho=0.1,seed=3010"
-m-e11553c5c3,C,nonce_recovery,vulnerable,recovery_time_ms,2394.05,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"rho=0.3,seed=3030"
-m-44c02c66b6,C,nonce_recovery,vulnerable,sigs_to_first_repeat,3.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"rho=0.3,seed=3030"
-m-07e54a5b1a,C,nonce_recovery,vulnerable,recovery_time_ms,5177.74,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"rho=0.6,seed=3060"
-m-2df60c0e57,C,nonce_recovery,vulnerable,sigs_to_first_repeat,3.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"rho=0.6,seed=3060"
-m-c409028a82,C,nonce_recovery,vulnerable,recovery_time_ms,948.72,ms,none,,low_entropy,,,low_entropy,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"entropy_bits=8,seed=4008"
-m-d186dba692,C,nonce_recovery,vulnerable,sigs_to_first_repeat,12.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"entropy_bits=8,seed=4008"
-m-c31a88909e,C,nonce_recovery,vulnerable,recovery_time_ms,353.08,ms,none,,low_entropy,,,low_entropy,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"entropy_bits=10,seed=4010"
-m-3d08cadf2e,C,nonce_recovery,vulnerable,sigs_to_first_repeat,32.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"entropy_bits=10,seed=4010"
-m-f525d05727,C,nonce_recovery,vulnerable,recovery_time_ms,0.12,ms,none,,low_entropy,,,low_entropy,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,"entropy_bits=14,seed=4014"
-m-7d69e1166f,C,nonce_recovery,vulnerable,recovery_time_ms,0.1,ms,none,,random_ok,,,random_ok,dev-sandbox,46b30e2,2026-11-19T01:36:14Z,
-m-562d4285d2,C,rfc6979_overhead,baseline,wall_time_ns,17781.75274999967,ns,none,,P-256-signer,,,random_ok,dev-sandbox,b62152e,2026-11-25T01:34:00Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
-m-22e70737a2,C,rfc6979_overhead,patched,wall_time_ns,19026.35949999876,ns,none,,P-256-signer,,,rfc6979,dev-sandbox,b62152e,2026-11-25T01:34:00Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
-m-3b09b1179c,C,rfc6979_overhead,patched,overhead_ratio,1.07,ratio,none,,P-256-signer,,,rfc6979_vs_random_full_sign,dev-sandbox,b62152e,2026-11-25T01:34:00Z,đo trên toàn bộ quy trình ký (gồm cả scalar mult R=kG)
-m-db5e953669,C,rfc6979_overhead,patched,overhead_ratio,19.988,ratio,none,,P-256-signer,,,rfc6979_vs_random_generate_only,dev-sandbox,b62152e,2026-11-25T01:34:00Z,"đo riêng bước generate() k, không tính scalar mult"
-m-1f37f2a69a,C,rfc6979_overhead,baseline,wall_time_ns,14752.687500000548,ns,none,,P-256-signer,,,random_ok,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
-m-84d85aca03,C,rfc6979_overhead,patched,wall_time_ns,16380.611749999616,ns,none,,P-256-signer,,,rfc6979,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
-m-d8bf641dce,C,rfc6979_overhead,patched,overhead_ratio,1.1103,ratio,none,,P-256-signer,,,rfc6979_vs_random_full_sign,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,đo trên toàn bộ quy trình ký (gồm cả scalar mult R=kG)
-m-4ea990e83d,C,rfc6979_overhead,patched,overhead_ratio,23.4952,ratio,none,,P-256-signer,,,rfc6979_vs_random_generate_only,dev-sandbox,25f8e55,2026-11-29T02:13:46Z,"đo riêng bước generate() k, không tính scalar mult"
-m-8288f1b4aa,C,nonce_recovery,vulnerable,recovery_time_ms,151.48,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1005
-m-398ff4297f,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1005
-m-8f1742ddfb,C,nonce_recovery,vulnerable,recovery_time_ms,822.73,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1020
-m-11afccb999,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1020
-m-507e9b3124,C,nonce_recovery,vulnerable,recovery_time_ms,855.5,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1050
-m-b5c7652fcd,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,seed=1050
-m-2c988f25af,C,nonce_recovery,vulnerable,recovery_time_ms,1780.13,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=2,seed=2002"
-m-7a9eb130b5,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=2,seed=2002"
-m-b4c4940ff4,C,nonce_recovery,vulnerable,recovery_time_ms,606.6,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=4,seed=2004"
-m-05079f2219,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=4,seed=2004"
-m-919f38c6cd,C,nonce_recovery,vulnerable,recovery_time_ms,562.99,ms,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=8,seed=2008"
-m-fd4122d558,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_restart,,,reuse_restart,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"seed_space_bits=8,seed=2008"
-m-ed92516bbe,C,nonce_recovery,vulnerable,recovery_time_ms,165.32,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.1,seed=3010"
-m-451841cbaa,C,nonce_recovery,vulnerable,sigs_to_first_repeat,5.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.1,seed=3010"
-m-9269f363a3,C,nonce_recovery,vulnerable,recovery_time_ms,610.57,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.3,seed=3030"
-m-9f2cd673e3,C,nonce_recovery,vulnerable,sigs_to_first_repeat,3.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.3,seed=3030"
-m-5e5249cced,C,nonce_recovery,vulnerable,recovery_time_ms,1347.36,ms,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.6,seed=3060"
-m-e1f49ba1c9,C,nonce_recovery,vulnerable,sigs_to_first_repeat,3.0,count,none,,reuse_sparse,,,reuse_sparse,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"rho=0.6,seed=3060"
-m-a1b0376d2d,C,nonce_recovery,vulnerable,recovery_time_ms,251.81,ms,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=8,seed=4008"
-m-018771d771,C,nonce_recovery,vulnerable,sigs_to_first_repeat,12.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=8,seed=4008"
-m-f8c88b63ba,C,nonce_recovery,vulnerable,recovery_time_ms,95.18,ms,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=10,seed=4010"
-m-2838f142b8,C,nonce_recovery,vulnerable,sigs_to_first_repeat,32.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=10,seed=4010"
-m-ec07873038,C,nonce_recovery,vulnerable,recovery_time_ms,0.09,ms,none,,low_entropy,,,low_entropy,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,"entropy_bits=14,seed=4014"
-m-109a6c6938,C,nonce_recovery,vulnerable,recovery_time_ms,0.06,ms,none,,random_ok,,,random_ok,dev-sandbox,25f8e55,2026-11-29T02:15:01Z,
 m-8cb6d585d9,C,nonce_recovery,vulnerable,recovery_time_ms,150.01,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,97e5c59,2026-12-10T10:33:26Z,seed=1005
 m-f02561f525,C,nonce_recovery,vulnerable,sigs_to_first_repeat,2.0,count,none,,reuse_constant,,,reuse_constant,dev-sandbox,97e5c59,2026-12-10T10:33:26Z,seed=1005
 m-c4a2e99aab,C,nonce_recovery,vulnerable,recovery_time_ms,614.93,ms,none,,reuse_constant,,,reuse_constant,dev-sandbox,97e5c59,2026-12-10T10:33:26Z,seed=1020
@@ -79,32 +23,10 @@ m-5312ff145c,C,nonce_recovery,vulnerable,recovery_time_ms,63.65,ms,none,,low_ent
 m-1682c831fe,C,nonce_recovery,vulnerable,sigs_to_first_repeat,32.0,count,none,,low_entropy,,,low_entropy,dev-sandbox,97e5c59,2026-12-10T10:33:26Z,"entropy_bits=10,seed=4010"
 m-8661db411e,C,nonce_recovery,vulnerable,recovery_time_ms,0.06,ms,none,,low_entropy,,,low_entropy,dev-sandbox,97e5c59,2026-12-10T10:33:26Z,"entropy_bits=14,seed=4014"
 m-6d4bc22b5d,C,nonce_recovery,vulnerable,recovery_time_ms,0.07,ms,none,,random_ok,,,random_ok,dev-sandbox,97e5c59,2026-12-10T10:33:26Z,
-m-efc6302962,C,rfc6979_overhead,baseline,wall_time_ns,10347.37187999994,ns,none,,P-256-signer,,,random_ok,dev-sandbox,97e5c59,2026-12-10T10:34:40Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
-m-73854de5e7,C,rfc6979_overhead,patched,wall_time_ns,10356.104175000099,ns,none,,P-256-signer,,,rfc6979,dev-sandbox,97e5c59,2026-12-10T10:34:40Z,"median ms/sig trên 400 chữ ký, x1000 đổi sang ns"
 m-f7db09f0b6,C,rfc6979_overhead,patched,overhead_ratio,1.0008,ratio,none,,P-256-signer,,,rfc6979_vs_random_full_sign,dev-sandbox,97e5c59,2026-12-10T10:34:40Z,đo trên toàn bộ quy trình ký (gồm cả scalar mult R=kG)
 m-68d1cbc2b3,C,rfc6979_overhead,patched,overhead_ratio,8.2208,ratio,none,,P-256-signer,,,rfc6979_vs_random_generate_only,dev-sandbox,97e5c59,2026-12-10T10:34:40Z,"đo riêng bước generate() k, không tính scalar mult"
 m-c3b0ad85f9,C,rfc6979_overhead,baseline,wall_time_ns,10347372,ns,none,,P-256-signer,,,random_ok_corrected_ns,han-sui-Vostro-3500,97e5c59,2026-12-10T10:34:40Z,corrected_wall_time_ns; median ms/signature x 1e6; N=400; repeats=5; historical rows retained
 m-f4e4afc34d,C,rfc6979_overhead,patched,wall_time_ns,10356104,ns,none,,P-256-signer,,,rfc6979_corrected_ns,han-sui-Vostro-3500,97e5c59,2026-12-10T10:34:40Z,corrected_wall_time_ns; median ms/signature x 1e6; N=400; repeats=5; historical rows retained
-m-6b22392b9a,D,invalid_curve_query_count,vulnerable,oracle_queries,10,count,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,POST /ecdh/exchange calls needed to collect the residue responses; excludes health/params requests
-m-2fec56d60e,D,invalid_curve_query_count,vulnerable,bits_leaked,73.9429,bits,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,Cumulative residue information in this run
-m-d3263fe2af,D,invalid_curve_query_count,vulnerable,candidate_space_bits_before,64.0,bits,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,Candidate-space size before residue collection
-m-01835915fe,D,invalid_curve_query_count,vulnerable,candidate_space_bits_after,0.0,bits,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,Candidate-space size after residue collection
-m-fbce7e4fe5,D,invalid_curve_query_count,vulnerable,wall_time_ns,4397000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-b5d73eda45,D,invalid_curve_query_count,vulnerable,wall_time_ns,3185000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-b87e204fbb,D,invalid_curve_query_count,vulnerable,wall_time_ns,2604000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-3835caa994,D,invalid_curve_query_count,vulnerable,wall_time_ns,2624000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-d9f8f3f95a,D,invalid_curve_query_count,vulnerable,wall_time_ns,3034000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-51039c09f9,D,invalid_curve_query_count,vulnerable,wall_time_ns,4482000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-ca1f67b3d8,D,invalid_curve_query_count,vulnerable,wall_time_ns,3584000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-33843010f2,D,invalid_curve_query_count,vulnerable,wall_time_ns,2674000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-167c0c906a,D,invalid_curve_query_count,vulnerable,wall_time_ns,2691000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-ec6227d53e,D,invalid_curve_query_count,vulnerable,wall_time_ns,2732000,ns,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:05Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
-m-ab924b1e4a,D,ecdh_demo_recovery,vulnerable,wall_time_ns,8565836,ns,none,,ecdh-api,,2026,app.py-vulnerable_offline_recovery,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:36Z,Existing residue-solver time plus measured CRT/public-key verification
-m-4930dacec1,D,ecdh_demo_recovery,vulnerable,recovery_time_ms,8.565836,ms,none,,ecdh-api,,2026,app.py-vulnerable_offline_recovery,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:36Z,Same offline recovery duration as wall_time_ns
-m-8ce3aee799,D,ecdh_demo_recovery,vulnerable,cpu_cycles,2495119,cycles,none,,ecdh-api,,2026,crt_finalize,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:36Z,"CRT + public-key verification only; estimated from process_time_ns x CPU_GHZ, not a hardware counter"
-m-93c41a7731,D,ecdh_demo_recovery,vulnerable,bits_leaked,73.94292294936213,bits,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:36Z,Cumulative residue information in this run
-m-5e8de43990,D,ecdh_demo_recovery,vulnerable,candidate_space_bits_before,63.99999999983205,bits,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:36Z,Candidate-space size before residue collection
-m-fba15d1c7c,D,ecdh_demo_recovery,vulnerable,candidate_space_bits_after,0.0,bits,none,,ecdh-api,,2026,app.py-vulnerable,han-sui-Vostro-3500,97e5c59918e9,2026-12-10T10:39:36Z,Candidate-space size after residue collection
 m-ab1013673f,C,rfc6979_scale_100k,patched,repeated_r_count,0,count,none,,P-256-rfc6979-100k,1,20261210,rfc6979_openssl_p256,dev-sandbox,05fa9d3,2026-12-10T13:41:36Z,N=100000 distinct messages; 100/100 spot-verified via cryptography
 m-6f5d7ae142,C,rfc6979_scale_100k,patched,detect_time_ms,341.25,ms,none,,P-256-rfc6979-100k,1,20261210,rfc6979_openssl_p256,dev-sandbox,05fa9d3,2026-12-10T13:41:36Z,RepeatedRDetector streaming scan over N=100000 signatures
 m-792cc5bb3c,C,rfc6979_scale_100k,patched,wall_time_ns,161925,ns,none,,P-256-rfc6979-100k,1,20261210,rfc6979_openssl_p256,dev-sandbox,05fa9d3,2026-12-10T13:41:36Z,RFC6979 HMAC-SHA256 + OpenSSL P-256 average per signature (N=100000)
@@ -112,3 +34,25 @@ m-8d5750267e,C,key_storage_access,vulnerable,key_extracted,1,bool_as_0_1,none,,j
 m-9eee91aaa1,C,key_storage_access,patched,key_extracted,0,bool_as_0_1,none,,jwt-es256,1,20261210,protected_storage,dev-sandbox,05fa9d3,2026-12-10T13:41:36Z,TB5 HS2: Scrypt+AES-256-GCM + strict ACL blocks unauthorized read; valid passphrase self-test PASS
 m-2987ca10d7,D,key_storage_access,vulnerable,key_extracted,1,bool_as_0_1,none,,ecdh-api,1,20261210,plaintext_storage,dev-sandbox,05fa9d3,2026-12-10T13:41:36Z,TB5 HS1: direct file read extracts d satisfying d*G == Q
 m-d09f6d1270,D,key_storage_access,patched,key_extracted,0,bool_as_0_1,none,,ecdh-api,1,20261210,protected_storage,dev-sandbox,05fa9d3,2026-12-10T13:41:36Z,TB5 HS2: Scrypt+AES-256-GCM + strict ACL blocks unauthorized read; valid passphrase self-test PASS
+m-ded773d280,D,invalid_curve_query_count,vulnerable,oracle_queries,12,count,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,POST /ecdh/exchange calls needed to collect the residue responses; excludes health/params requests
+m-8f425cfcc4,D,invalid_curve_query_count,vulnerable,bits_leaked,72.3451,bits,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,Cumulative residue information in this run
+m-f21f4ef17c,D,invalid_curve_query_count,vulnerable,candidate_space_bits_before,63.609,bits,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,Candidate-space size before residue collection
+m-4d7e108fca,D,invalid_curve_query_count,vulnerable,candidate_space_bits_after,0.0,bits,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,Candidate-space size after residue collection
+m-fb605c9c5d,D,invalid_curve_query_count,vulnerable,wall_time_ns,22361000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-798c5c6238,D,invalid_curve_query_count,vulnerable,wall_time_ns,3095000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-28ad53bd84,D,invalid_curve_query_count,vulnerable,wall_time_ns,3128000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-c7d7847972,D,invalid_curve_query_count,vulnerable,wall_time_ns,27998000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-5199c6eb8b,D,invalid_curve_query_count,vulnerable,wall_time_ns,16222000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-ae5c22ffc0,D,invalid_curve_query_count,vulnerable,wall_time_ns,3101000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-26e68d2559,D,invalid_curve_query_count,vulnerable,wall_time_ns,2763000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-4456d10c85,D,invalid_curve_query_count,vulnerable,wall_time_ns,12387000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-ef78e1e7ce,D,invalid_curve_query_count,vulnerable,wall_time_ns,3195000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-ad82c6e826,D,invalid_curve_query_count,vulnerable,wall_time_ns,2884000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-0098130015,D,invalid_curve_query_count,vulnerable,wall_time_ns,3408000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-fcf4178844,D,invalid_curve_query_count,vulnerable,wall_time_ns,3046000,ns,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:13Z,API request latency; converted from evidence latency_ms rounded to 0.001 ms
+m-e3e8991649,D,ecdh_demo_recovery,vulnerable,wall_time_ns,19551300,ns,none,,ecdh-api,,2026,app.py-vulnerable_offline_recovery,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:24Z,Existing residue-solver time plus measured CRT/public-key verification
+m-e7c03eef78,D,ecdh_demo_recovery,vulnerable,recovery_time_ms,19.5513,ms,none,,ecdh-api,,2026,app.py-vulnerable_offline_recovery,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:24Z,Same offline recovery duration as wall_time_ns
+m-ee7668e99d,D,ecdh_demo_recovery,vulnerable,cpu_cycles,0,cycles,none,,ecdh-api,,2026,crt_finalize,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:24Z,"CRT + public-key verification only; estimated from process_time_ns x CPU_GHZ, not a hardware counter"
+m-f436be5e7a,D,ecdh_demo_recovery,vulnerable,bits_leaked,72.3450967576452,bits,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:24Z,Cumulative residue information in this run
+m-26320d68c1,D,ecdh_demo_recovery,vulnerable,candidate_space_bits_before,63.6090319427679,bits,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:24Z,Candidate-space size before residue collection
+m-915cac3592,D,ecdh_demo_recovery,vulnerable,candidate_space_bits_after,0.0,bits,none,,ecdh-api,,2026,app.py-vulnerable,DESKTOP-95JN7H9,e6306cc1a114,2026-12-31T07:35:24Z,Candidate-space size after residue collection

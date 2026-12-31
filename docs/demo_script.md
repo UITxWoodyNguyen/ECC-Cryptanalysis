@@ -83,12 +83,12 @@ Xem chi tiết kiến trúc và dữ liệu tại [system_demo_ecdh.md](system_d
   cd system-demos\ecdh-api
   ..\..\.venv\Scripts\python.exe app.py --host 127.0.0.1 --port 8003
   ```
-- **Điểm nhấn:** API dùng đường cong nguyên tố 64-bit **`DEMO64`** (`p = 18446744073709551557`, `a = 2`, `b = 3`) nhưng đặt `point_validation: "DISABLED_VULNERABLE"` ([app.py](../system-demos/ecdh-api/app.py)), bỏ qua `is_on_curve(x, y)`.
+- **Điểm nhấn:** API dùng đường cong bậc nguyên tố 64-bit **`DEMO64`** (`p = 14067813745713839777`, `a = 8228414187599353425`, `b = 3584338906111322374`, `n = 14067813751780617209`, `h = 1`) nhưng đặt `point_validation: "DISABLED_VULNERABLE"` ([app.py](../system-demos/ecdh-api/app.py)), bỏ qua `is_on_curve(x, y)`.
 
-### Chặng 2: Thu 10 điểm invalid-curve, ghép CRT & giải mã AES-256-GCM
+### Chặng 2: Thu 12 điểm invalid-curve, ghép CRT & giải mã AES-256-GCM
 - **Terminal 2 / JupyterLab (kernel `ecc-cryptanalysis`):** Chạy tuần tự:
-  1. [attack_client.ipynb](../system-demos/ecdh-api/attack_client.ipynb): gửi **10 điểm** invalid-curve (bậc $r_i \le 100000$, HTTP `200`), lưu phản hồi vào [collected_ecdh_responses.json](../system-demos/ecdh-api/collected_ecdh_responses.json) (không lưu khóa riêng).
-  2. [recover_server_key.ipynb](../system-demos/ecdh-api/recover_server_key.ipynb): giải nhóm con nhỏ và ghép CRT đạt tích modulus $M = 18156735827524411745901$ (`73.9429` bit rò rỉ $\ge 64$ bit), xác minh `d_recovered * G == Q_pub` trong RAM và gọi `/ecdh/verify-secret` $\implies$ HTTP **`200`**, `FLAG{INVALID_CURVE_RECOVERS_STATIC_ECDH_KEY}`.
+  1. [attack_client.ipynb](../system-demos/ecdh-api/attack_client.ipynb): gửi **12 điểm** invalid-curve (bậc $r_i \le 100000$, HTTP `200`), lưu phản hồi vào [collected_ecdh_responses.json](../system-demos/ecdh-api/collected_ecdh_responses.json) (không lưu khóa riêng).
+  2. [recover_server_key.ipynb](../system-demos/ecdh-api/recover_server_key.ipynb): giải nhóm con nhỏ và ghép CRT đạt tích modulus $M = 5998520719157106912135$ (`72.3451` bit rò rỉ $\ge 64$ bit), xác minh `d_recovered * G == Q_pub` trong RAM và gọi `/ecdh/verify-secret` $\implies$ HTTP **`200`**, `FLAG{INVALID_CURVE_RECOVERS_STATIC_ECDH_KEY}`.
   3. [decrypt_session.ipynb](../system-demos/ecdh-api/decrypt_session.ipynb): tính lại shared secret từ `A_pub` của Alice, giải mã và giả mạo gói tin phiên **AES-256-GCM**.
 
 ### Chặng 3: Vá hệ thống (`127.0.0.1:8004`) & Identical Re-test
@@ -97,7 +97,7 @@ Xem chi tiết kiến trúc và dữ liệu tại [system_demo_ecdh.md](system_d
   cd system-demos\ecdh-api
   ..\..\.venv\Scripts\python.exe patched_app.py --host 127.0.0.1 --port 8004
   ```
-- Chạy [test_retest.ipynb](../system-demos/ecdh-api/test_retest.ipynb): **`10/10`** điểm invalid-curve bị từ chối với HTTP **`400`** (`0.0` bit rò rỉ), mẫu `small_subgroup` từ [D4_validation.csv](../data/D4_validation.csv) khớp `100%` kỳ vọng, và khóa cũ gửi tới `/ecdh/verify-secret` bị từ chối HTTP **`403`**.
+- Chạy [test_retest.ipynb](../system-demos/ecdh-api/test_retest.ipynb): **`12/12`** điểm invalid-curve bị từ chối với HTTP **`400`** (`0.0` bit rò rỉ, giữ nguyên `63.61` bit), 5 mẫu `small_subgroup` từ [D4_validation.csv](../data/D4_validation.csv) khớp `100%` kỳ vọng, và khóa cũ gửi tới `/ecdh/verify-secret` bị từ chối HTTP **`403`**.
 
 ---
 

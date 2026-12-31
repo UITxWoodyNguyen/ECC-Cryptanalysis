@@ -96,9 +96,7 @@ class PatchedECDHService:
                 self.G = Point(self.curve, DEMO64_GX, DEMO64_GY)
                 self.order_n = order_n or DEMO64_N
             else:
-                # Fallback tự động nếu điểm G mẫu từ app.py không nằm trên đường cong
-                self.G = self.curve.find_generator()
-                self.order_n = FindOrder(self.G)
+                raise ValueError("Điểm sinh DEMO64 không nằm trên đường cong mặc định")
 
         # Xác thực luôn điểm sinh G của chính server khi khởi tạo
         validate_public_point(self.curve, self.order_n, self.G.x, self.G.y)

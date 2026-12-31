@@ -91,7 +91,7 @@ Tự kiểm trực tiếp bằng `python -m signatures.rfc6979_signer` trên **N
 
 ## 4. Cập nhật Corpus D3 với Mẫu RFC 6979 (`data/D3_signatures.csv`)
 
-Trong `scripts/generate_d3_corpus.py`, run `run-c-rfc6979-safe` được bổ sung vào `data/D3_signatures.csv` (đồng bộ 23 cột chuẩn schema v1.2.0 tại commit `05fa9d3`), nâng tổng corpus lên **333 chữ ký P-256 trên 6 run**. Điểm thiết kế đặc biệt của run này là cố ý kèm **2 chữ ký trùng thông điệp (`dup_msg`)** bên cạnh 60 thông điệp khác nhau:
+Trong `scripts/generate_d3_corpus.py`, run `run-c-rfc6979-safe` được bổ sung vào `data/D3_signatures.csv` (đồng bộ 23 cột chuẩn schema `v1.3.1`), nâng tổng corpus lên **333 chữ ký P-256 trên 6 run**. Điểm thiết kế đặc biệt của run này là cố ý kèm **2 chữ ký trùng thông điệp (`dup_msg`)** bên cạnh 60 thông điệp khác nhau:
 
 | Nhóm run trong `D3_signatures.csv` | `nonce_class` | `N` | `uniq_r` | `uniq_msg` | `repeated_r=True` | `recover_private_key().success` | Ý nghĩa kiểm chứng |
 |---|---|---:|---:|---:|---:|:---:|---|
@@ -139,7 +139,7 @@ Notebook `signatures/test_rfc6979.ipynb` thực hiện đối chứng trực ti�
 Bản vá trong `system-demos/jwt-es256/patched_app.py` (kiểm chứng lại bởi `system-demos/jwt-es256/test_retest.ipynb` và `system-demos/jwt-es256/CLI-demo/artifacts/retest_evidence.json`) kết hợp 3 lớp phòng thủ theo `docs/experimental_design.md` §C.6–C.7:
 
 1. **Sinh nonce RFC 6979 (`RFC6979_DETERMINISTIC_HMAC_SHA256`):** Hàm `rfc6979_generate_k()` trên P-256 thay thế nonce cố định của `app.py`.
-2. **Key Rotation & Thu hồi khóa cũ (`kid`):** Sinh cặp khóa mới (ví dụ `active_kid = "jwt-es256-k1-1795944704-30a05b"`), gỡ `kid` cũ (`jwt-es256-signing-key`) khỏi `/jwks` và khước từ xác thực bằng khóa cũ.
+2. **Key Rotation & Thu hồi khóa cũ (`kid`):** Sinh cặp khóa mới (ví dụ `active_kid = "jwt-es256-k1-1795939489-a9eebb"` trong `test_retest.ipynb`), gỡ `kid` cũ (`jwt-es256-signing-key`) khỏi `/jwks` và khước từ xác thực bằng khóa cũ.
 3. **Encrypted Keystore TB5 (`signatures/key_storage.py`):** Lưu khóa ký bằng `Scrypt + AES-256-GCM` kèm AAD ràng buộc tham số đường cong và siết quyền file OS (`0600` / Windows ACL).
 
 **Kết quả Identical Re-test quan sát được (`test_retest.ipynb` & `retest_evidence.json`):**

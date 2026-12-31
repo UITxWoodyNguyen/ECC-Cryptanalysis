@@ -960,7 +960,7 @@
   },
 
   "validation_rules": {
-    "description": "Quy tắc kiểm tra liên bản ghi / tính toán mà JSON Schema từng dòng không biểu diễn được. scripts/validate_datasets.py cài đặt các quy tắc có đánh dấu implemented=true.",
+    "description": "Quy tắc kiểm tra liên bản ghi / tính toán mà JSON Schema từng dòng không biểu diễn được. scripts/reproduce_all.py cài đặt các quy tắc có đánh dấu implemented=true.",
     "severity_levels": ["error (chặn commit/CI)", "warning (ghi log, xem xét)"],
     "rules": [
       { "id": "GEN-01", "datasets": ["D1", "D2", "D3", "D4", "D6"], "severity": "error", "implemented": true, "rule": "Khoá chính duy nhất (kể cả khoá ghép như D4: point_id + validator_version; D2: curve_id + algorithm + trial; D3: run_id + sig_index)." },
