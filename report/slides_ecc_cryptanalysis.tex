@@ -11,7 +11,15 @@
 \IfFontExistsTF{Segoe UI}{%
   \setsansfont{Segoe UI}%
 }{%
-  \setsansfont{Latin Modern Sans}%
+  \IfFontExistsTF{Inter}{%
+    \setsansfont{Inter}%
+  }{%
+    \IfFontExistsTF{DejaVu Sans}{%
+      \setsansfont{DejaVu Sans}%
+    }{%
+      \setsansfont{Latin Modern Sans}%
+    }%
+  }%
 }
 \IfFontExistsTF{Cascadia Mono}{%
   \setmonofont[Scale=0.82]{Cascadia Mono}%
@@ -19,7 +27,15 @@
   \IfFontExistsTF{Consolas}{%
     \setmonofont[Scale=0.82]{Consolas}%
   }{%
-    \setmonofont[Scale=0.82]{Latin Modern Mono}%
+    \IfFontExistsTF{Cousine}{%
+      \setmonofont[Scale=0.82]{Cousine}%
+    }{%
+      \IfFontExistsTF{DejaVu Sans Mono}{%
+        \setmonofont[Scale=0.82]{DejaVu Sans Mono}%
+      }{%
+        \setmonofont[Scale=0.82]{Latin Modern Mono}%
+      }%
+    }%
   }%
 }
 \usefonttheme[onlymath]{serif}
@@ -85,8 +101,6 @@
 % Đếm slide chính tách biệt với Phụ lục (không phụ thuộc appendixnumberbeamer)
 \newif\ifinappendix
 \inappendixfalse
-\newcount\mainframenum
-\mainframenum=0
 \newcommand{\savedmainframes}{25}
 \makeatletter
 \let\origappendix\appendix
@@ -94,6 +108,7 @@
   \origappendix%
   \inappendixtrue%
   \immediate\write\@auxout{\string\gdef\string\savedmainframes{\the\c@framenumber}}%
+  \setcounter{framenumber}{0}%
 }
 \makeatother
 
@@ -115,9 +130,6 @@
 }
 
 % --- Helper chèn ảnh biểu đồ / terminal ---
-\newcommand{\eccchart}[2]{%
-  \includegraphics[width=#1,keepaspectratio]{#2}%
-}
 \newcommand{\eccchartcard}[3][]{%
   \tikz[baseline=0pt]\node[draw=cryptoNavy!18,line width=0.5pt,fill=white,rounded corners=4pt,inner sep=3.5pt]{%
     \includegraphics[width=#2,#1,keepaspectratio]{#3}%
@@ -125,11 +137,6 @@
 }
 \newcommand{\statuspill}[3]{%
   \tikz\node[draw=#1,line width=0.55pt,fill=#2,rounded corners=3pt,inner xsep=6pt,inner ysep=3.2pt,text width=\dimexpr\linewidth-13pt\relax,align=center,font=\footnotesize]{#3};%
-}
-\newcommand{\eccscreen}[2]{%
-  \begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
-  \fcolorbox{cryptoNavy!45}{black}{\includegraphics[width=#1,keepaspectratio]{#2}}%
-  \endgroup%
 }
 \newcommand{\eccscreenh}[3]{%
   \begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
@@ -324,13 +331,13 @@
 % SLIDE 2: ĐỘNG LỰC — SỰ CỐ THỰC TẾ 2024–2026
 % ==============================================================================
 \begin{frame}{Động lực: Vì sao Đường cong 256-bit vẫn Bị Phá?}\label{slide:motivation}
-  \small
+  \footnotesize
   Trên lý thuyết, P-256 đạt độ an toàn $\approx 2^{128}$ phép toán --- nhưng thực tế khóa vẫn bị lộ ở tầng triển khai:
-  \vspace{4pt}
+  \vspace{2pt}
   \begin{center}
     \footnotesize
     \setlength{\tabcolsep}{5pt}
-    \renewcommand{\arraystretch}{1.28}
+    \renewcommand{\arraystretch}{1.14}
     \begin{tabularx}{0.98\textwidth}{@{}P{3.0cm} P{2.8cm} L P{2.8cm}@{}}
       \toprule
       \textbf{Sự cố / CVE} & \textbf{Tầng sụp đổ} & \textbf{Nguyên nhân gốc rễ} & \textbf{Hệ quả thực tế} \\
@@ -341,18 +348,18 @@
       \bottomrule
     \end{tabularx}
   \end{center}
-  \vspace{5pt}
+  \vspace{3pt}
   \begin{columns}[T]
     \column{0.48\textwidth}
       \begin{alertblock}{Khoảng trống thực nghiệm}
-        \begin{itemize}
+        \footnotesize\begin{itemize}\setlength{\itemsep}{1.5pt}
           \item Lý thuyết chỉ xét độ khó ECDLP tiệm cận $O(\sqrt{n})$
           \item Mã khai thác rời rạc, thiếu \textbf{đối chứng âm} trên curve chuẩn
         \end{itemize}
       \end{alertblock}
     \column{0.48\textwidth}
       \begin{exampleblock}{Mục tiêu đồ án (\code{O1–O6})}
-        \begin{itemize}
+        \footnotesize\begin{itemize}\setlength{\itemsep}{1.5pt}
           \item Định lượng sụp đổ \emph{work factor} trên lõi lẫn 2 hệ thống demo
           \item Thiết lập quy trình \textbf{lỗi $\to$ vá $\to$ re-test} tái lập 11/11 bước
         \end{itemize}
@@ -567,7 +574,7 @@
       \end{exampleblock}
   \end{columns}
   \vspace{4pt}
-  \noindent\textit{\footnotesize\textcolor{neutral}{Lưu ý: Thiên lệch / timing nonce (CVE-2024-31497, CVE-2024-1544) quy về HNP / dàn LLL.}} \hfill \hyperlink{slide:backup1}{\beamerbutton{Xem 4 ca biên Low-S}}
+  \noindent\textit{\footnotesize\textcolor{neutral}{Lưu ý: Thiên lệch / timing nonce (CVE-2024-31497, CVE-2024-1544, CVE-2024-13176) quy về HNP / dàn LLL.}} \hfill \hyperlink{slide:backup1}{\beamerbutton{Xem 4 ca biên Low-S}}
 \end{frame}
 
 % ==============================================================================
@@ -604,7 +611,7 @@
     Hạ tầng \& Miền & \code{ThreadingHTTPServer} \code{:8001}; P-256 (\code{ES256} 64B) & \code{ThreadingHTTPServer} \code{:8002}; P-256 + \textbf{Low-S} \\
     Khóa \& Vòng đời & \code{Random(2026)}; 1 khóa tĩnh (\code{kid} cố định) & CSPRNG; TTL \code{3600s}, ân hạn \code{900s}, \code{kid} động \\
     Nonce $k$ & \con{Cố định} \code{fixed\_nonce\_k} cho mọi token & \HL{RFC 6979} (\code{HMAC-SHA256}) + $s \le \lfloor n/2\rfloor$ \\
-    REST Endpoints & 5: \code{/health}, \code{/jwks}, \code{/auth/login}, \code{/auth/verify}, \code{/admin/flag} & 7: + \code{/rotate-key}, \code{/revoke-key} (\code{compare\_digest}) \\
+    REST Endpoints & 5: \code{/health}, \code{/jwks}, \code{/auth/login}, \code{/auth/verify}, \code{/admin/flag} & 7: + \code{/admin/rotate-key}, \code{/admin/revoke-key} (\code{compare\_digest}) \\
     Verifier \& \code{TB5} & \con{Bỏ qua \code{kid}}; \code{{-}{-}keystore} tùy chọn & \HL{Bắt buộc \code{kid}}, $Q\!\in\!E$; \code{{-}{-}keystore-dir} mã hóa \\
     \bottomrule
   \end{tabularx}}
@@ -613,7 +620,7 @@
 % ==============================================================================
 % SLIDE 12: SYSTEM DEMO 1 — JWT ES256 (:8001 vs :8002)
 % ==============================================================================
-\begin{frame}{System Demo 1: Khai thác \& Vá Dịch vụ JWT ES256 (\code{:8001} vs \code{:8002})}
+\begin{frame}{System Demo 1: Khai thác \& Vá Dịch vụ JWT ES256 (\code{:8001} vs \code{:8002})}\label{slide:demo1}
   \begin{columns}[T]
     \column{0.485\textwidth}
       \statuspill{negative!70}{negative!14}{\con{LỖI (:8001)} — 2 JWT trùng $r \to$ giải $d$ $\to$ \textbf{200}}\\[4pt]
@@ -683,23 +690,23 @@
   Do $\lambda$ bỏ qua $b$: gửi $P_i \in E'(a, b'_i)$ bậc nhỏ $r_i$ $\xrightarrow{\text{oracle}}$ $d \bmod r_i$ $\xrightarrow{\text{CRT}}$ $d$ khi $\operatorname{lcm}(r_i) \ge n$.
   \par\vspace{4pt}
   \centering
-  \eccchartcard[height=4.20cm]{0.95\textwidth}{d4_validator_heatmap.png}\par
-  \vspace{5pt}
+  \eccchartcard[height=3.60cm]{0.90\textwidth}{d4_validator_heatmap.png}\par
+  \vspace{4pt}
   {\footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.10}
-  \begin{tabularx}{0.99\textwidth}{@{}P{2.55cm} P{2.25cm} L P{3.65cm}@{}}
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{0.99\textwidth}{@{}P{2.15cm} P{4.05cm} L P{2.95cm}@{}}
     \toprule
     \textbf{Cấp (360 phép)} & \textbf{Lọt lỗi} & \textbf{Kiểm tra áp dụng} & \textbf{Phản hồi} \\
     \midrule
-    \con{\code{V0}} / \con{\code{V1}} & \con{63/63} / \con{10/10} & Không kiểm / Chỉ check $E$ ($h\!>\!1$) & Phân biệt \\
+    \con{\code{V0}} / \con{\code{V1}} & \con{63/63} / \con{10/63} {\scriptsize(10/10 nhóm con)} & Không kiểm / Chỉ check $E$ ($h\!>\!1$) & Không lỗi / Phân biệt \\
     \pos{\code{V2a}} / \pos{\code{V2b}} & \HL{0/63} / \HL{0/63} & $x,y\!\in\![0,p)$, $P\!\in\!E$, $\neq\!\mathcal{O}$, $nP\!=\!\mathcal{O}$ & Phân biệt / \textbf{Đồng nhất} \\
     \bottomrule
   \end{tabularx}}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 16: KIẾN TRÚC CLIENT–SERVER & CẤU HÌNH MÁY CHỦ DEMO 2 (STATIC-ECDH)
+% SLIDE 17: KIẾN TRÚC CLIENT–SERVER & CẤU HÌNH MÁY CHỦ DEMO 2 (STATIC-ECDH)
 % ==============================================================================
 \begin{frame}{Kiến trúc Client--Server \& Cấu hình Máy chủ Demo 2 (Static-ECDH)}
   \centering
@@ -732,25 +739,25 @@
     Hạ tầng \& Miền & \code{ThreadingHTTPServer} \code{:8003}; \code{DEMO64} prime 64-bit & \code{ThreadingHTTPServer} \code{:8004}; cùng \code{DEMO64} ($h\!=\!1$) \\
     Điểm $G$ \& Khóa & $G\!\in\!E$, $nG\!=\!\mathcal{O}$ (không check client); \code{Random(2026)} & Dùng chung $G\!\in\!E$ + check 4 bước; CSPRNG \\
     Kiểm tra điểm & \con{Tắt} (\code{DISABLED\_VULNERABLE}); nhân $S=d\cdot P$ & \HL{4 bước}: $[0,p)$, $P\!\in\!E$, $\neq\!\mathcal{O}$, $nP\!=\!\mathcal{O}$; $S\!\neq\!\mathcal{O}$ \\
-    KDF \& Phản hồi & \code{SHA-256("sx:sy")}+HMAC; \con{lộ $S$ thô} (\code{{-}{-}oracle-only}) & Cùng KDF/MAC; \HL{ẩn $S$ thô}, chỉ trả MAC \\
+    KDF \& Phản hồi & \code{SHA-256("sx:sy")}+HMAC; \con{mặc định lộ $S$} (ẩn bằng \code{{-}{-}oracle-only}) & Cùng KDF/MAC; \HL{ẩn $S$ thô}, trả MAC \& prefix \\
     Endpoints \& Mã & 4 endpoints: điểm lỗi \code{200}; lộ \code{recovered\_d} & 4 (+ đếm lỗi): điểm lỗi \code{400}, khóa cũ \code{403} \\
     \bottomrule
   \end{tabularx}}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 17: SYSTEM DEMO 2 — STATIC-ECDH DEMO64 (:8003 vs :8004)
+% SLIDE 18: SYSTEM DEMO 2 — STATIC-ECDH DEMO64 (:8003 vs :8004)
 % ==============================================================================
-\begin{frame}{System Demo 2: Khai thác \& Vá Static-ECDH (\code{DEMO64}, \code{:8003} vs \code{:8004})}
+\begin{frame}{System Demo 2: Khai thác \& Vá Static-ECDH (\code{DEMO64}, \code{:8003} vs \code{:8004})}\label{slide:demo2}
   \begin{columns}[T]
     \column{0.485\textwidth}
-      \statuspill{negative!70}{negative!14}{\con{LỖI (:8003)} — 12 truy vấn $\to$ rò \textbf{72.35 bit} $\to$ CRT}\\[4pt]
-      \begin{center}\eccscreenh{\textwidth}{4.80cm}{03_demo2_ecdh_attack_crt.png}\end{center}
+      \statuspill{negative!70}{negative!14}{\con{LỖI (:8003)} — 12 truy vấn · rò \textbf{72.35 bit} · CRT}\\[4pt]
+      \begin{center}\eccscreenh{\textwidth}{4.70cm}{03_demo2_ecdh_attack_crt.png}\end{center}
     \column{0.485\textwidth}
       \statuspill{positive!70}{positive!12}{\pos{ĐÃ VÁ (:8004)} — Chặn \textbf{12/12} · HTTP \textbf{400 / 403}}\\[4pt]
-      \begin{center}\eccscreenh{\textwidth}{4.80cm}{05_demo2_ecdh_retest.png}\end{center}
+      \begin{center}\eccscreenh{\textwidth}{4.70cm}{05_demo2_ecdh_retest.png}\end{center}
   \end{columns}
-  \vspace{6pt}
+  \vspace{2pt}
   \begin{center}\footnotesize
     Tích CRT $M$ (73 bit) $\implies$ \con{giải mã AES-256-GCM} (oracle thuần \textbf{5/5 = 100\%})
     \quad \hyperlink{slide:backup_term}{\beamerbutton{Xem ảnh giải mã AES-GCM}}
@@ -763,7 +770,7 @@
 \sectiondivider{4}{Đối chứng Âm, Kho 8 CVE \& Lộ trình Chuyển dịch}{Chứng minh đường cong chuẩn an toàn, đối chiếu thực tế giai đoạn 2015--2026 và khuyến nghị hậu lượng tử}{\sectag{P-256 \& X25519}\;\sectag{D7 · 8 CVE}\;\sectag{Rủi ro tồn dư}\;\sectag{PQC}}
 
 % ==============================================================================
-% SLIDE 17: ĐỐI CHỨNG ÂM TRÊN NIST P-256 & X25519
+% SLIDE 20: ĐỐI CHỨNG ÂM TRÊN NIST P-256 & X25519
 % ==============================================================================
 \begin{frame}{Đối chứng Âm trên Đường cong Chuẩn: NIST P-256 \& X25519}
   \begin{columns}[c]
@@ -785,7 +792,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 18: KHO BẰNG CHỨNG 8 CVE ECC THỰC TẾ (D7)
+% SLIDE 21: KHO BẰNG CHỨNG 8 CVE ECC THỰC TẾ (D7)
 % ==============================================================================
 \begin{frame}{Kho Bằng chứng 8 CVE ECC Thực tế (\code{D7}, 2015--2026)}\label{slide:cve}
   \small
@@ -795,7 +802,7 @@
     \footnotesize
     \setlength{\tabcolsep}{3.5pt}
     \renewcommand{\arraystretch}{1.04}
-    \begin{tabularx}{0.99\textwidth}{@{}P{2.25cm} P{2.30cm} P{2.85cm} P{1.45cm} L@{}}
+    \begin{tabularx}{0.99\textwidth}{@{}P{2.25cm} P{2.20cm} P{3.35cm} P{1.40cm} L@{}}
       \toprule
       \textbf{Mã CVE} & \textbf{Sản phẩm} & \textbf{Lỗi $\to$ Vá} & \textbf{CWE} & \textbf{Ánh xạ Lab / Đối chứng} \\
       \midrule
@@ -805,7 +812,7 @@
       \pos{\code{CVE-2026-26007}} & \pos{\code{cryptography}} & $\le 46.0.4 \to 46.0.5$ & 354 & Nhóm con (\code{D4}) + \HL{kiểm vá \code{50.0.2}} \\
       \code{CVE-2024-31497} & PuTTY & $0.68\text{--}0.80 \to 0.81$ & 331 / 340 & Nonce lệch 9 bit vs RFC 6979 \\
       \code{CVE-2024-1544} & wolfSSL & $\le 5.6.4 \to 5.6.6$ & 203 & Lý thuyết: rò nhánh $\to$ HNP \\
-      \code{CVE-2024-13176} & OpenSSL & $3.0\text{--}3.4.0 \to 3.0.16..3.4.1$ & 385 & Lý thuyết: timing $\approx 300\,\text{ns}$ \\
+      \code{CVE-2024-13176} & OpenSSL & 3.0.0--3.0.15, ..., 3.4.0 $\to$ 3.0.16 / 3.1.8 / 3.2.4 / 3.3.3 / 3.4.1 & 385 & Lý thuyết: timing $\approx 300\,\text{ns}$ \\
       \code{CVE-2026-33895} & \code{node-forge} & $< 1.4.0 \to 1.4.0$ & 347 & Chữ ký chính tắc trong \code{D5} \\
       \bottomrule
     \end{tabularx}
@@ -815,7 +822,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 19: RỦI RO TỒN DƯ & LỘ TRÌNH CHUYỂN DỊCH
+% SLIDE 22: RỦI RO TỒN DƯ & LỘ TRÌNH CHUYỂN DỊCH
 % ==============================================================================
 \begin{frame}{Rủi ro Tồn dư Sau Bản vá \& Lộ trình Nâng cấp ECC}
   \begin{alertblock}{3 Rủi ro Tồn dư Cần Quản trị}
@@ -844,7 +851,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 20: KẾT LUẬN — 3 THÔNG ĐIỆP CỐT LÕI
+% SLIDE 23: KẾT LUẬN — 3 THÔNG ĐIỆP CỐT LÕI
 % ==============================================================================
 \begin{frame}{Kết luận: 3 Thông điệp Cốt lõi}
   \small
@@ -876,7 +883,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 21: TÀI LIỆU THAM KHẢO
+% SLIDE 24: TÀI LIỆU THAM KHẢO
 % ==============================================================================
 \begin{frame}{Tài liệu Tham khảo Chính}
   \vspace{2pt}
@@ -894,7 +901,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 22: CẢM ƠN & HỎI ĐÁP (Q&A)
+% SLIDE 25: CẢM ƠN & HỎI ĐÁP (Q&A)
 % ==============================================================================
 \begin{frame}[plain]
   \cryptodarkbg
@@ -924,7 +931,7 @@
 % PHỤ LỤC (BACKUP SLIDES FOR Q&A)
 % ==============================================================================
 \appendix
-\begin{frame}[plain]
+\begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[remember picture,overlay]
     % Nền sáng tối giản riêng cho Phụ lục Q&A
     \fill[cryptoTint] (current page.south west) rectangle (current page.north east);
@@ -997,7 +1004,7 @@
   {\footnotesize
     13 lớp token $\times$ 3 cấu hình: \con{Bản lỗi 10/13} (lọt khóa lộ, thiếu \code{kid}, \code{kid} lạ) $\;\longrightarrow\;$ \HL{Bản vá \& \code{cryptography} 13/13}
   }\par\vspace{4pt}
-  \hyperlink{slide:motivation}{\beamerbutton{Về Slide Động lực}}
+  \hyperlink{slide:demo1}{\beamerbutton{Về Demo 1 (JWT)}} \quad \hyperlink{slide:motivation}{\beamerbutton{Về Slide Động lực}}
 \end{frame}
 
 % --- BACKUP 3: PHÂN BỔ D7 (FULL-WIDTH PANORAMIC CHART) ---
@@ -1006,7 +1013,7 @@
   \eccchartcard[height=4.40cm]{0.97\textwidth}{d7_cve_evidence_overview.png}\par
   \vspace{8pt}
   {\footnotesize
-    4 CVE ECDH/oracle · 3 CVE nonce ECDSA · 1 CVE biên EdDSA \quad|\quad \textbf{4 mô phỏng + 2 đối chiếu} + 2 lý thuyết HNP
+    4 CVE ECDH/oracle · 3 CVE nonce ECDSA · 1 CVE biên EdDSA \quad|\quad \textbf{6 Modeled trong \code{D7}} = 4 mô phỏng trực tiếp + 2 đối chiếu cơ chế; 2 lý thuyết HNP
   }\par
   \vspace{6pt}
   \hyperlink{slide:cve}{\beamerbutton{Về Slide Kho CVE}} \quad \hyperlink{slide:backup_term}{\beamerbutton{Xem AES-GCM \& 11/11}}
@@ -1019,11 +1026,11 @@
       \statuspill{negative!70}{negative!14}{\con{Demo 2 (:8003)} — Giải mã AES-256-GCM}\\[4pt]
       \centering\eccscreenh{\textwidth}{4.85cm}{04_demo2_ecdh_decrypt_aes.png}
     \column{0.485\textwidth}
-      \statuspill{positive!70}{positive!12}{\pos{Tái lập 11/11} — Schema \code{D1–D7 (v1.3.1)} · \code{D3-05}}\\[4pt]
+      \statuspill{positive!70}{positive!12}{\pos{Tái lập (\code{{-}{-}skip-100k})} · \code{D1–D7 (v1.3.1)}}\\[4pt]
       \centering\eccscreenh{\textwidth}{4.85cm}{06_reproduce_all_pass.png}
   \end{columns}
   \vspace{6pt}
-  \begin{center}\hyperlink{slide:invalid}{\beamerbutton{Về Slide Invalid-Curve}} \quad \hyperlink{slide:motivation}{\beamerbutton{Về Slide Mở đầu}}\end{center}
+  \begin{center}\hyperlink{slide:demo2}{\beamerbutton{Về Demo 2 (ECDH)}} \quad \hyperlink{slide:motivation}{\beamerbutton{Về Slide Mở đầu}}\end{center}
 \end{frame}
 
 % --- BACKUP 5: GIỚI HẠN THỰC NGHIỆM ---
@@ -1038,7 +1045,7 @@
       \textbf{Khía cạnh giới hạn} & \textbf{Phạm vi hiện tại trong đồ án} \\
       \midrule
       \textbf{1. Curve dị thường \& HNP} & Phát hiện/loại $\#E=p$ và phân tích bất đẳng thức HNP; chưa cài thuật toán Smart hay quy giản dàn LLL/BKZ. \\
-      \textbf{2. Cỡ khóa \& mẫu đơn nút} & Toy $\le 48$ bit, \code{DEMO64}/overnight $64$ bit; Exhaustive 16--18 bit ($n\!=\!10$); Rho 66-bit âm tính. \\
+      \textbf{2. Cỡ khóa \& mẫu đơn nút} & Toy $\le 48$ bit, \code{DEMO64} $64$ bit, overnight $48\text{--}66$ bit; Exhaustive 16--18 bit ($n\!=\!10$); Rho 66-bit âm tính. \\
       \textbf{3. Python thuần (kênh kề)} & Không \emph{constant-time} ở cấp thanh ghi/cache; CVE-2024-13176 ($\approx 300\,\text{ns}$) phân tích lý thuyết. \\
       \textbf{4. Kiến trúc dịch vụ lab} & HTTP đa luồng loopback; lược giản reverse proxy, rate limit và KMS/HSM thực tế. \\
       \textbf{5. Họ curve \& PQC} & Trọng tâm Short Weierstrass + đối chứng X25519; chưa benchmark ML-KEM / ML-DSA thực nghiệm. \\
