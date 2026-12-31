@@ -134,7 +134,7 @@ Mọi tập dữ liệu tuân thủ [schema_definition.json](data/schema_definit
 | **D3** | [data/D3_signatures.csv](data/D3_signatures.csv) | 333 dòng × 23 cột | Corpus chữ ký ECDSA (các chế độ lỗi nonce vs `random_ok` vs `rfc6979`) |
 | **D4** | [data/D4_validation.csv](data/D4_validation.csv) | 360 dòng × 19 cột | Ma trận 90 điểm (7 lớp) × 4 phiên bản validator (`match = 360/360`) |
 | **D5** | [data/D5_verifier_matrix.csv](data/D5_verifier_matrix.csv) | 39 dòng × 16 cột | Ma trận đối chứng 13 lớp token JWT ES256 × 3 verifier (`v0`, `v1`, `cryptography`) |
-| **D6** | [data/D6_timing.csv](data/D6_timing.csv) | 113 dòng × 17 cột | Chỉ số tổng hợp Track C & D (wall-time, RFC 6979 overhead, 100k scale, TB5 storage, ECDH recovery) |
+| **D6** | [data/D6_timing.csv](data/D6_timing.csv) | 57 dòng × 17 cột | Chỉ số tổng hợp đã làm sạch Track C & D (wall-time, RFC 6979 overhead, 100k scale, TB5 storage, ECDH `DEMO64`) |
 | **D7** | [data/D7_cve_evidence.csv](data/D7_cve_evidence.csv) | 8 dòng × 18 cột | Kho bằng chứng 8 CVE ECC đã xác minh (`retrieval_date: 2026-12-11`), tách bạch claim/analysis |
 
 Để tái tạo toàn bộ biểu đồ inline và xuất ảnh PNG (`dpi=200`) vào `docs/charts/`, mở và chạy toàn bộ [scripts/plot_all_charts.ipynb](scripts/plot_all_charts.ipynb). Hiện có **27 ảnh PNG** trong `docs/charts/` (đồng bộ 27/27 sang `report/charts/`, gồm 15 biểu đồ nhúng trong báo cáo):
@@ -146,8 +146,7 @@ Mọi tập dữ liệu tuân thủ [schema_definition.json](data/schema_definit
 
 ## Trạng thái hiện tại & Tài liệu tham khảo
 
-- **Đã hoàn tất & kiểm chứng:** Toàn bộ mã nguồn lõi (`curves/`, `signatures/`, `validation/`), 2 dịch vụ demo (`jwt-es256/`, `ecdh-api/`), 19/19 notebooks (`0` lỗi, `0` cell chưa chạy), `cve-corpus/`, bộ dữ liệu chuẩn `D1–D7` (`v1.3.1`), 27 biểu đồ `docs/charts/*.png` (đồng bộ `report/charts/`), negative controls (`P-256`, `X25519`), pipeline tự kiểm chứng `scripts/reproduce_all.py` (`11/11 PASS`), toàn bộ tài liệu tổng hợp/vận hành (`docs/Final_Master_Report.md`, `docs/metrics_report.md`, `docs/residual_risk.md`, `docs/RUNBOOK.md`, `docs/checklist_audit.md`, `docs/track_d_phase1.md`, `docs/demo_script.md`), nguồn LaTeX [report/report.tex](report/report.tex) và bản PDF đã biên dịch [docs/Final_Report_ECC.pdf](docs/Final_Report_ECC.pdf) (31 trang, ~2.9 MB).
-- **Còn chờ hoàn thiện riêng:** Slide thuyết trình [docs/Presentation_Slides.pptx](docs/Presentation_Slides.pptx).
+- **Đã hoàn tất & kiểm chứng:** Toàn bộ mã nguồn lõi (`curves/`, `signatures/`, `validation/`), 2 dịch vụ demo (`jwt-es256/`, `ecdh-api/` trên `DEMO64` nguyên tố 64-bit), 19/19 notebooks (`0` lỗi, `0` cell chưa chạy), `cve-corpus/`, bộ dữ liệu chuẩn `D1–D7` (`v1.3.1`), 27 biểu đồ `docs/charts/*.png` (đồng bộ `report/charts/`), 10 ảnh chụp màn hình `docs/screenshots/*.png` (đồng bộ `report/screenshots/`), negative controls (`P-256`, `X25519`), pipeline tự kiểm chứng `scripts/reproduce_all.py` (`11/11 PASS`), toàn bộ tài liệu tổng hợp/vận hành, nguồn LaTeX [report/report.tex](report/report.tex) → [docs/Final_Report_ECC.pdf](docs/Final_Report_ECC.pdf) (`38` trang, `3,695,908` B), và slide Beamer [report/slides_ecc_cryptanalysis.pdf](report/slides_ecc_cryptanalysis.pdf) (`31` trang, `2,142,352` B).
 
 **Tài liệu kỹ thuật chính:**
 - Thiết kế & chuẩn: [docs/experimental_design.md](docs/experimental_design.md) · [docs/threat_model.md](docs/threat_model.md) · [docs/references.md](docs/references.md) · [docs/negative_controls.md](docs/negative_controls.md) · [docs/cve_analysis.md](docs/cve_analysis.md)

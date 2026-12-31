@@ -1,6 +1,6 @@
 # Báo cáo System Demo 2 — Static-ECDH API (`DEMO64`, Invalid-Curve & CRT Solver)
 
-> **Hệ thống mục tiêu:** Dịch vụ trao đổi khóa **Static-ECDH** trên đường cong Weierstrass 64-bit **`DEMO64`** (`p = 18446744073709551557`, `a = 2`, `b = 3`, `order_n = 18446744071562067969` nguyên tố) trong `system-demos/ecdh-api/`.
+> **Hệ thống mục tiêu:** Dịch vụ trao đổi khóa **Static-ECDH** trên đường cong Weierstrass bậc nguyên tố 64-bit **`DEMO64`** (`p = 14067813745713839777`, `a = 8228414187599353425`, `b = 3584338906111322374`, `order_n = 14067813751780617209` nguyên tố, `h = 1`, `G ∈ E`) trong `system-demos/ecdh-api/`.
 >
 > **Chuẩn & Liên kết:** [experimental_design.md](experimental_design.md) (§D.1–D.9, §S.1–S.5) · [threat_model.md](threat_model.md) (ranh giới **TB2/TB5**, tầng **L2**) · [track_d_phase2.md](track_d_phase2.md) · [invalid_curve_theory.md](../validation/invalid_curve_theory.md) · [negative_controls.md](negative_controls.md)
 
@@ -21,8 +21,8 @@ Hệ thống tách biệt **Server API (Loopback HTTP)** và **Client/Attacker**
   - `VulnerableECDHService.exchange()` chỉ tính `x = int(client_x) % p`, `y = int(client_y) % p`, **bỏ qua kiểm tra `self.curve.is_on_curve(x, y)`** và tính trực tiếp `S = self.secret_d * Point(self.curve, x, y)`.
   - Phản hồi trả về `handshake_mac` (HMAC-SHA256 của khóa phiên dẫn xuất từ `S`) và `shared_point` khi bật `expose_raw_shared_point`.
 - **Bằng chứng thu thập ([collected_ecdh_responses.json](../system-demos/ecdh-api/collected_ecdh_responses.json)):**
-  - Gửi **10 truy vấn** điểm invalid-curve (bậc nhóm con $r_i \le 100000$, `on_original_curve = false`, HTTP `200`).
-  - Tổng hợp các đồng dư thu được cho tích modulus CRT `M = 18156735827524411745901` (**74 bit $\ge$ 64 bit**), `bits_leaked = 73.9429`, thu hẹp không gian ứng viên từ `64.0` bit về `0.0` bit.
+  - Gửi **12 truy vấn** điểm invalid-curve (bậc nhóm con $r_i \le 100000$, `on_original_curve = false`, HTTP `200`).
+  - Tổng hợp các đồng dư thu được cho tích modulus CRT `M = 5998520719157106912135` (**73 bit $\ge$ 64 bit**), `bits_leaked = 72.3451`, thu hẹp không gian ứng viên từ `63.61` bit về `0.0` bit (`work_reduction_factor = 12,978,229.87×`).
   - Khôi phục `d_recovered` trong RAM (không lưu khóa bí mật xuống đĩa), xác nhận `d_recovered * G == Q_pub` và kiểm chứng qua `/ecdh/verify-secret` $\implies$ HTTP **`200`**, `status = "SERVER_PRIVATE_KEY_COMPROMISED"`, `flag = "FLAG{INVALID_CURVE_RECOVERS_STATIC_ECDH_KEY}"`.
 - **Ảnh hưởng lên phiên giao dịch ([decrypt_session.ipynb](../system-demos/ecdh-api/decrypt_session.ipynb)):**
   - Với phiên ECDH hợp lệ giữa Alice và server (`A_pub = a_eph * G`, mã hóa payload bằng **AES-256-GCM** với khóa `SHA256(S_x:S_y)`), kẻ tấn công chỉ cần quan sát `A_pub` để tính `S_forged = d_recovered * A_pub`, dẫn xuất đúng `K_forged == K_alice`, giải mã được toàn bộ payload của Alice và mã hóa gói tin giả mạo mà phía Alice giải mã và chấp nhận.
@@ -38,8 +38,8 @@ Bản vá [patched_app.py](../system-demos/ecdh-api/patched_app.py) áp dụng h
 4. Kiểm tra nhóm con `order_n * P_client == O` (chặn `small_subgroup` khi đường cong có $h > 1$).
 
 **Kết quả Identical Re-test ([test_retest.ipynb](../system-demos/ecdh-api/test_retest.ipynb)):**
-- Gửi lại bộ **10 điểm** invalid-curve từ [collected_ecdh_responses.json](../system-demos/ecdh-api/collected_ecdh_responses.json) tới `patched_app.py`: **`10/10` bị từ chối** với HTTP `400` (`status = "REJECTED"`), `bits_leaked = 0.0`.
-- Kiểm thử qua `validate_public_point` trên các mẫu `small_subgroup` ($h > 1$) từ [D4_validation.csv](../data/D4_validation.csv) đạt **100% khớp kỳ vọng**.
+- Gửi lại bộ **12 điểm** invalid-curve từ [collected_ecdh_responses.json](../system-demos/ecdh-api/collected_ecdh_responses.json) tới `patched_app.py`: **`12/12` bị từ chối** với HTTP `400` (`status = "REJECTED"`), `bits_leaked = 0.0`, không gian khóa giữ nguyên **`63.61` bit**.
+- Kiểm thử qua `validate_public_point` trên `5` mẫu `small_subgroup` ($h > 1$) từ [D4_validation.csv](../data/D4_validation.csv) đạt **100% khớp kỳ vọng**.
 - Gửi lại khóa `d_old_recovered` tới `/ecdh/verify-secret` của `patched_app.py` bị từ chối với HTTP **`403`** (`INVALID_KEY`).
 
 ---

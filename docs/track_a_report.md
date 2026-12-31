@@ -58,11 +58,11 @@ Các thuật toán tổng quát giải ECDLP hoạt động mà không khai thá
 
 Thuật toán BSGS phân rã khóa bí mật $d$ thành hai thành phần $d = i \cdot m - j$, trong đó $m = \lceil\sqrt{n}\rceil$, với $0 \le i, j < m$. Phương trình $Q = d \cdot G$ được biến đổi thành:
 
-$$Q + j \cdot G = i \cdot (m \cdot G)$$
+$$Q - i \cdot (m \cdot G) = j \cdot G$$
 
 Thuật toán tiến hành qua hai giai đoạn:
 1. **Baby Steps**: Tính và lưu trữ tập hợp các điểm $\{j \cdot G \mid 0 \le j < m\}$ cùng chỉ số $j$ vào cấu trúc bảng băm (*Hash Table*).
-2. **Giant Steps**: Tính điểm mốc $G' = m \cdot G$, sau đó duyệt $i \in [1, m]$ để kiểm tra sự tồn tại của điểm $Q - i \cdot G'$ trong bảng băm Baby Steps. Khi phát hiện va chạm (*match*), khóa bí mật được khôi phục theo công thức $d = i \cdot m - j \pmod n$.
+2. **Giant Steps**: Tính điểm mốc $G' = m \cdot G$, sau đó duyệt $i \in [0, m - 1]$ để kiểm tra sự tồn tại của điểm $Q - i \cdot G'$ trong bảng băm Baby Steps. Khi phát hiện va chạm (*match*), khóa bí mật được khôi phục theo công thức $d = i \cdot m + j \pmod n$.
 
 ### 2.3. Chi Tiết Thuật Toán Pollard's Rho
 
@@ -119,7 +119,7 @@ Trong kiến trúc của dự án, công cụ `validation/domain_checker.py` th�
 1. **Kiểm tra biệt thức**: Bắt buộc $\Delta = -16(4a^3 + 27b^2) \not\equiv 0 \pmod p$.
 2. **Kiểm tra tính nguyên tố của bậc $n$**: Sử dụng thuật toán **Miller-Rabin** để xác nhận $n$ là số nguyên tố lớn.
 3. **Phân tích thừa số bậc (Smoothness Test)**: Rà soát phân tích thừa số của $n$ và $\#E(\mathbb{F}_p)$ để phát hiện các nhóm con nhỏ hoặc bậc trơn.
-4. **Kiểm tra điều kiện chống tấn công MOV/FR (Embedding Degree)**: Bắt buộc bậc nhúng $B$ thỏa mãn $p^B \not\equiv 1 \pmod n$ cho mọi $B \le 20$ để ngăn chặn chuyển đổi ECDLP sang DLP trên trường mở rộng $\mathbb{F}_{p^B}$.
+4. **Kiểm tra điều kiện chống tấn công MOV/FR (Embedding Degree)**: Bắt buộc bậc nhúng $B$ thỏa mãn $p^B \not\equiv 1 \pmod n$ cho mọi $B \le 50$ để ngăn chặn chuyển đổi ECDLP sang DLP trên trường mở rộng $\mathbb{F}_{p^B}$.
 5. **Kiểm tra chống tấn công Anomalous Curve (Smart Attack)**: Kiểm tra $\#E(\mathbb{F}_p) \neq p$ để tránh trường hợp bậc đường cong bằng đúng đặc trưng trường.
 
 ---
@@ -187,7 +187,7 @@ Kết quả phân tích từ dữ liệu `D2` và bảng hồi quy cho thấy:
 2. **Tác Động Của Pohlig–Hellman trên Smooth Curves:** Trên các toy curve bậc trơn `16–40 bit` trong `D2`, Pohlig–Hellman giữ slope tăng trưởng chỉ `0.1507` và giải đường cong trơn **40-bit** chỉ trong **`0.0192 s` (`4,457` phép toán)**. Trên `smooth_curve_analysis.csv` (`16–32 bit`), mức tăng tốc đạt `4.82×–1,624.96×` so với BSGS.
 
 Toàn bộ đồ thị trực quan hóa thuộc thư mục [`docs/charts/`](charts/), bao gồm:
-* `ecdlp_bsgs.png`: So sánh phép toán, thời gian và bộ nhớ giữa Exhaustive, BSGS và Pollard's Rho.
+* `ecdlp_bsgs.png`: So sánh số phép toán và thời gian thực thi giữa Exhaustive Search và BSGS.
 * `pohlig_hellman_smooth.png`: Biểu diễn mức tăng tốc của Pohlig–Hellman theo kích thước thừa số nguyên tố lớn nhất $q_{\max}$.
 * `d1_curves_overview.png`: Phân bố các đường cong toy và smooth-order trong `D1_curves.csv`.
 * `d2_ecdlp_benchmarks.png` & `d2_rho_overnight.png`: Đường tăng trưởng thực nghiệm `D2` (`16–40 bit`) và quỹ đạo Pollard's Rho dài hạn (`48–66 bit`).

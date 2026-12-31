@@ -183,7 +183,7 @@ Cả hai bộ kiểm tra đồng thuận 100%; Alice và Bob trao đổi ECDH tr
 |---|---|---|
 | `Track A — ECDLP` | Toy prime/smooth (16–48b): giải được | P-256 & X25519: guardrail chặn + ngoại suy >10^15 năm (NA) |
 | `Track C — ECDSA Nonce` | Reuse k (F1–F4): lộ d từ 2 token | P-256 + RFC 6979: KAT pass, 0/200 lặp r, recovery=False |
-| `Track D — Weierstrass` | app.py thiếu validate: lộ 73.94 bit | P-256 SP 800-56A: chặn 100% O / out-of-range / invalid-curve |
+| `Track D — Weierstrass` | app.py thiếu validate: lộ 72.35 bit | P-256 SP 800-56A: chặn 100% O / out-of-range / invalid-curve |
 | `Track D — Montgomery` | h>1 thiếu subgroup check: lộ d mod r | X25519 RFC 7748: clamping + twist 253b + chặn 8/8 all-zero |
 
 ---

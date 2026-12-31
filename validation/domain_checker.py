@@ -358,19 +358,31 @@ def check_domain_parameters(
                     f"n KHÔNG nguyên tố, n={_fmt_factors(n_factors)}; "
                     f"q_max={q_max} -> Pohlig–Hellman có work ≈ O(√q_max) thay vì O(√n).",
                     value={"factors": n_factors, "q_max": q_max})
+    elif n_remainder == n:
+        if is_probable_prime(n, rounds=40):
+            report.add("subgroup_order_primality", "n nguyên tố",
+                        CheckStatus.PASS,
+                        f"n là số nguyên tố (Miller–Rabin 40 vòng, n.bit_length()={n.bit_length()}).",
+                        value={"factors": [(n, 1)], "remainder": 1, "miller_rabin_rounds": 40})
+        else:
+            report.add("subgroup_order_primality", "n nguyên tố (hoặc q_max đủ lớn)",
+                        CheckStatus.FAIL,
+                        f"n KHÔNG phải số nguyên tố (trượt Miller–Rabin 40 vòng dù không có ước <= {small_factor_bound:,}).",
+                        value={"factors": n_factors, "remainder_bits": n_remainder.bit_length(), "miller_rabin_rounds": 40})
     else:
+        rem_is_prime = is_probable_prime(n_remainder, rounds=40)
+        rem_note = "nguyên tố (Miller–Rabin 40 vòng)" if rem_is_prime else "hợp số (trượt Miller–Rabin 40 vòng)"
         if q_max and q_max.bit_length() < n.bit_length() - 20:
             status = CheckStatus.WARN
-            detail = (f"Tìm thấy ước nhỏ {_fmt_factors(n_factors)} (chưa factor hết, "
-                      f"phần dư {n_remainder.bit_length()} bit); nếu phần dư KHÔNG "
-                      f"nguyên tố, n có thể còn ước nhỏ hơn q_max={q_max} đã biết.")
+            detail = (f"Tìm thấy ước nhỏ {_fmt_factors(n_factors)} (phần dư {n_remainder.bit_length()} bit "
+                      f"là {rem_note}); n có ước nhỏ làm giảm an toàn nhóm con.")
         else:
-            status = CheckStatus.PASS
-            detail = (f"Không tìm thấy ước nguyên tố <= {small_factor_bound:,} của n "
-                      f"(n.bit_length()={n.bit_length()}); coi n 'đủ nguyên tố' theo "
-                      f"ngưỡng trial division này (KHÔNG phải bằng chứng n nguyên tố tuyệt đối).")
+            status = CheckStatus.PASS if rem_is_prime else CheckStatus.FAIL
+            detail = (f"Đã tách ước nhỏ {_fmt_factors(n_factors)}; phần dư {n_remainder.bit_length()} bit "
+                      f"là {rem_note}.")
         report.add("subgroup_order_primality", "n nguyên tố (hoặc q_max đủ lớn)",
-                    status, detail, value={"factors": n_factors, "remainder_bits": n_remainder.bit_length()})
+                    status, detail,
+                    value={"factors": n_factors, "remainder_bits": n_remainder.bit_length(), "remainder_prime": rem_is_prime})
 
     # --- Check #4: n*G = O và G thực sự có bậc đúng n --------------------------
     # Dùng _scalar_mult_raw (KHÔNG rút gọn k mod n) — xem docstring hàm đó để
@@ -640,5 +652,15 @@ if __name__ == "__main__":
         assert r5.get("not_anomalous").status == CheckStatus.FAIL
     else:
         print("Không tìm thấy curve anomalous trong khoảng thử (bỏ qua demo #5).")
+
+    # Check #6: Hợp số n có hai thừa số > 10^6 phải trượt Miller–Rabin 40 vòng
+    big_comp = {
+        "curve_id": "crv-big-comp", "p": str(14067813745713839777),
+        "a": str(8228414187599353425), "b": str(3584338906111322374),
+        "subgroup_n": str(16777259 * 16777289), "cofactor_h": "1",
+        "base_point_x": str(8533083229588863586), "base_point_y": str(8682484199544053443),
+    }
+    r6 = check_domain_parameters(big_comp)
+    assert r6.get("subgroup_order_primality").status == CheckStatus.FAIL
 
     print("\nSelf-test hoàn tất không lỗi (các assert đều pass).")

@@ -93,7 +93,7 @@ Hai tác vụ **phát hiện** và **khôi phục** được tách thành hai mo
 
 ## 5. Tập dữ liệu Synthetic Corpus D3 (`data/D3_signatures.csv`)
 
-Corpus được sinh bởi `scripts/generate_d3_corpus.py` trên đường cong **P-256** (cập nhật đồng bộ header tại commit `05fa9d3`), gồm **333 dòng** và **23 cột** khớp 100% `data/schema_definition.json` v1.2.0 (bổ sung `curve_id`, `pub_x`, `pub_y`, `hash_alg="sha256"`, `ground_truth_k`). Không có khóa bí mật `d` hay nonce `k` nào (`ground_truth_k=null`) được lưu xuống đĩa.
+Corpus được sinh bởi `scripts/generate_d3_corpus.py` trên đường cong **P-256** (cập nhật đồng bộ header tại commit `05fa9d3`), gồm **333 dòng** và **23 cột** khớp 100% `data/schema_definition.json` `v1.3.1` (bổ sung `curve_id`, `pub_x`, `pub_y`, `hash_alg="sha256"`, `ground_truth_k`). Không có khóa bí mật `d` hay nonce `k` nào (`ground_truth_k=null`) được lưu xuống đĩa.
 
 | `run_id` | `nonce_class` | `signer_version` | Số chữ ký ($N$) | Số `r` phân biệt | Thông điệp phân biệt | `repeated_r=True` | Số nhóm trùng | Khôi phục `d` (`recover_private_key`) | Số cặp đã xét |
 |---|---|---|---:|---:|---:|---:|---:|:---:|---:|
@@ -122,7 +122,7 @@ Dùng `make_vulnerable_signer("reuse_constant", ..., strategy_kwargs={"k": 4})` 
 | Ca biên | Kịch bản kiểm thử thực tế | Kết quả quan sát | Trạng thái |
 |---|---|---|---|
 | **5.1** `e₁ = e₂` | Ký `b"same-message"` 2 lần với `k=4` | `r` giống nhau, `s` giống nhau, `recover_private_key().success == False` | **PASS** |
-| **5.2** Low-S flip | Chuẩn hóa `s_b_lowS = min(s_B, n - s_B)` | Bị lật dấu (`flipped == True`), thử 4 tổ hợp vẫn ra `d == d_true` | **PASS** |
+| **5.2** Low-S flip | Chuẩn hóa `s_b_lowS = min(s_B, n - s_B)` | Kiểm tra cả hai dấu (`s2 bị lật dấu: False` trên mẫu cụ thể), thử 4 tổ hợp vẫn ra `d == d_true` | **PASS** |
 | **5.3** Nhóm `r` lẫn 2 khóa | Trộn chữ ký `signerB` cùng `r` với `signer` | Lọc đúng khóa A qua `public_key` (`d == d_true`) | **PASS** |
 | **5.4** Chỉ có 1 chữ ký | Truyền danh sách 1 chữ ký duy nhất | Trả `success == False`, không crash | **PASS** |
 

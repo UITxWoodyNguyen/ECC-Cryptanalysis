@@ -8,15 +8,15 @@
 
 | Dataset | Tệp dữ liệu | Quy mô (Dòng × Cột) | Track | Nội dung chính |
 |---|---|---:|:-:|---|
-| **D1** | [`data/D1_curves.csv`](../data/D1_curves.csv) | `53 × 29` | A, D | Corpus toy curve (`12–40 bit`), smooth-order, nguồn invalid-curve & metadata `256-bit` (`P-256`) |
+| **D1** | [`data/D1_curves.csv`](../data/D1_curves.csv) | `53 × 29` | A, D | Corpus toy curve (`12–40 bit`), smooth-order, nguồn invalid-curve & metadata `256-bit` (`P-256`, `secp256k1`) |
 | **D1 (phụ)** | [`data/D1_smooth_curves.csv`](../data/D1_smooth_curves.csv) | `9 × 25` | A/B | `9` đường cong bậc trơn (`16, 24, 32 bit`) cho phân tích Pohlig–Hellman |
 | **D2** | [`data/D2_ecdlp_benchmarks.csv`](../data/D2_ecdlp_benchmarks.csv) | `225 × 22` | A | Benchmark Exhaustive, BSGS, Pollard's Rho, Pohlig–Hellman (`225/225` có `cpu_cycles` & `operations`) |
-| **D2 (dài hạn)** | [`data/D2_rho_overnight.csv`](../data/D2_rho_overnight.csv) | `10 × 25` | A | Pollard's Rho song song `48–66 bit` (chạy `9.991 giờ`, giải tối đa `64 bit`) |
+| **D2 (dài hạn)** | [`data/D2_rho_overnight.csv`](../data/D2_rho_overnight.csv) | `10 × 25` | A | Pollard's Rho song song `48–66 bit` (`9.88 giờ` tìm kiếm / `10.00 giờ` gồm sinh đường cong; giải tối đa `64 bit`) |
 | **D3** | [`data/D3_signatures.csv`](../data/D3_signatures.csv) | `333 × 23` | C | Corpus chữ ký ECDSA P-256 (`6` run: 4 chế độ lỗi `F1–F4`, `random_ok`, `rfc6979`; `ground_truth_k=null`) |
 | **D4** | [`data/D4_validation.csv`](../data/D4_validation.csv) | `360 × 19` | D | Ma trận `90` điểm (7 lớp) × `4` phiên bản validator (`match = 360/360`) |
 | **D5** | [`data/D5_verifier_matrix.csv`](../data/D5_verifier_matrix.csv) | `39 × 16` | C (`L8`) | Ma trận đối chứng `13` lớp token JWT ES256 × `3` verifier |
-| **D6** | [`data/D6_timing.csv`](../data/D6_timing.csv) | `113 × 17` | C, D | Chỉ số tổng hợp (`91` dòng Track C + `22` dòng Track D): recovery time, overhead, `100k`, TB5, ECDH |
-| **D7** | [`data/D7_cve_evidence.csv`](../data/D7_cve_evidence.csv) | `8 × 18` | C, D | `8` CVE ECC đã xác minh (`6` có mô hình lab), tách bạch `cna_nvd_claim` vs `student_analysis` |
+| **D6** | [`data/D6_timing.csv`](../data/D6_timing.csv) | `57 × 17` | C, D | Chỉ số tổng hợp đã làm sạch (`35` dòng Track C + `22` dòng Track D): recovery time, overhead, `100k`, TB5, ECDH `DEMO64` |
+| **D7** | [`data/D7_cve_evidence.csv`](../data/D7_cve_evidence.csv) | `8 × 18` | C, D | `8` CVE ECC đã xác minh (`4` mô phỏng trực tiếp, `2` đối chiếu cơ chế, `2` lý thuyết), tách bạch `cna_nvd_claim` vs `student_analysis` |
 
 ---
 
@@ -24,9 +24,9 @@
 
 ### 2.1 Bảng hồi quy Log–Log OLS ([`data/D2_track_a_regression_summary.csv`](../data/D2_track_a_regression_summary.csv))
 
-Tính bởi [`scripts/compute_track_a_regression.py`](../scripts/compute_track_a_regression.py) theo phương trình $\ln(\text{operations}) = \text{slope} \cdot \ln(\text{subgroup\_n}) + \text{intercept}$ (`x_source = exact_ln_subgroup_n` ghép từ `D1`, `git_commit = 4d698ad`):
+Tính bởi [`scripts/compute_track_a_regression.py`](../scripts/compute_track_a_regression.py) theo phương trình $\ln(\text{operations}) = \text{slope} \cdot \ln(\text{subgroup\_n}) + \text{intercept}$ (`x_source = exact_ln_subgroup_n` ghép từ `D1`, `git_commit = 03b5095`):
 
-| Thuật toán | Dải `n_bits` | Số điểm ($n$) | Slope | CI 95% (Student-$t$) | $R^2$ | Slope lý thuyết | Đánh giá (`TOL=0.15`) |
+| Thuật toán | Dải `n_bits` | Số điểm ($n$) | Slope | CI 95% ($t$ / $z=1.96$) | $R^2$ | Slope lý thuyết | Đánh giá (`TOL=0.15`) |
 |---|---|---:|---:|---|---:|---:|---|
 | `bsgs` | `16–32` | `90` | **0.4763** | `[0.4661, 0.4864]` | `0.9898` | `0.5` | **PASS** |
 | `pollard_rho` | `16–26` | `60` | **0.4780** | `[0.4150, 0.5410]` | `0.7923` | `0.5` | **PASS** |
@@ -36,7 +36,7 @@ Tính bởi [`scripts/compute_track_a_regression.py`](../scripts/compute_track_a
 ### 2.2 Benchmark tiêu biểu (`D2`), Smooth Speedup & Rho Overnight
 
 - **Bộ nhớ BSGS vs Pollard's Rho (`D2`):** Ở `16–32 bit`, bộ nhớ đỉnh BSGS tăng từ `46.1 KiB` lên **`13,794.4 KiB`**, trong khi Pollard's Rho duy trì `5.8–26.4 KiB` ở dải `16–26 bit`. Ở `26-bit`, trung bình BSGS đạt `11,587.2` ops (`0.0298 s`) và Rho đạt `33,306.9` ops (`0.0851 s`).
-- **Pohlig–Hellman trên Smooth Curves:** Trong [`data/smooth_curve_analysis.csv`](../data/smooth_curve_analysis.csv) (`9` đường cong `16, 24, 32 bit`, $q_{\max} \in [5, 3079]$), speedup ước lượng đạt **`4.82×–1,624.96×`** so với BSGS. Trên `D2`, Pohlig–Hellman giải đường cong trơn **`40-bit`** chỉ mất trung bình **`4,457.0` ops (`0.0192 s`)**.
+- **Pohlig–Hellman trên Smooth Curves:** Trong [`data/smooth_curve_analysis.csv`](../data/smooth_curve_analysis.csv) (`9` đường cong `16, 24, 32 bit`, $q_{\max} \in [5, 3079]$), speedup **ước lượng lý thuyết** đạt **`4.82×–1,624.96×`** so với BSGS. Trên `D2`, speedup **đo thực tế theo median** trên `9` đường cong giao nhau (`16–32 bit`) đạt **`1.49×–46.97×` ops** (`1.21×–51.71×` wall-time); Pohlig–Hellman giải đường cong trơn **`40-bit`** chỉ mất trung bình **`4,457.0` ops (`0.0192 s`)**.
 - **Pollard's Rho Overnight (`D2_rho_overnight.csv`):** Thành công `9/10` mức từ `48–64 bit` (`64-bit`: `4,386,140,928` steps trong **`6,627.43 s`**); mức **`66-bit`** dừng với kết quả âm **`recovered = False`** sau `13,302,879,488` steps (**`20,058.72 s`**).
 
 ---
@@ -62,13 +62,13 @@ Tính bởi [`scripts/compute_track_a_regression.py`](../scripts/compute_track_a
   - `v1_oncurve`: chặn `26/26` `wrong_curve`/`twist_point`, nhưng **vẫn chấp nhận `10/10` (`5 small_subgroup + 5 on_curve_not_in_G`)**.
   - `v2_oncurve_subgroup`: chấp nhận `27/27` `valid`, từ chối `63/63` invalid (4 mã lỗi phân biệt).
   - `v2_uniform_response`: chấp nhận `27/27` `valid`, từ chối `63/63` invalid với **1 chuỗi lỗi duy nhất (`error:invalid_public_key`)**.
-- **System Demo 2 (`ecdh-api` trên `DEMO64`, `D6` & notebook):**
-  - Baseline `app.py`: **`10` truy vấn** $\to$ tích CRT `M = 18156735827524411745901` (`74` bit $\ge$ `64` bit), `bits_leaked = 73.9429`, thu hẹp `candidate_space` `64.0 -> 0.0` bit, giải mã & giả mạo thành công phiên **AES-256-GCM**; thử nghiệm oracle-only bổ sung đạt `5/5` (`100%`).
-  - Re-test `patched_app.py`: **`10/10` điểm invalid bị từ chối** (HTTP `400`, `bits_leaked = 0.0`), khóa cũ `d_old_recovered` bị từ chối tại `/ecdh/verify-secret` (HTTP `403`).
+- **System Demo 2 (`ecdh-api` trên `DEMO64` nguyên tố 64-bit, `D6` & notebook):**
+  - Baseline `app.py`: **`12` truy vấn** $\to$ tích CRT `M = 5998520719157106912135` (`73` bit $\ge$ `64` bit), `bits_leaked = 72.3451`, thu hẹp `candidate_space` `63.61 -> 0.0` bit, giảm chi phí `12,978,229.87×`, giải mã & giả mạo thành công phiên **AES-256-GCM**; thử nghiệm oracle-only bổ sung đạt `5/5` (`100%`).
+  - Re-test `patched_app.py`: **`12/12` điểm invalid bị từ chối** (HTTP `400`, `bits_leaked = 0.0`, giữ nguyên `63.61` bit), khóa cũ `d_old_recovered` bị từ chối tại `/ecdh/verify-secret` (HTTP `403`).
 
 ---
 
 ## 5. Chỉ số Negative Controls & Kho CVE (`D7`)
 
 - **Negative Controls ([`docs/negative_controls.md`](negative_controls.md)):** `domain_checker("P-256") = PASS` (`12 PASS, 1 INFO`); ngoại suy Rho ở $10^{12}$ ops/s mất `9.793e+08×` tuổi vũ trụ cho `P-256` và `2.448e+08×` cho `X25519`; `P-256 + RFC 6979` đạt `0/200` lặp `r`; `P-256 SP 800-56A` chặn `4/4` lớp invalid; `X25519` chặn `8/8` điểm bậc thấp/không chính tắc (`ALL_ZERO` $\to$ `ValueError`).
-- **Kho CVE `D7` ([`cve-corpus/cve_verification_summary.json`](../cve-corpus/cve_verification_summary.json)):** `8` CVE ECC xác minh ngày `2026-12-11` (`6` CVE có ánh xạ mô hình hóa lab); kiểm chứng `.venv crystallography == 50.0.2 >= 46.0.5` cho `CVE-2026-26007` (`SECT*` = `[]`, off-curve P-256 bị từ chối).
+- **Kho CVE `D7` ([`cve-corpus/cve_verification_summary.json`](../cve-corpus/cve_verification_summary.json)):** `8` CVE ECC xác minh ngày `2026-12-11` (`4` mô phỏng trực tiếp, `2` đối chiếu cơ chế, `2` lý thuyết); kiểm chứng `.venv cryptography == 50.0.2 >= 46.0.5` cho `CVE-2026-26007` (`SECT*` = `[]`, off-curve P-256 bị từ chối).

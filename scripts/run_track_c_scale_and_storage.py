@@ -46,10 +46,12 @@ N_SCALE_SIGS = 100_000
 SCHEMA_PATH = ROOT_DIR / "data" / "schema_definition.json"
 D6_PATH = ROOT_DIR / "data" / "D6_timing.csv"
 
-DEMO64_P = 18446744073709551557
-DEMO64_A = 2
-DEMO64_B = 3
-DEMO64_N = 18446744071562067969
+DEMO64_P = 14067813745713839777
+DEMO64_A = 8228414187599353425
+DEMO64_B = 3584338906111322374
+DEMO64_GX = 8533083229588863586
+DEMO64_GY = 8682484199544053443
+DEMO64_N = 14067813751780617209
 
 
 def run_rfc6979_scale_100k(commit: str, ts: str) -> list[dict[str, Any]]:
@@ -158,7 +160,7 @@ def run_key_storage_access(commit: str, ts: str) -> list[dict[str, Any]]:
     d_jwt = (int.from_bytes(rng_np.bytes(32), "big") % (p256_curve_params.n - 2)) + 1
 
     demo64_ecc = ECC(DEMO64_A, DEMO64_B, DEMO64_P)
-    demo64_G = demo64_ecc.find_generator()
+    demo64_G = Point(demo64_ecc, DEMO64_GX, DEMO64_GY)
     d_ecdh = (int.from_bytes(rng_np.bytes(8), "big") % (DEMO64_N - 2)) + 1
 
     subjects = [
