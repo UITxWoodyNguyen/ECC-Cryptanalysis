@@ -11,15 +11,7 @@
 \IfFontExistsTF{Segoe UI}{%
   \setsansfont{Segoe UI}%
 }{%
-  \IfFontExistsTF{Inter}{%
-    \setsansfont{Inter}%
-  }{%
-    \IfFontExistsTF{DejaVu Sans}{%
-      \setsansfont{DejaVu Sans}%
-    }{%
-      \setsansfont{Latin Modern Sans}%
-    }%
-  }%
+  \setsansfont{Latin Modern Sans}%
 }
 \IfFontExistsTF{Cascadia Mono}{%
   \setmonofont[Scale=0.82]{Cascadia Mono}%
@@ -27,15 +19,7 @@
   \IfFontExistsTF{Consolas}{%
     \setmonofont[Scale=0.82]{Consolas}%
   }{%
-    \IfFontExistsTF{Cousine}{%
-      \setmonofont[Scale=0.82]{Cousine}%
-    }{%
-      \IfFontExistsTF{DejaVu Sans Mono}{%
-        \setmonofont[Scale=0.82]{DejaVu Sans Mono}%
-      }{%
-        \setmonofont[Scale=0.82]{Latin Modern Mono}%
-      }%
-    }%
+    \setmonofont[Scale=0.82]{Latin Modern Mono}%
   }%
 }
 \usefonttheme[onlymath]{serif}
@@ -331,13 +315,13 @@
 % SLIDE 2: ĐỘNG LỰC — SỰ CỐ THỰC TẾ 2024–2026
 % ==============================================================================
 \begin{frame}{Động lực: Vì sao Đường cong 256-bit vẫn Bị Phá?}\label{slide:motivation}
-  \footnotesize
+  \small
   Trên lý thuyết, P-256 đạt độ an toàn $\approx 2^{128}$ phép toán --- nhưng thực tế khóa vẫn bị lộ ở tầng triển khai:
-  \vspace{2pt}
+  \vspace{4pt}
   \begin{center}
     \footnotesize
     \setlength{\tabcolsep}{5pt}
-    \renewcommand{\arraystretch}{1.14}
+    \renewcommand{\arraystretch}{1.28}
     \begin{tabularx}{0.98\textwidth}{@{}P{3.0cm} P{2.8cm} L P{2.8cm}@{}}
       \toprule
       \textbf{Sự cố / CVE} & \textbf{Tầng sụp đổ} & \textbf{Nguyên nhân gốc rễ} & \textbf{Hệ quả thực tế} \\
@@ -348,18 +332,18 @@
       \bottomrule
     \end{tabularx}
   \end{center}
-  \vspace{3pt}
+  \vspace{5pt}
   \begin{columns}[T]
     \column{0.48\textwidth}
       \begin{alertblock}{Khoảng trống thực nghiệm}
-        \footnotesize\begin{itemize}\setlength{\itemsep}{1.5pt}
+        \begin{itemize}
           \item Lý thuyết chỉ xét độ khó ECDLP tiệm cận $O(\sqrt{n})$
           \item Mã khai thác rời rạc, thiếu \textbf{đối chứng âm} trên curve chuẩn
         \end{itemize}
       \end{alertblock}
     \column{0.48\textwidth}
       \begin{exampleblock}{Mục tiêu đồ án (\code{O1–O6})}
-        \footnotesize\begin{itemize}\setlength{\itemsep}{1.5pt}
+        \begin{itemize}
           \item Định lượng sụp đổ \emph{work factor} trên lõi lẫn 2 hệ thống demo
           \item Thiết lập quy trình \textbf{lỗi $\to$ vá $\to$ re-test} tái lập 11/11 bước
         \end{itemize}
@@ -574,7 +558,7 @@
       \end{exampleblock}
   \end{columns}
   \vspace{4pt}
-  \noindent\textit{\footnotesize\textcolor{neutral}{Lưu ý: Thiên lệch / timing nonce (CVE-2024-31497, CVE-2024-1544, CVE-2024-13176) quy về HNP / dàn LLL.}} \hfill \hyperlink{slide:backup1}{\beamerbutton{Xem 4 ca biên Low-S}}
+  \noindent\textit{\footnotesize\textcolor{neutral}{Lưu ý: Thiên lệch/timing nonce (CVE-2024-31497, CVE-2024-1544, CVE-2024-13176) quy về HNP/LLL.}} \hfill \hyperlink{slide:backup1}{\beamerbutton{Xem 4 ca biên Low-S}}
 \end{frame}
 
 % ==============================================================================
@@ -690,8 +674,8 @@
   Do $\lambda$ bỏ qua $b$: gửi $P_i \in E'(a, b'_i)$ bậc nhỏ $r_i$ $\xrightarrow{\text{oracle}}$ $d \bmod r_i$ $\xrightarrow{\text{CRT}}$ $d$ khi $\operatorname{lcm}(r_i) \ge n$.
   \par\vspace{4pt}
   \centering
-  \eccchartcard[height=3.60cm]{0.90\textwidth}{d4_validator_heatmap.png}\par
-  \vspace{4pt}
+  \eccchartcard[height=4.05cm]{0.95\textwidth}{d4_validator_heatmap.png}\par
+  \vspace{5pt}
   {\footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{1.08}
@@ -752,12 +736,12 @@
   \begin{columns}[T]
     \column{0.485\textwidth}
       \statuspill{negative!70}{negative!14}{\con{LỖI (:8003)} — 12 truy vấn · rò \textbf{72.35 bit} · CRT}\\[4pt]
-      \begin{center}\eccscreenh{\textwidth}{4.70cm}{03_demo2_ecdh_attack_crt.png}\end{center}
+      \begin{center}\eccscreenh{\textwidth}{4.80cm}{03_demo2_ecdh_attack_crt.png}\end{center}
     \column{0.485\textwidth}
       \statuspill{positive!70}{positive!12}{\pos{ĐÃ VÁ (:8004)} — Chặn \textbf{12/12} · HTTP \textbf{400 / 403}}\\[4pt]
-      \begin{center}\eccscreenh{\textwidth}{4.70cm}{05_demo2_ecdh_retest.png}\end{center}
+      \begin{center}\eccscreenh{\textwidth}{4.80cm}{05_demo2_ecdh_retest.png}\end{center}
   \end{columns}
-  \vspace{2pt}
+  \vspace{5pt}
   \begin{center}\footnotesize
     Tích CRT $M$ (73 bit) $\implies$ \con{giải mã AES-256-GCM} (oracle thuần \textbf{5/5 = 100\%})
     \quad \hyperlink{slide:backup_term}{\beamerbutton{Xem ảnh giải mã AES-GCM}}
@@ -872,10 +856,10 @@
   \vspace{14pt}
   \begin{center}
     \begin{tikzpicture}
-      \node[fill=cryptoNavy,text=white,rounded corners=5pt,inner xsep=11pt,inner ysep=7pt,font=\footnotesize] {%
-        \HL{11/11} kiểm định tự động PASS \;\;·\;\;
-        \textbf{D1–D7} (\code{v1.3.1}, 0 lỗi Schema) \;\;·\;\;
-        \textbf{8 CVE} xác minh \;\;·\;\;
+      \node[fill=cryptoNavy,text=white,rounded corners=5pt,inner xsep=8pt,inner ysep=7pt,font=\footnotesize] {%
+        \HL{11/11} kiểm định tự động PASS \;·\;
+        \textbf{D1–D7} (\code{v1.3.1}, 0 lỗi Schema) \;·\;
+        \textbf{8 CVE} xác minh \;·\;
         \pos{0 khóa thật/demo} trên đĩa
       };
     \end{tikzpicture}
