@@ -316,7 +316,7 @@
 % ==============================================================================
 \begin{frame}{Động lực: Vì sao Đường cong 256-bit vẫn Bị Phá?}\label{slide:motivation}
   \small
-  Trên lý thuyết, P-256 đạt độ an toàn $\approx 2^{128}$ phép toán --- nhưng thực tế khóa vẫn bị lộ ở tầng triển khai:
+  P-256 đạt độ khó cổ điển $\approx 2^{128}$ phép toán, nhưng nhiều sự cố lộ khóa vẫn xảy ra ở tầng triển khai:
   \vspace{4pt}
   \begin{center}
     \footnotesize
@@ -324,7 +324,7 @@
     \renewcommand{\arraystretch}{1.28}
     \begin{tabularx}{0.98\textwidth}{@{}P{3.0cm} P{2.8cm} L P{2.8cm}@{}}
       \toprule
-      \textbf{Sự cố / CVE} & \textbf{Tầng sụp đổ} & \textbf{Nguyên nhân gốc rễ} & \textbf{Hệ quả thực tế} \\
+      \textbf{Sự cố / CVE} & \textbf{Tầng sụp đổ} & \textbf{Nguyên nhân} & \textbf{Hệ quả} \\
       \midrule
       \textbf{Polygon MEV} \textcolor{neutral}{(05/2026)} & \con{Sinh Nonce (L3)} & Lặp nonce $k$ dưới áp lực cửa sổ đấu giá $250\,\text{ms}$ & Giải thẳng $d$ từ 2 chữ ký công khai \\
       \textbf{eMudhra P-384} \textcolor{neutral}{(10/2026)} & \con{Key Ceremony / TB5} & 8 khóa CA trung gian entropy $< 8$ bit ($d < 256$) & Vét cạn $< 1\,\text{s}$ từ chứng chỉ \\
@@ -356,7 +356,7 @@
 % ==============================================================================
 \begin{frame}{Mô hình Đe dọa \& Sụp đổ Work Factor ($W_{\text{eff}}$)}
   \small
-  Độ an toàn của toàn hệ thống bị quyết định bởi \con{mắt xích yếu nhất} trên 9 tầng tấn công (\code{L0–L8}) và 8 ranh giới (\code{TB0–TB7}, \code{TB4}: nonce):
+  Mức an toàn thực tế $W_{\text{eff}}$ bị chặn bởi \con{tầng yếu nhất} trên 9 tầng tấn công (\code{L0–L8}) và 8 ranh giới (\code{TB0–TB7}, \code{TB4}: nonce):
   \[
     W_{\text{eff}} = \min\Bigl\{\,\textcolor{positive}{W_{\text{ECDLP}}},\;\textcolor{negative}{W_{\text{curve}}},\;\textcolor{negative}{W_{\text{nonce}}},\;\textcolor{negative}{W_{\text{oracle}}},\;\textcolor{negative}{W_{\text{side-channel}}},\;\textcolor{negative}{W_{\text{fault}}},\;\textcolor{negative}{W_{\text{verifier}}}\,\Bigr\}
   \]
@@ -383,7 +383,7 @@
     \end{tikzpicture}
   \end{center}
   \vspace{2pt}
-  \noindent\textit{\small\textcolor{neutral}{Thông điệp chính: Chọn NIST P-256 chỉ bảo đảm $W_{\text{ECDLP}} \approx 2^{128}$ --- sai sót ở một trong bốn trục trên vẫn làm sụp đổ toàn bộ khóa $d$.}}
+  \noindent\textit{\small\textcolor{neutral}{Chọn NIST P-256 chỉ xử lý được $W_{\text{ECDLP}} \approx 2^{128}$; một lỗi ở bất kỳ trục nào còn lại vẫn có thể làm lộ khóa $d$.}}
 \end{frame}
 
 % ==============================================================================
@@ -443,7 +443,7 @@
       (3x_1^2 + a)(2y_1)^{-1} \bmod p & (P_1 = P_2)
     \end{cases}
   \]
-  \noindent\HL{Hệ quả cốt lõi:} Công thức $\lambda$ và phép nhân $Q = d\cdot G$ \textbf{không sử dụng hệ số $b$} --- nền tảng của tấn công Invalid-Curve (Phần 03).
+  \noindent\HL{Lưu ý hình học:} $\lambda$ và $Q = d\cdot G$ \textbf{không chứa hệ số $b$}, tạo điều kiện cho tấn công Invalid-Curve (Phần 03).
   \vspace{6pt}
   \begin{center}
     \footnotesize
@@ -553,7 +553,7 @@
         \begin{itemize}
           \item Sinh $k = \text{HMAC-DRBG}_{\text{SHA-256}}(d, H(m))$
           \item \textbf{62 chữ ký \code{D3}} \& \HL{100,000 chữ ký \code{D6}}: $0$ lần lặp $r$ trên $e_1 \neq e_2$
-          \item Chi phí phụ trội chỉ \textbf{$+0.084\%$}, khớp 100\% vector chuẩn A.2.5
+          \item Phụ trội \textbf{$+0.084\%$}, khớp 100\% vector chuẩn A.2.5
         \end{itemize}
       \end{exampleblock}
   \end{columns}
@@ -751,7 +751,7 @@
 % ==============================================================================
 % PHẦN 04: ĐỐI CHỨNG ÂM, KHO 8 CVE & LỘ TRÌNH CHUYỂN DỊCH
 % ==============================================================================
-\sectiondivider{4}{Đối chứng Âm, Kho 8 CVE \& Lộ trình Chuyển dịch}{Chứng minh đường cong chuẩn an toàn, đối chiếu thực tế giai đoạn 2015--2026 và khuyến nghị hậu lượng tử}{\sectag{P-256 \& X25519}\;\sectag{D7 · 8 CVE}\;\sectag{Rủi ro tồn dư}\;\sectag{PQC}}
+\sectiondivider{4}{Đối chứng Âm, Kho 8 CVE \& Lộ trình Chuyển dịch}{Kiểm chứng đường cong chuẩn, đối chiếu 8 CVE (2015--2026) và lộ trình nâng cấp ECC}{\sectag{P-256 \& X25519}\;\sectag{D7 · 8 CVE}\;\sectag{Rủi ro tồn dư}\;\sectag{PQC}}
 
 % ==============================================================================
 % SLIDE 20: ĐỐI CHỨNG ÂM TRÊN NIST P-256 & X25519
@@ -764,14 +764,14 @@
       \begin{exampleblock}{4 kết quả đối chứng (\code{seed=20261208})}
         \footnotesize
         \begin{itemize}
-          \item \HL{Tham số P-256:} Đạt \textbf{12 PASS, 1 INFO}; khóa cứng chặn tấn công
+          \item \HL{Tham số P-256:} Đạt \textbf{12 PASS, 1 INFO}; rào chắn từ chối chạy tấn công
           \item \HL{Ngoại suy $10^{12}$ ops/s:} P-256 $\approx 1.35\!\times\!10^{19}$ năm · X25519 $\approx 3.38\!\times\!10^{18}$ năm
           \item \HL{RFC 6979:} Khớp 100\% vector A.2.5 · \textbf{0/200} cặp lặp $r$
           \item \HL{SP 800-56A / RFC 7748:} P-256 chặn 4/4 lớp lỗi; X25519 ($\ell_1,\ell_2$ 253-bit) triệt tiêu \textbf{8/8} điểm bậc thấp về \code{0x00}
         \end{itemize}
       \end{exampleblock}
       \vspace{3pt}
-      {\footnotesize\textit{\textcolor{neutral}{Kết luận: Sự cố bắt nguồn từ lỗi triển khai, không phải yếu điểm toán học của curve chuẩn.}}}
+      {\footnotesize\textit{\textcolor{neutral}{Các sự cố thực tế xuất phát từ lỗi cài đặt; đường cong chuẩn vẫn giữ độ khó $O(\sqrt{n})$ khi triển khai đúng.}}}
   \end{columns}
 \end{frame}
 
@@ -780,7 +780,7 @@
 % ==============================================================================
 \begin{frame}{Kho Bằng chứng 8 CVE ECC Thực tế (\code{D7}, 2015--2026)}\label{slide:cve}
   \small
-  Tách bạch mô tả gốc NVD/GHSA với phân tích lab (truy xuất \code{2026-12-11}): \textbf{4 mô phỏng trực tiếp + 2 đối chiếu cơ chế + 2 lý thuyết}.
+  Tách riêng mô tả gốc NVD/GHSA và phân tích lab (truy xuất \code{2026-12-11}): \textbf{4 mô phỏng trực tiếp + 2 đối chiếu cơ chế + 2 lý thuyết}.
   \vspace{2pt}
   \begin{center}
     \footnotesize
@@ -809,7 +809,7 @@
 % SLIDE 22: RỦI RO TỒN DƯ & LỘ TRÌNH CHUYỂN DỊCH
 % ==============================================================================
 \begin{frame}{Rủi ro Tồn dư Sau Bản vá \& Lộ trình Nâng cấp ECC}
-  \begin{alertblock}{3 Rủi ro Tồn dư Cần Quản trị}
+  \begin{alertblock}{3 Rủi ro Tồn dư ở Môi trường Vận hành}
     \footnotesize
     \begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{1pt}
       \item \textbf{Kênh kề \& tiêm lỗi (\code{TB6}):} Python không \emph{constant-time}; sản xuất cần C/Assembly + \emph{hedged} RFC 6979 \S\,3.6.
@@ -824,7 +824,7 @@
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{0.98\textwidth}{@{}P{3.0cm} L P{5.2cm}@{}}
       \toprule
-      \textbf{Giai đoạn} & \textbf{Hành động kỹ thuật cốt lõi} & \textbf{Chuẩn / Công nghệ khuyến nghị} \\
+      \textbf{Giai đoạn} & \textbf{Nội dung nâng cấp} & \textbf{Chuẩn / Công nghệ khuyến nghị} \\
       \midrule
       \pos{Ngắn hạn} (Vá ngay) & Triệt lỗi triển khai \& bảo vệ khóa tại chỗ & RFC 6979 · Xoay \code{kid} · Full Point Check · Keystore mã hóa / KMS \\
       \HL{Trung hạn} (Safe Curves) & Thay thế legacy ECDSA \& Static-ECDH & \textbf{X25519} (RFC 7748) · \textbf{Ed25519} ($S<L$) · TLS 1.3 ECDHE (PFS) \\
@@ -837,17 +837,17 @@
 % ==============================================================================
 % SLIDE 23: KẾT LUẬN — 3 THÔNG ĐIỆP CỐT LÕI
 % ==============================================================================
-\begin{frame}{Kết luận: 3 Thông điệp Cốt lõi}
+\begin{frame}{Kết luận và Tổng hợp Kết quả}
   \small
-  Quay lại câu hỏi mở đầu: \textit{Vì sao ECC 256-bit vẫn bị thỏa hiệp?} --- Vì \con{$W_{\text{eff}}$ bị chặn bởi mắt xích yếu nhất}.
+  Độ an toàn hệ thống ECC tuân theo \con{$W_{\text{eff}} = \min\{W_{\text{ECDLP}}, W_{\text{curve}}, W_{\text{nonce}}, \dots\}$}: chọn P-256 chỉ bảo đảm vế đầu tiên.
   \vspace{8pt}
   \begin{center}
     \begin{tikzpicture}[
       card/.style={anchor=north west,fill=cryptoTint,draw=cryptoNavy!16,line width=0.5pt,rounded corners=4pt,text width=4.05cm,minimum height=2.60cm,align=left,inner sep=8pt,font=\footnotesize}
     ]
       \node[card] (k1) at (0,0) {\vspace{3pt}\pos{1. Chuẩn hóa Miền}\\[6pt]Đường cong trơn: ước lượng \textbf{$1{,}624.96\times$} (đo thật \code{D2}: \textbf{$46.97\times$} ops); kiểm 13 tiêu chí SP 800-186.};
-      \node[card] (k2) at (4.90,0) {\vspace{3pt}\HL{2. Triệt Lỗi Triển khai}\\[6pt]RFC 6979 (\textbf{$+0.084\%$}, 0/100k trùng) và Full Check SP 800-56A vô hiệu hóa cả Demo 1 lẫn Demo 2.};
-      \node[card] (k3) at (9.80,0) {\vspace{3pt}\textbf{3. Phòng vệ Đa tầng}\\[6pt]Bắt buộc mã hóa keystore \code{TB5}, đối chứng curve chuẩn và chuẩn bị lộ trình lai PQC.};
+      \node[card] (k2) at (4.90,0) {\vspace{3pt}\HL{2. Vá Lỗi Triển khai}\\[6pt]RFC 6979 (\textbf{$+0.084\%$}, 0/100k trùng) và Full Check SP 800-56A chặn được kịch bản tấn công ở cả Demo 1 và Demo 2.};
+      \node[card] (k3) at (9.80,0) {\vspace{3pt}\textbf{3. Bảo vệ Khóa \& Nâng cấp}\\[6pt]Mã hóa keystore \code{TB5}, duy trì đối chứng curve chuẩn và chuẩn bị chuyển sang lai PQC.};
       \fill[positive] (k1.north west) rectangle ($(k1.north east)+(0,-0.09)$);
       \fill[emphasis] (k2.north west) rectangle ($(k2.north east)+(0,-0.09)$);
       \fill[cryptoNavy] (k3.north west) rectangle ($(k3.north east)+(0,-0.09)$);
@@ -1018,7 +1018,7 @@
 \end{frame}
 
 % --- BACKUP 5: GIỚI HẠN THỰC NGHIỆM ---
-\begin{frame}{Backup 5: 5 Giới hạn Thực nghiệm (Minh bạch Khoa học)}\label{slide:backup4}
+\begin{frame}{Backup 5: 5 Giới hạn Phạm vi Thực nghiệm}\label{slide:backup4}
   \vspace{4pt}
   \begin{center}
     \footnotesize
